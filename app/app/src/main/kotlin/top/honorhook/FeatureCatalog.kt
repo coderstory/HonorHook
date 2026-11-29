@@ -126,6 +126,11 @@ object FeatureCatalog {
     const val KEY_SYSTEMUI_FP_VIBRATE = "systemui.fp_vibrate"
     const val KEY_SEARCH_PURIFY = "search.purify"
 
+    // ---- 新增极客中心功能开关 ----
+    const val KEY_GEEKCENTER_DISABLE_TEMP_AUTO_CLOSE = "geekcenter.disable_temp_auto_close"
+    const val KEY_GEEKCENTER_DISABLE_LOW_BATT_AUTO_CLOSE = "geekcenter.disable_low_batt_auto_close"
+    const val KEY_GEEKCENTER_RESTART_PERSISTENT = "geekcenter.restart_persistent"
+
     data class Feature(
         val key: String,
         val titleRes: Int,
@@ -246,7 +251,7 @@ object FeatureCatalog {
                 Feature(KEY_WALLPAPER_LOOP, R.string.feature_wallpaper_loop_title, R.string.feature_wallpaper_loop_desc),
             ),
             baselineVersion = "18.0.0.234",  // dumpsys package 实证（原 LauncherHook 私有常量上提）
-            extraVersions = setOf("18.0.0.259", "18.0.0.331"),  // 259 = 2026-10-20 设备升级版（5/5 挂载全活，10-20/10-27 两轮真机判据）；331 = 2026-11-11 实装：N2 收口换 SystemUiProxy.removeHnAllTask（LauncherMap_18_0_0_234 同表更新），其余 4 点零漂移（adapt_mt ALIVE 4/5→换点后 5/5）
+            extraVersions = setOf("18.0.0.259", "18.0.0.331"),  // 259 = 2026-10-20 设备升级版（5/5 挂载点全活，10-20/10-27 两轮真机判据）；331 = 2026-11-11 实装：N2 收口换 SystemUiProxy.removeHnAllTask（LauncherMap_18_0_0_234 同表更新），其余 4 点零漂移（adapt_mt ALIVE 4/5→换点后 5/5）
             versionsSharingBaseline = setOf("18.0.0.259", "18.0.0.331"),  // 同一默认套：331 起 N2 收口点已随版更新（SystemUiProxy.removeHnAllTask），仍共用一张表
         ),
         Target(
@@ -423,6 +428,16 @@ object FeatureCatalog {
             baselineVersion = "11.0.0.252",  // dumpsys 实证 2026-10-16（docs/reverse/wallpaper-editor.md §一）
             extraVersions = setOf("11.0.0.262", "11.0.0.300"),  // 262 = 2026-11-06 设备升级版 3/3 ALIVE；300 = 2026-11-11 实装：VisionControllerImpl l3.l→z3.o（运行期按 VisionController 类型名反射定位，代码零改动；adapt 静态表已同步）
             hidden = true,
+        ),
+        // ---- 新增极客中心目标 ----
+        Target(
+            "com.hihonor.geekcenter", R.string.target_name_geekcenter,
+            listOf(
+                Feature(KEY_GEEKCENTER_DISABLE_TEMP_AUTO_CLOSE, R.string.feature_geekcenter_disable_temp_auto_close_title, R.string.feature_geekcenter_disable_temp_auto_close_desc),
+                Feature(KEY_GEEKCENTER_DISABLE_LOW_BATT_AUTO_CLOSE, R.string.feature_geekcenter_disable_low_batt_auto_close_title, R.string.feature_geekcenter_disable_low_batt_auto_close_desc),
+                Feature(KEY_GEEKCENTER_RESTART_PERSISTENT, R.string.feature_geekcenter_restart_persistent_title, R.string.feature_geekcenter_restart_persistent_desc),
+            ),
+            baselineVersion = "12.0.0.001",  // system-files/geekcenter-jadx 反编译实证（MT 导出 12.0.0.001）
         ),
     )
 

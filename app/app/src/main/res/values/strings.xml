@@ -213,6 +213,16 @@
     <string name="feature_systemui_fp_vibrate_title">指纹解锁震动</string>
     <string name="feature_systemui_fp_vibrate_desc">指纹解锁成功时补一次 20ms 短震动反馈（部分 ROM 默认没有）</string>
 
+    <!-- ===== 新增极客中心功能 ===== -->
+    <string name="target_name_geekcenter">极客中心</string>
+    <string name="feature_geekcenter_disable_temp_auto_close_title">禁止温度过高自动关闭</string>
+    <string name="feature_geekcenter_disable_temp_auto_close_desc">设备温度过高时，极客中心不会自动关闭</string>
+    <string name="feature_geekcenter_disable_low_batt_auto_close_title">禁止电量过低自动关闭</string>
+    <string name="feature_geekcenter_disable_low_batt_auto_close_desc">电量过低时，极客中心不会自动关闭</string>
+    <string name="feature_geekcenter_restart_persistent_title">重启后保持开启</string>
+    <string name="feature_geekcenter_restart_persistent_desc">重启设备后，极客中心功能保持开启状态（默认会失效）</string>
+
+
     <string name="target_name_search">智慧搜索</string>
     <string name="feature_search_purify_title">隐藏应用市场与搜索大全推荐</string>
     <string name="feature_search_purify_desc">桌面下拉搜索结果页不再出现「应用市场」安装推荐卡和「搜索大全」网络内容卡（含热搜）；本机应用与设置搜索不受影响</string>
