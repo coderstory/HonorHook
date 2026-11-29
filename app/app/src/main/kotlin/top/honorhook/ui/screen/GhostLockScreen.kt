@@ -1,6 +1,14 @@
 package top.honorhook.ui.screen
 
-import top.honorhook.ui.component.AppIcons
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,26 +17,15 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.captionBar
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.Terminal
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,31 +33,45 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import top.honorhook.tools.ghostlock.shizuku.ShizukuExploitRunner
+import top.honorhook.ui.component.AppIcons
+import top.honorhook.ui.component.Card
+import top.honorhook.ui.component.IconBadge
+import top.honorhook.ui.component.ThemeShape
 import top.honorhook.ui.toolbox.GhostLockRunner
 import top.honorhook.ui.toolbox.GhostLockRunner.Backend
+import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Button
-import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.honorhook.ui.component.Card
+import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
 import top.yukonga.miuix.kmp.window.WindowDialog
 
-/** 临时 Root 二级页（2026-11-03 定稿）：Shizuku 授权 / 漏洞版本选择 / 执行+运行弹窗。
- *  无 root 场景（Shizuku shell uid 投放执行）；默认零日志（onLog 丢弃）。
- *  2026-11-27 用户指令加回漏洞版本选择（98260 / 64560 已移植，其余占位待移植）。 */
+/**
+ * 临时 Root 二级页：Shizuku 授权 / 漏洞版本选择 / 执行 + 运行弹窗。
+ *
+ * 版式与设置页对齐（2026-11-28 用户「不协调统一」后重排）：一屏三张 [Card]，每张一行
+ * [BasicComponent]（徽标 + 标题/副标题 + 右侧值/胶囊），行距 12dp；执行按钮用主题主按钮，
+ * 不再自造淡绿底 + 深绿描边那一套。
+ *
+ * 无 root 场景：经 Shizuku shell uid 投放执行；日志默认只在运行弹窗里滚动显示。
+ * 2026-11-27 用户指令加回漏洞版本选择；2026-11-28 按上游最终裁定只留
+ * 98260(zerocred) 与 99491(Aoki，加载 KernelSU) 两条；两条都会真给 root。
+ */
 @Composable
 fun GhostLockScreen(bottomInnerPadding: Dp = 0.dp, onBack: () -> Unit = {}, topInset: Dp = 0.dp) {
     val context = LocalContext.current
@@ -76,7 +87,7 @@ fun GhostLockScreen(bottomInnerPadding: Dp = 0.dp, onBack: () -> Unit = {}, topI
     var backend by remember { mutableStateOf(Backend.Cve202698260) }
     var backendPickerOpen by remember { mutableStateOf(false) }
 
-    // 状态卡数据：内核版本走 System.getProperty("os.version")，无需任何特权。
+    // 内核版本走 System.getProperty("os.version")，无需任何特权。
     // 不做 /proc/modules 探测——GKI 上 KernelSU 是 kprobe 型，不注册模块条目，探测恒 false 且误导（2026-11-04 定稿）
     var kernelVersion by remember { mutableStateOf("") }
     LaunchedEffect(Unit) {
@@ -89,235 +100,212 @@ fun GhostLockScreen(bottomInnerPadding: Dp = 0.dp, onBack: () -> Unit = {}, topI
     LaunchedEffect(Unit) { refreshShizuku() }
     LaunchedEffect(Unit) { runner.setStatusListener { refreshShizuku() } }
 
+    // 状态色同样跟主题走：不再写死绿色，切主题时徽标/胶囊一起换
+    val readyGreen = colorScheme.primary
+    val secondary = colorScheme.onSurfaceVariantSummary
+
     Column(
         modifier = Modifier
             .fillMaxHeight()
             .padding(horizontal = 12.dp)
             .padding(top = topInset + 4.dp),
     ) {
-        // 滚动区：三张卡片；执行按钮固定在页面底部（滚动区之外）
         Column(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
         ) {
-        // 顶部状态卡：深绿底样式对齐 GhostlockUI.kt 的 kernel_supported 卡（暗色 0xFF1A3825 / 亮色 0xFFDFFAE4）。
-        // 布局：圆形徽标 + 标题/内核副标题 + CVE 胶囊标签行
-        val dark = isSystemInDarkTheme()
-        val statusBg = if (dark) Color(0xFF1A3825) else Color(0xFFDFFAE4)
-        val accent = Color(0xFF4CD97B)
-        val secondary = colorScheme.onSurfaceVariantSummary
-        val chipBg = if (dark) Color(0x2EFFFFFF) else Color(0x8CFFFFFF)
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(statusBg, RoundedCornerShape(20.dp))
-                .padding(horizontal = 18.dp, vertical = 16.dp),
-        ) {
-        // 徽标与右侧全部内容（标题/内核/标签）垂直居中：圆圈=合并单元格式占满整卡高度的中轴
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .height(40.dp)
-                    .width(40.dp)
-                    .background(accent.copy(alpha = 0.18f), RoundedCornerShape(20.dp)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text("✓", color = accent, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            }
-            Spacer(Modifier.width(12.dp))
-            Column {
-                Text(
-                    "临时提权 · 内核漏洞可用",
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp,
-                    color = colorScheme.onSurface,
-                )
-                Text(
-                    kernelVersion,
-                    fontSize = 12.sp,
-                    color = secondary,
-                    modifier = Modifier.padding(top = 3.dp),
-                )
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // 胶囊标签：半透明白底，弱化次级信息
-                    Box(
-                        modifier = Modifier
-                            .background(chipBg, RoundedCornerShape(999.dp))
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
-                    ) {
-                        Text(backend.label, fontSize = 11.sp, color = secondary, fontWeight = FontWeight.Medium)
-                    }
-                    Box(
-                        modifier = Modifier
-                            .background(chipBg, RoundedCornerShape(999.dp))
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
-                    ) {
-                        Text("Shizuku 投放 · 零日志", fontSize = 11.sp, color = secondary, fontWeight = FontWeight.Medium)
-                    }
-                }
-            }
-        }
-        }
-
-        // 漏洞版本卡：左右布局对齐 Shizuku 卡（左=徽标+标题/副标题，右=当前版本 + ›）；
-        // 整行可点开行式选择弹窗，每版的一句话说明在上游是卡内正文，这里移到弹窗行内（卡宽放不下）
-        Card(modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { backendPickerOpen = true }
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .height(36.dp)
-                        .width(36.dp)
-                        .background(Color(0xFFF0A93B).copy(alpha = 0.12f), RoundedCornerShape(10.dp)),
-                    contentAlignment = Alignment.Center,
+            // ① 状态头：与设置页的卡同一张脸——徽标 + 标题/副标题 + 右侧状态胶囊
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
                 ) {
-                    Icon(
-                        AppIcons.Terminal,
+                    IconBadge(
+                        icon = AppIcons.Shield,
+                        accent = if (shizukuOk) readyGreen else secondary,
                         contentDescription = null,
-                        tint = Color(0xFFF0A93B),
-                        modifier = Modifier.height(20.dp).width(20.dp),
+                        size = 40.dp,
+                        iconSize = 21.dp,
+                        corner = 12.dp,
                     )
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        "漏洞版本",
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 15.sp,
-                        color = colorScheme.onSurface,
-                    )
-                    Text(
-                        if (backend.implemented) "已移植 · 点击切换" else "未移植 · 仅供预览",
-                        fontSize = 12.sp,
-                        color = colorScheme.onSurfaceVariantSummary,
-                        modifier = Modifier.padding(top = 2.dp),
-                    )
-                }
-                Text(
-                    backend.label,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (backend.implemented) Color(0xFF2E7D4F) else colorScheme.onSurfaceVariantSummary,
-                )
-                Icon(
-                    AppIcons.ChevronRight,
-                    contentDescription = null,
-                    tint = colorScheme.onSurfaceVariantSummary,
-                    modifier = Modifier.padding(start = 4.dp).height(18.dp).width(18.dp),
-                )
-            }
-        }
-
-        // Shizuku 卡：安全图标徽标 + 标题/副标题 + 右侧状态胶囊（绿=已授权 / 灰=未就绪）；未授权时下方出授权按钮
-        Card(modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
-            Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .height(36.dp)
-                            .width(36.dp)
-                            .background(colorScheme.primary.copy(alpha = 0.12f), RoundedCornerShape(10.dp)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            AppIcons.Security,
-                            contentDescription = null,
-                            tint = colorScheme.primary,
-                            modifier = Modifier.height(20.dp).width(20.dp),
-                        )
-                    }
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.size(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            "Shizuku",
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 15.sp,
+                            if (!shizukuOk) "等待 Shizuku 授权"
+                            else if (backend.gainsRoot) "临时提权就绪"
+                            else "检查通道就绪",
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 16.sp,
                             color = colorScheme.onSurface,
                         )
                         Text(
-                            if (shizukuOk) "已连接 · shell uid 投放通道" else "未就绪 · 先启动 Shizuku 应用",
+                            if (kernelVersion.isBlank()) "读取内核版本…" else "内核 $kernelVersion",
                             fontSize = 12.sp,
-                            color = colorScheme.onSurfaceVariantSummary,
+                            color = secondary,
                             modifier = Modifier.padding(top = 2.dp),
                         )
                     }
-                    // 状态胶囊：绿=已授权 / 灰=未就绪
-                    Box(
-                        modifier = Modifier
-                            .background(
-                                if (shizukuOk) Color(0xFF4CD97B).copy(alpha = 0.14f) else Color(0x14000000),
-                                RoundedCornerShape(999.dp),
-                            )
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
-                    ) {
-                        Text(
-                            if (shizukuOk) "已授权" else "未就绪",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = if (shizukuOk) Color(0xFF2E7D4F) else colorScheme.onSurfaceVariantSummary,
-                        )
-                    }
+                    StatusPill(
+                        text = if (shizukuOk) "可执行" else "未就绪",
+                        active = shizukuOk,
+                        activeColor = readyGreen,
+                    )
                 }
+            }
+
+            // ② 漏洞版本：一行可点，右侧当前版本 + ›（弹窗里带每版说明）
+            Card(modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                BasicComponent(
+                    title = "漏洞版本",
+                    summary = null,
+                    startAction = {
+                        IconBadge(
+                            icon = AppIcons.Terminal,
+                            accent = Color(0xFFF0A93B),
+                            contentDescription = "漏洞版本",
+                            modifier = Modifier.padding(end = 10.dp),
+                        )
+                    },
+                    endActions = {
+                        Text(
+                            backend.label,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = secondary,
+                            modifier = Modifier.padding(end = 4.dp),
+                        )
+                        Icon(
+                            AppIcons.ChevronRight,
+                            null,
+                            tint = secondary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    },
+                    onClick = { backendPickerOpen = true },
+                )
+            }
+
+            // ③ Shizuku 通道：未授权时在卡内补一个授权按钮（不放独立按钮，避免第二个主按钮抢视线）
+            Card(modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                BasicComponent(
+                    title = "Shizuku 通道",
+                    summary = if (shizukuOk) "已连接，可以执行" else "未就绪，先启动 Shizuku 应用",
+                    startAction = {
+                        IconBadge(
+                            icon = AppIcons.Security,
+                            accent = colorScheme.primary,
+                            contentDescription = "Shizuku",
+                            modifier = Modifier.padding(end = 10.dp),
+                        )
+                    },
+                    endActions = {
+                        StatusPill(
+                            text = if (shizukuOk) "已授权" else "未授权",
+                            active = shizukuOk,
+                            activeColor = readyGreen,
+                        )
+                    },
+                    onClick = null,
+                )
                 if (!shizukuOk) {
                     TextButton(
                         text = "授权 Shizuku",
                         onClick = {
                             runner.requestPermission()
                             scope.launch {
-                                kotlinx.coroutines.delay(1500)
+                                delay(1500)
                                 refreshShizuku()
                             }
                         },
-                        modifier = Modifier.padding(top = 12.dp).fillMaxWidth().height(44.dp),
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).fillMaxWidth(),
                     )
                 }
             }
+
+            Spacer(Modifier.height(12.dp))
         }
 
+        // 页面唯一主按钮（2026-11-28 美化）：渐变实心 + 行内图标 + 阴影，形状跟主题令牌走
+        // （科技蓝=小方角硬边，插画/花园=大圆角）；未就绪/执行中自动降级成灰色、不可点。
+        val actionEnabled = shizukuOk && !running
+        val actionShape = RoundedCornerShape(ThemeShape.cardRadius(16.dp))
+        // 渐变一律取主题 primary（切插画/花园/科技蓝时跟着变），不再写死绿/蓝：
+        // 98260 = primary → 压暗 28% 的实心渐变；99491 = 提亮 16% → primary。
+        val themeAccent = colorScheme.primary
+        val actionGradient = when {
+            !actionEnabled -> listOf(
+                colorScheme.onSurface.copy(alpha = 0.10f),
+                colorScheme.onSurface.copy(alpha = 0.10f),
+            )
+            backend.gainsRoot -> listOf(themeAccent, lerp(themeAccent, Color.Black, 0.28f))
+            else -> listOf(lerp(themeAccent, Color.White, 0.16f), themeAccent)
         }
-
-        Button(
-            // 淡绿底 + 深绿字，与顶部状态卡同一绿色系；禁用态灰绿弱化
-            colors = ButtonDefaults.buttonColors(
-                color = Color(0xFFDFFAE4),
-                disabledColor = Color(0xFFE8ECE9),
-                contentColor = Color(0xFF1A4D2E),
-                disabledContentColor = Color(0xFF9AA39E),
-            ),
-            onClick = {
-                running = true
-                runOpen = true
-                runStatus = "准备执行"
-                scope.launch {
-                    val (ok, msg) = withContext(Dispatchers.IO) {
-                        GhostLockRunner.run(context, backend, null /* 自发现：默认优先 KernelSU */, onLog = { line -> logLines.add(line) }) { step, status ->
-                            runStatus = "$step · $status"
+        val onAction = when {
+            !actionEnabled -> colorScheme.onSurfaceVariantSummary
+            themeAccent.luminance() > 0.62f -> Color(0xFF0B1522)
+            else -> Color.White
+        }
+        // 居中、按文字收宽的胶囊按钮（2026-11-28 用户「太宽了」）：不铺满整行，
+        // 最小 168dp 由水平 padding 撑开；形状仍跟主题令牌走。
+        Box(
+            modifier = Modifier
+                .padding(top = 12.dp)
+                .fillMaxWidth(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier = Modifier
+                    .height(48.dp)
+                    .widthIn(min = 168.dp)
+                    .then(
+                        if (actionEnabled) {
+                            Modifier.shadow(
+                                elevation = 12.dp,
+                                shape = actionShape,
+                                ambientColor = actionGradient.last().copy(alpha = 0.5f),
+                                spotColor = actionGradient.last().copy(alpha = 0.6f),
+                            )
+                        } else {
+                            Modifier
+                        },
+                    )
+                    .clip(actionShape)
+                    .background(Brush.horizontalGradient(actionGradient))
+                    .clickable(enabled = actionEnabled) {
+                        running = true
+                        runOpen = true
+                        runStatus = "准备执行"
+                        scope.launch {
+                            val (ok, msg) = withContext(Dispatchers.IO) {
+                                GhostLockRunner.run(context, backend, onLog = { line -> logLines.add(line) }) { step, status ->
+                                    runStatus = "$step · $status"
+                                }
+                            }
+                            running = false
+                            runStatus = if (ok) "完成" else "失败"
                         }
                     }
-                    running = false
-                    runStatus = if (ok) "完成" else "失败"
+                    .padding(horizontal = 30.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        if (backend.gainsRoot) AppIcons.Bolt else AppIcons.Check,
+                        contentDescription = null,
+                        tint = onAction,
+                        modifier = Modifier.size(19.dp),
+                    )
+                    Spacer(Modifier.size(8.dp))
+                    Text(
+                        if (running) "执行中…" else if (backend.gainsRoot) "执行提权" else "开始检查",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = onAction,
+                    )
                 }
-            },
-            enabled = shizukuOk && !running,
-            // 与「选择根管理器」按钮同宽：卡片内按钮比屏幕列多缩进 16dp，这里对齐同一内边距；
-            // 深绿描边收束淡绿底（画在 border 层，不改变按钮自身形状与点击区域）
-            // 固定在页面底部：滚动区之外的尾部
-            modifier = Modifier
-                .padding(top = 16.dp)
-                .padding(horizontal = 16.dp)
-                .fillMaxWidth()
-                .height(48.dp)
-                .border(1.5.dp, Color(0xFF2E7D4F), RoundedCornerShape(12.dp)),
-        ) {
-            Text(if (running) "执行中…" else "执行提权")
+            }
         }
 
         Spacer(
@@ -329,12 +317,12 @@ fun GhostLockScreen(bottomInnerPadding: Dp = 0.dp, onBack: () -> Unit = {}, topI
         )
     }
 
-    // 漏洞版本选择弹窗：已移植项可选，未移植项置灰只展示（后续逐版补执行链路）
+    // 漏洞版本选择弹窗：两条都是已验证链路，点谁跑谁（顺序 = Backend.entries）
     if (backendPickerOpen) {
         WindowDialog(
             show = true,
             title = "选择漏洞版本",
-            summary = "只影响本次执行的载荷与策略；失败不会重启设备",
+            summary = "选一个执行；失败不会影响设备",
             onDismissRequest = { backendPickerOpen = false },
         ) {
             @Composable
@@ -344,10 +332,10 @@ fun GhostLockScreen(bottomInnerPadding: Dp = 0.dp, onBack: () -> Unit = {}, topI
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(
-                            if (selected) Color(0xFF4CD97B).copy(alpha = 0.14f) else Color(0x14000000),
+                            if (selected) readyGreen.copy(alpha = 0.12f) else Color(0x14000000),
                             RoundedCornerShape(12.dp),
                         )
-                        .clickable(enabled = item.implemented) {
+                        .clickable {
                             backend = item
                             backendPickerOpen = false
                         }
@@ -358,19 +346,17 @@ fun GhostLockScreen(bottomInnerPadding: Dp = 0.dp, onBack: () -> Unit = {}, topI
                             item.label,
                             fontSize = 14.sp,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                            color = if (item.implemented) colorScheme.onSurface else colorScheme.onSurfaceVariantSummary.copy(alpha = 0.6f),
+                            color = colorScheme.onSurface,
                         )
                         Text(
                             item.summary,
                             fontSize = 11.sp,
-                            color = colorScheme.onSurfaceVariantSummary,
+                            color = secondary,
                             modifier = Modifier.padding(top = 2.dp),
                         )
                     }
                     if (selected) {
-                        Text("✓", color = Color(0xFF4CD97B), fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    } else if (!item.implemented) {
-                        Text("未移植", fontSize = 11.sp, color = colorScheme.onSurfaceVariantSummary.copy(alpha = 0.7f))
+                        Text("✓", color = readyGreen, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     }
                 }
             }
@@ -382,30 +368,32 @@ fun GhostLockScreen(bottomInnerPadding: Dp = 0.dp, onBack: () -> Unit = {}, topI
         }
     }
 
-    // 运行弹窗（保留）：执行中常驻，完成后出「关闭」
+    // 运行弹窗：执行中常驻，完成后出「关闭」
     if (runOpen) {
         WindowDialog(
             show = true,
-            title = "提权运行中",
-            summary = "载荷经 Shizuku 投放执行，请勿离开本页",
+            title = if (backend.gainsRoot) "提权运行中" else "检查运行中",
+            summary = if (backend.gainsRoot) "经 Shizuku 执行，大约几十秒；请勿离开本页"
+            else "只做只读检查，不改动系统；请勿离开本页",
             onDismissRequest = { if (!running) runOpen = false },
         ) {
             Column {
-                Text(runStatus, fontSize = 14.sp)
+                Text(runStatus, fontSize = 14.sp, color = colorScheme.onSurface)
                 Spacer(Modifier.height(8.dp))
-                androidx.compose.foundation.lazy.LazyColumn(
+                LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(240.dp)
-                        .background(androidx.compose.ui.graphics.Color(0xFF101014)),
+                        .background(Color(0xFF0E1116), RoundedCornerShape(12.dp))
+                        .padding(8.dp),
                 ) {
                     items(logLines.size) { i ->
                         Text(
                             logLines[i],
                             fontSize = 11.sp,
-                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                            color = androidx.compose.ui.graphics.Color(0xFF9BE29B),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.dp),
+                            fontFamily = FontFamily.Monospace,
+                            color = Color(0xFF9BE29B),
+                            modifier = Modifier.padding(vertical = 1.dp),
                         )
                     }
                 }
@@ -415,5 +403,25 @@ fun GhostLockScreen(bottomInnerPadding: Dp = 0.dp, onBack: () -> Unit = {}, topI
                 }
             }
         }
+    }
+}
+
+/** 行尾状态胶囊：绿=可用 / 灰=未就绪，与工具箱卡片的状态标签同一套观感。 */
+@Composable
+private fun StatusPill(text: String, active: Boolean, activeColor: Color) {
+    Box(
+        modifier = Modifier
+            .background(
+                if (active) activeColor.copy(alpha = 0.14f) else Color(0x14000000),
+                RoundedCornerShape(999.dp),
+            )
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+    ) {
+        Text(
+            text,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium,
+            color = if (active) lerp(activeColor, Color.Black, 0.35f) else colorScheme.onSurfaceVariantSummary,
+        )
     }
 }

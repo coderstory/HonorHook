@@ -42,6 +42,7 @@ jobs:
       - name: Lint tools scripts
         run: |
           bash -n tools/dev.sh
+          bash -n tools/ghostlock-payloads.sh
           python3 -m py_compile tools/*.py
           echo "tools scripts OK"
 
@@ -69,6 +70,19 @@ jobs:
           VN=$(grep -E '^versionName=' app/app/version.properties | cut -d= -f2 | tr -d ' \r')
           echo "tag=v$VN" >> "$GITHUB_OUTPUT"
           echo "tag=v$VN"
+
+      # 漏洞载荷不入库（「源码里不要塞二进制」）：仓库只保存 app/third_party/ 的三份 C 源码，
+      # 这里用 runner 自带的 NDK clang 现编，产物落 app/app/build/generated/ghostlockAssets，
+      # 由 app/app/build.gradle.kts 的 assets.srcDir 打进 APK。缺失即失败——载荷静默为空
+      # 会让临时Root 功能在运行时才报「资产缺失」。
+      - name: Build exploit payloads from source
+        run: |
+          NDK_DIR="$(ls -d "$ANDROID_HOME"/ndk/* 2>/dev/null | sort -V | tail -1)"
+          [ -n "$NDK_DIR" ] || NDK_DIR="$(ls -d /usr/local/lib/android/sdk/ndk/* 2>/dev/null | sort -V | tail -1)"
+          [ -n "$NDK_DIR" ] || { echo "runner 上没有 NDK，无法从源码编译漏洞载荷"; exit 1; }
+          echo "ANDROID_NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
+          ANDROID_NDK_HOME="$NDK_DIR" bash tools/ghostlock-payloads.sh
+          ls -l app/app/build/generated/ghostlockAssets/*/
 
       # dev 分支：编译 debug + 单测
       - name: Build debug (dev)

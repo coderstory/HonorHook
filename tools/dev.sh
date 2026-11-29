@@ -317,6 +317,8 @@ HonorHook 开发工具
 子命令：
   build            编译 debug APK
   build-release    编译 release APK（混淆+收缩）
+  native [目标...] 编译 GhostLock 原生管线（app/native；默认 all，产物 app/build/native/ghostlock）
+  payloads         从 app/third_party 源码现编三个漏洞载荷（98260/99491/98499 → build/generated）
   install          安装 debug APK 到已连接设备（-r 覆盖；自动点 ROM 安装确认弹窗）
   install-release  安装 release APK
   install-apk <apk...>    安装任意 APK 文件（-r 覆盖保数据，自动点 ROM 安装弹窗）
@@ -390,9 +392,40 @@ EOF
     # 不 require jlink：debug 编译不需要，缺 jlink 的 JDK 也应能编 debug（release 才要）
     [ -x "$JAVA_HOME/bin/java" ] || die "JDK 不可用（${JAVA_HOME}）：先跑 bash tools/dev.sh env-bootstrap"
     require "$GRADLEW"
+    info "先编漏洞载荷（app/third_party → build/generated）"
+    bash "$ROOT/tools/ghostlock-payloads.sh"
     info "编译 debug APK（JAVA_HOME=${JAVA_HOME}）"
     (cd "$ROOT/app" && bash "$GRADLEW" :app:assembleDebug --console=plain)
     ls -lh "$APK_DEBUG"
+    ;;
+
+  native)
+    # GhostLock 原生载荷（app/native/core，上游 dada-cve-AN00 逐字迁移）。踩坑见 app/native/README.md。
+    # 两条本机铁律：① /storage 是 noexec ⇒ 链接/运行都要落到可执行目录；
+    # ② LD_PRELOAD 的 termux-exec 会把 make 的 /bin/sh 改写成本机不存在的路径 ⇒ 显式 SHELL=/system/bin/sh；
+    # ③ Termux 只有 libc++_shared.so，Makefile 默认的 -static-libstdc++ 会找不到 libc++_shared ⇒ 宿主是 Termux 时改 -L$PREFIX/lib。
+    shift
+    [ -f "$ROOT/app/native/Makefile" ] || die "缺 app/native/Makefile（上游源码未迁移？）"
+    CXX_BIN="${NDK_CXX:-clang++}"
+    command -v "$CXX_BIN" >/dev/null 2>&1 || die "找不到 $CXX_BIN：Termux 用 clang（pkg install clang），PC 用 NDK 的 aarch64-linux-android<API>-clang++"
+    LDFLAGS_NATIVE="-fPIE -pie -pthread -flto"
+    if [ -f "${PREFIX:-/nonexistent}/lib/libc++_shared.so" ]; then
+      LDFLAGS_NATIVE="$LDFLAGS_NATIVE -L$PREFIX/lib"
+    else
+      LDFLAGS_NATIVE="$LDFLAGS_NATIVE -static-libstdc++"
+    fi
+    info "编译原生载荷（$CXX_BIN / API ${API:-24} / ${TARGET_CONFIG:-kernel/target.h}）"
+    make -C "$ROOT/app/native" SHELL=/system/bin/sh \
+      NDK_CC="${NDK_CC:-clang}" NDK_CXX="$CXX_BIN" \
+      API="${API:-24}" TARGET_CONFIG="${TARGET_CONFIG:-kernel/target.h}" \
+      LDFLAGS="$LDFLAGS_NATIVE" "${@:-all}"
+    ls -lh "$ROOT/app/build/native/ghostlock"
+    info "产物在 /storage（noexec）；要真跑先 cp 到 \$HOME 再 chmod 700"
+    ;;
+
+  payloads)
+    # 「必须从源码编译」：仓库只存 app/third_party/ 的 C 源码，载荷在构建前现编。
+    bash "$ROOT/tools/ghostlock-payloads.sh"
     ;;
 
   lspd-log)

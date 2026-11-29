@@ -11,7 +11,8 @@ import android.os.Parcel
  * tools/android-sdk/build-tools/36.0.0/aidl 实测 EM_X86_64），Android 官方无
  * linux-arm64 发布；本机 /storage/emulated 全区 noexec——编译期无法在本机跑 aidl
  * （2026-11-03 实证）。事务码与上游 .aidl 逐一对齐：
- * runCve64560=4 / beginCve98260=5 / appendCve98260=6 / runCve98260=7 / destroy=16777114；
+ * beginCve98260=5 / appendCve98260=6 / runCve98260=7 / runCve99491Aoki=13 / destroy=16777114；
+ * （4/8/10/11/12/14/15/16 是已删后端留空的事务号，不复用；13 照上游原号）
  * callback 方法沿用编译器默认序（onLog=1 / onComplete=2 / onStatus=1）。
  * 两侧（本 app 进程 + Shizuku 拉起的 shell-uid UserService 进程）加载同一份类，
  * 与 AIDL 生成的 Stub/Proxy 语义一致；不追求与 AIDL 字节级兼容（对称编解码即可）。
@@ -131,12 +132,17 @@ interface IGhostlockStatusCallback : android.os.IInterface {
     }
 }
 
-/** 上游 IGhostlockUserService.aidl（只保留 CVE-2026-64560 / 98260 两条路径 + destroy） */
+/** 上游 IGhostlockUserService.aidl（只保留 CVE-2026-98260 / 99491(Aoki) 两条路径 + destroy） */
 interface IGhostlockUserService : android.os.IInterface {
-    fun runCve64560(fanout: ByteArray, rotate: ByteArray, su: ByteArray, debugDir: String?, callback: IGhostlockCallback, statusCallback: IGhostlockStatusCallback)
     fun beginCve98260()
     fun appendCve98260(chunk: ByteArray)
-    fun runCve98260(su: ByteArray, managerPackage: String?, callback: IGhostlockCallback, statusCallback: IGhostlockStatusCallback)
+    fun runCve98260(callback: IGhostlockCallback, statusCallback: IGhostlockStatusCallback)
+
+    /**
+     * CVE-2026-99491 Aoki：cred-only root + 进程内 finit_module 加载 kernelsu。
+     * 载荷不走这里（仍用 beginCve98260/appendCve98260 分块），profile 与 ko 符号表按上游原样各占一个 binder 参数。
+     */
+    fun runCve99491Aoki(profile: ByteArray, syms: ByteArray, debugDir: String?, callback: IGhostlockCallback, statusCallback: IGhostlockStatusCallback): Int
     fun destroy()
 
     abstract class Stub : Binder(), IGhostlockUserService {
@@ -145,16 +151,16 @@ interface IGhostlockUserService : android.os.IInterface {
 
         override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
             when (code) {
-                TRANSACTION_run64560 -> {
+                TRANSACTION_run491 -> {
                     data.enforceInterface(DESCRIPTOR)
-                    val fanout = data.createByteArray() ?: ByteArray(0)
-                    val rotate = data.createByteArray() ?: ByteArray(0)
-                    val su = data.createByteArray() ?: ByteArray(0)
+                    val profile = data.createByteArray() ?: ByteArray(0)
+                    val syms = data.createByteArray() ?: ByteArray(0)
                     val debugDir = if (data.readInt() != 0) data.readString() else null
                     val callback = IGhostlockCallback.Stub.asInterface(data.readStrongBinder())!!
                     val statusCallback = IGhostlockStatusCallback.Stub.asInterface(data.readStrongBinder())!!
-                    runCve64560(fanout, rotate, su, debugDir, callback, statusCallback)
+                    val rc = runCve99491Aoki(profile, syms, debugDir, callback, statusCallback)
                     reply?.writeNoException()
+                    reply?.writeInt(rc)
                     return true
                 }
                 TRANSACTION_begin -> {
@@ -171,12 +177,10 @@ interface IGhostlockUserService : android.os.IInterface {
                 }
                 TRANSACTION_run -> {
                     data.enforceInterface(DESCRIPTOR)
-                    val su = data.createByteArray() ?: ByteArray(0)
-                    val managerPackage = if (data.readInt() != 0) data.readString() else null
                     // asInterface(binder) 只在 binder 非空时有 null 可能，这里 readStrongBinder 不为空
                     val callback = IGhostlockCallback.Stub.asInterface(data.readStrongBinder())!!
                     val statusCallback = IGhostlockStatusCallback.Stub.asInterface(data.readStrongBinder())!!
-                    runCve98260(su, managerPackage, callback, statusCallback)
+                    runCve98260(callback, statusCallback)
                     reply?.writeNoException()
                     return true
                 }
@@ -192,14 +196,13 @@ interface IGhostlockUserService : android.os.IInterface {
 
         private class Proxy(private val remote: IBinder) : IGhostlockUserService {
             override fun asBinder(): IBinder = remote
-            override fun runCve64560(fanout: ByteArray, rotate: ByteArray, su: ByteArray, debugDir: String?, callback: IGhostlockCallback, statusCallback: IGhostlockStatusCallback) {
+            override fun runCve99491Aoki(profile: ByteArray, syms: ByteArray, debugDir: String?, callback: IGhostlockCallback, statusCallback: IGhostlockStatusCallback): Int {
                 val data = Parcel.obtain()
                 val reply = Parcel.obtain()
                 try {
                     data.writeInterfaceToken(DESCRIPTOR)
-                    data.writeByteArray(fanout)
-                    data.writeByteArray(rotate)
-                    data.writeByteArray(su)
+                    data.writeByteArray(profile)
+                    data.writeByteArray(syms)
                     if (debugDir != null) {
                         data.writeInt(1)
                         data.writeString(debugDir)
@@ -208,9 +211,10 @@ interface IGhostlockUserService : android.os.IInterface {
                     }
                     data.writeStrongBinder(callback.asBinder())
                     data.writeStrongBinder(statusCallback.asBinder())
-                    // run 内部立即返回、异步执行，onComplete 经 callback 回来
-                    remote.transact(TRANSACTION_run64560, data, reply, 0)
+                    // 立即返回「已受理/拒绝」，实际执行在 UserService 线程里，onComplete 经 callback 回来
+                    remote.transact(TRANSACTION_run491, data, reply, 0)
                     reply.readException()
+                    return reply.readInt()
                 } finally {
                     data.recycle()
                     reply.recycle()
@@ -241,18 +245,11 @@ interface IGhostlockUserService : android.os.IInterface {
                     reply.recycle()
                 }
             }
-            override fun runCve98260(su: ByteArray, managerPackage: String?, callback: IGhostlockCallback, statusCallback: IGhostlockStatusCallback) {
+            override fun runCve98260(callback: IGhostlockCallback, statusCallback: IGhostlockStatusCallback) {
                 val data = Parcel.obtain()
                 val reply = Parcel.obtain()
                 try {
                     data.writeInterfaceToken(DESCRIPTOR)
-                    data.writeByteArray(su)
-                    if (managerPackage != null) {
-                        data.writeInt(1)
-                        data.writeString(managerPackage)
-                    } else {
-                        data.writeInt(0)
-                    }
                     data.writeStrongBinder(callback.asBinder())
                     data.writeStrongBinder(statusCallback.asBinder())
                     // run 内部立即返回、异步执行，onComplete 经 callback 回来
@@ -283,10 +280,11 @@ interface IGhostlockUserService : android.os.IInterface {
             fun asInterface(obj: IBinder?): IGhostlockUserService? =
                 obj?.let { (it.queryLocalInterface(DESCRIPTOR) as? IGhostlockUserService) ?: Proxy(it) }
             // 事务码照上游 IGhostlockUserService.aidl 的显式编号，顺序不可变
-            private const val TRANSACTION_run64560 = 4
+            // 4/8/10/11/12/14/15/16 = 已删除后端，编号留空不复用
             private const val TRANSACTION_begin = 5
             private const val TRANSACTION_append = 6
             private const val TRANSACTION_run = 7
+            private const val TRANSACTION_run491 = 13
             private const val TRANSACTION_destroy = 16777114
         }
     }

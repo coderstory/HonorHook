@@ -72,6 +72,7 @@ import top.yukonga.miuix.kmp.basic.Checkbox
 import top.honorhook.ui.component.genshin.GenshinIcons
 import top.honorhook.ui.component.genshin.genshinOr
 import top.honorhook.ui.toolbox.AppIcon
+import top.honorhook.tools.ghostlock.GhostLockSupport
 import top.honorhook.ui.FrameworkState
 import top.honorhook.ui.component.cardClick
 import top.honorhook.ui.component.StatusChip
@@ -697,14 +698,23 @@ private fun HubTiles(
         }
         // 一行两格，成对排布（2026-11-27 修：revert 合并后这里曾挤成三格一行 —— 水位等宽断言被破坏）
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.weight(1f)) {
-                // GhostLock（2026-11-03）：payload 不打进 APK，
-                // 运行时从已安装 com.ghostlock.app 解出，经 su 通道投放执行
-                Tile(genshinOr(AppIcons.Terminal, GenshinIcons.Geo), "临时Root", "无 root 提权 · Shizuku", accentRoot, order = 4) { onOpen(HubView.GHOSTLOCK) }
-            }
-            Box(Modifier.weight(1f)) {
-                // 文件整理（2026-11-04）：规格 project/file-organizer-rules.md v2
-                Tile(genshinOr(AppIcons.PhotoLibrary, GenshinIcons.Primogem), "文件整理", "照片按月归档 · 垃圾清理", accentFiles, order = 5) { onOpen(HubView.FILES) }
+            // 临时Root 只在载荷真正适配的机型显示（2026-11-29 用户要求）：
+            // 98260 载荷与 99491 的 profile/syms 都按 AAK-AN00 + 6.6.118 编死，
+            // 别的机器进去只会 no-match 或内核态崩 ⇒ 入口直接过滤，见 GhostLockSupport。
+            if (GhostLockSupport.isSupported) {
+                Box(Modifier.weight(1f)) {
+                    Tile(genshinOr(AppIcons.Terminal, GenshinIcons.Geo), "临时Root", "无 root 提权 · Shizuku", accentRoot, order = 4) { onOpen(HubView.GHOSTLOCK) }
+                }
+                Box(Modifier.weight(1f)) {
+                    // 文件整理（2026-11-04）：规格 project/file-organizer-rules.md v2
+                    Tile(genshinOr(AppIcons.PhotoLibrary, GenshinIcons.Primogem), "文件整理", "照片按月归档 · 垃圾清理", accentFiles, order = 5) { onOpen(HubView.FILES) }
+                }
+            } else {
+                // 机型不符：这一行只留文件整理（左格），右格留白，保持两格水位不变
+                Box(Modifier.weight(1f)) {
+                    Tile(genshinOr(AppIcons.PhotoLibrary, GenshinIcons.Primogem), "文件整理", "照片按月归档 · 垃圾清理", accentFiles, order = 4) { onOpen(HubView.FILES) }
+                }
+                Spacer(Modifier.weight(1f))
             }
         }
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

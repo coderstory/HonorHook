@@ -2,51 +2,43 @@ package top.honorhook.ui.toolbox
 
 import android.content.Context
 import top.honorhook.tools.ghostlock.shizuku.ShizukuExploitRunner
-import top.honorhook.tools.ghostlock.data.ManagerScanner
 
 /**
- * 临时 Root 执行器（2026-11-03 建；2026-11-27 用户指令加回多漏洞版本选择）。
- * payload 成品随本 app assets 打包（assets/ghostlock/），无 root 场景经
- * Shizuku shell uid 投放执行，不依赖任何 root。
- * 两条路径：
- * - CVE_2026_98260 = ShizukuExploitRunner#runCve98260（begin → 256KB 分块 append → run），
- *   managerPackage=null 时载荷自发现优先 KernelSU；
- * - CVE_2026_64560 = ShizukuExploitRunner#runCve64560（fanout/rotate/su 三个载荷一次事务），
- *   只跑 fanout（rotate 在本机 OS4.0.0.22 上 Stage 0 panic），等当前启动期临时 su。
- * 成功判据 = onComplete(0)，2 = 内核未命中设备完好（源码常量）。
- * 上游其余 backend（43499/98499/53361/99491）见 [Backend]，待后续移植。
+ * 临时 Root 执行器（2026-11-03 建；2026-11-27 加回多漏洞版本选择；2026-11-28 按上游
+ * `dada-cve-AN00` 的最终裁定收口；2026-11-29 用户指令「源码复制过来 … 其余的都不要了」
+ * 只留两条实机验证过的链）。
+ *
+ * - CVE-2026-98260（zerocred）：载荷原地清掉活的 cred，再 exec 一个 `sh -c` 探针自证
+ *   uid 0 —— 不伪造 cred 页、不加载模块、不重启设备；单 boot 有效，重启即失效。
+ * - CVE-2026-99491（Aoki）：cred-only root + 进程内 finit_module 加载 kernelsu，
+ *   su 可用（上游 2026-11-29 实证 `KSU_DONE rc=0`、`su -c id` = uid 0），不重启设备。
+ *
+ * 已删：64560（上游 stage0 0/32 判死，`27ad777` 整链删除）、43499/89633/99233/98499/
+ * 53361/98937/99163（未验证或会重启设备，按用户指令不要）。
+ * 成功判据 = onComplete(0)；2 = 未命中且设备完好（源码常量 EXIT_NO_MATCH）。
+ *
+ * 内核适配：两条链的内核相关数据都在 assets 里（载荷、profile、ko 符号表），换内核
+ * 只换资产，不改这里。
  */
 object GhostLockRunner {
 
-    /**
-     * 漏洞版本清单，顺序 = 展示顺序。上游 GhostLock 的 ExploitBackend 全集；
-     * [implemented] = 本模块是否已移植执行链路（false 的项 UI 置灰，只作占位）。
-     */
+    /** 漏洞版本清单，顺序 = 展示顺序。 */
     enum class Backend(
         val label: String,
         val summary: String,
-        val implemented: Boolean,
+        /** 这条链会不会真的给 root：两条都会（98260 是临时 root，99491 会拉起 KernelSU）。 */
+        val gainsRoot: Boolean,
     ) {
-        Cve202698260(
-            "CVE-2026-98260",
-            "UAF → fake cred → KernelSU late-load；载荷按本机 6.6.118 预编译，不读 kernel_profiles",
-            true,
-        ),
-        Cve202664560(
-            "CVE-2026-64560",
-            "fanout → 当前启动期临时 su；载荷自带内核构建串表（读 /proc/version），不读 kernel_profiles",
-            true,
-        ),
-        Cve202643499("CVE-2026-43499", "libghostlock.so 原生管线，需 kernel_profiles 偏移表（未移植）", false),
-        Cve202698499("CVE-2026-98499", "wacom OOB-read leak，只读诊断（未移植）", false),
-        Cve202653361("CVE-2026-53361", "AF_UNIX GC UAF safegate（未移植）", false),
-        Cve202699491("CVE-2026-99491", "wacom sibling UAF probe（未移植）", false),
+        Cve202698260("CVE-2026-98260", "临时 root，执行后立刻可用，重启设备就失效", true),
+        Cve202699491Aoki("CVE-2026-99491", "加载 KernelSU，su 可用，不用重启设备", true),
     }
 
-    private const val PAYLOAD_ASSET = "ghostlock/cve98260/cve-2026-98260-uid0"
-    private const val SU_ASSET = "ghostlock/cve64560/cve-2026-64560-su"
-    private const val FANOUT_ASSET = "ghostlock/cve64560/cve-2026-64560-fanout"
-    private const val ROTATE_ASSET = "ghostlock/cve64560/cve-2026-64560-rotate"
+    private const val PAYLOAD_98260 = "cve98260/cve-2026-98260-zerocred"
+
+    /* 99491 的三件套与 98499 的 slide leak 都在 assets 里：换内核 = 换这几个文件。 */
+    private const val PAYLOAD_99491 = "cve99491-aoki/cve-2026-99491-exp"
+    private const val PROFILE_99491 = "cve99491-aoki/profile"
+    private const val SYMS_99491 = "cve99491-aoki/syms.txt"
 
     @Volatile
     private var runner: ShizukuExploitRunner? = null
@@ -56,70 +48,47 @@ object GhostLockRunner {
             runner ?: ShizukuExploitRunner(context.applicationContext).also { runner = it }
         }
 
-    /** 98260 = 大载荷 + 临时 su。 */
-    fun loadPayloads(context: Context): Pair<ByteArray, ByteArray> =
-        context.assets.let {
-            Pair(
-                it.open(PAYLOAD_ASSET).use { s -> s.readBytes() },
-                it.open(SU_ASSET).use { s -> s.readBytes() },
-            )
-        }
-
-    /** 64560 = fanout + rotate + 临时 su（rotate 只投放不自动执行）。 */
-    fun loadCve64560Payloads(context: Context): ShizukuExploitRunner.Cve64560Payloads =
-        context.assets.let {
-            ShizukuExploitRunner.Cve64560Payloads(
-                fanout = it.open(FANOUT_ASSET).use { s -> s.readBytes() },
-                rotate = it.open(ROTATE_ASSET).use { s -> s.readBytes() },
-                su = it.open(SU_ASSET).use { s -> s.readBytes() },
-            )
-        }
-
-    /** 已装根管理器候选（KSU 及常见分支，源码 ManagerScanner 同款过滤）；默认不选 = 载荷自发现。 */
-    fun managers(context: Context): List<ManagerScanner.Candidate> = runCatching {
-        ManagerScanner.scan(context.packageManager, context.packageName)
-    }.getOrDefault(emptyList())
+    private fun asset(context: Context, path: String): ByteArray =
+        context.assets.open(path).use { it.readBytes() }
 
     /** 完整执行。返回 (成功, 摘要)；IO 线程调用。 */
     suspend fun run(
         context: Context,
         backend: Backend,
-        managerPackage: String?,
         onLog: (String) -> Unit,
         onStatus: ((step: String, status: String) -> Unit)?,
     ): Pair<Boolean, String> {
-        if (!backend.implemented) {
-            return Pair(false, "${backend.label} 执行链路未移植")
-        }
         val code = when (backend) {
             Backend.Cve202698260 -> {
-                val (payload, su) = runCatching { loadPayloads(context) }.getOrElse {
+                val payload = runCatching { asset(context, PAYLOAD_98260) }.getOrElse {
                     return Pair(false, "载荷读取失败：${it.message ?: "unknown"}")
                 }
-                runnerOf(context).runCve98260(
-                    payload, su, managerPackage,
+                runnerOf(context).runCve98260(payload, onLog = onLog, onStatus = onStatus)
+            }
+            Backend.Cve202699491Aoki -> {
+                val loaded = runCatching {
+                    Triple(
+                        asset(context, PAYLOAD_99491),
+                        asset(context, PROFILE_99491),
+                        asset(context, SYMS_99491),
+                    )
+                }.getOrElse { return Pair(false, "载荷读取失败：${it.message ?: "unknown"}") }
+                runnerOf(context).runCve99491Aoki(
+                    payload = loaded.first,
+                    profile = loaded.second,
+                    syms = loaded.third,
                     onLog = onLog,
                     onStatus = onStatus,
                 )
             }
-            Backend.Cve202664560 -> {
-                val payloads = runCatching { loadCve64560Payloads(context) }.getOrElse {
-                    return Pair(false, "载荷读取失败：${it.message ?: "unknown"}")
-                }
-                runnerOf(context).runCve64560(
-                    payloads, null,
-                    onLog = onLog,
-                    onStatus = onStatus,
-                )
-            }
-            else -> return Pair(false, "${backend.label} 执行链路未移植")
         }
         return when (code) {
             0 -> when (backend) {
-                Backend.Cve202664560 -> Pair(true, "ROOT_SUCCESS · 临时 su 已就绪（本次启动内有效）")
-                else -> Pair(true, "ROOT_SUCCESS · KernelSU 已上线（临时 root，重启失效）")
+                Backend.Cve202698260 -> Pair(true, "ROOT_SUCCESS · 临时 root 已就绪（重启失效）")
+                Backend.Cve202699491Aoki -> Pair(true, "KSU_DONE · KernelSU 已加载，su 可用")
             }
-            2 -> Pair(false, "内核未命中（设备完好，无需重启）")
+            2 -> Pair(false, "未命中（设备完好，无需重启）")
+            12 -> Pair(false, "需要重启后才能再试（exit=12）")
             else -> Pair(false, "执行失败（exit=$code）")
         }
     }
