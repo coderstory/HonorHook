@@ -1,0 +1,266 @@
+.class public final Lkx20$c;
+.super Lur30;
+.source "r8-map-id-bff53baebc34c08914e34636e9186d8581751ad91126ca20b5af8ac2d16df1d5"
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function2;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lkx20;->obtainSplash(Lcom/honor/browser/services/advertisement/model/IObtainRequest;Lcom/honor/browser/services/advertisement/ISplashLoadListener;)V
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x19
+    name = null
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Lur30;",
+        "Lkotlin/jvm/functions/Function2<",
+        "Lq3a;",
+        "Lay9<",
+        "-",
+        "Lja60;",
+        ">;",
+        "Ljava/lang/Object;",
+        ">;"
+    }
+.end annotation
+
+.annotation runtime Lyab;
+    c = "com.honor.browser.advertisement.impl.splash.SplashProviderWrapper$obtainSplash$1"
+    f = "SplashProviderWrapper.kt"
+    i = {
+        0x0,
+        0x0
+    }
+    l = {
+        0x2ab
+    }
+    m = "invokeSuspend"
+    n = {
+        "$this$launch",
+        "timeout"
+    }
+    nl = {
+        0x2af
+    }
+    s = {
+        "L$0",
+        "J$0"
+    }
+    v = 0x2
+.end annotation
+
+
+# instance fields
+.field public n:J
+
+.field public o:I
+
+.field public synthetic p:Ljava/lang/Object;
+
+.field public final synthetic q:Lcom/honor/browser/services/advertisement/ISplashLoadListener;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Lcom/honor/browser/services/advertisement/ISplashLoadListener<",
+            "Lcom/honor/browser/services/advertisement/model/ISplashAd;",
+            ">;"
+        }
+    .end annotation
+.end field
+
+
+# direct methods
+.method public constructor <init>(Lcom/honor/browser/services/advertisement/ISplashLoadListener;Lay9;)V
+    .registers 3
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Lcom/honor/browser/services/advertisement/ISplashLoadListener<",
+            "Lcom/honor/browser/services/advertisement/model/ISplashAd;",
+            ">;",
+            "Lay9<",
+            "-",
+            "Lkx20$c;",
+            ">;)V"
+        }
+    .end annotation
+
+    iput-object p1, p0, Lkx20$c;->q:Lcom/honor/browser/services/advertisement/ISplashLoadListener;
+    const/4 p1, 0x2
+    invoke-direct {p0, p1, p2}, Lur30;-><init>(ILay9;)V
+    return-void
+.end method
+
+
+# virtual methods
+.method public final create(Ljava/lang/Object;Lay9;)Lay9;
+    .registers 4
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/lang/Object;",
+            "Lay9<",
+            "*>;)",
+            "Lay9<",
+            "Lja60;",
+            ">;"
+        }
+    .end annotation
+
+    new-instance v0, Lkx20$c;
+    iget-object p0, p0, Lkx20$c;->q:Lcom/honor/browser/services/advertisement/ISplashLoadListener;
+    invoke-direct {v0, p0, p2}, Lkx20$c;-><init>(Lcom/honor/browser/services/advertisement/ISplashLoadListener;Lay9;)V
+    iput-object p1, v0, Lkx20$c;->p:Ljava/lang/Object;
+    return-object v0
+.end method
+
+.method public bridge synthetic invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    .registers 3
+
+    check-cast p1, Lq3a;
+    check-cast p2, Lay9;
+    invoke-virtual {p0, p1, p2}, Lkx20$c;->invoke(Lq3a;Lay9;)Ljava/lang/Object;
+    move-result-object p0
+    return-object p0
+.end method
+
+.method public final invoke(Lq3a;Lay9;)Ljava/lang/Object;
+    .registers 3
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Lq3a;",
+            "Lay9<",
+            "-",
+            "Lja60;",
+            ">;)",
+            "Ljava/lang/Object;"
+        }
+    .end annotation
+
+    invoke-virtual {p0, p1, p2}, Lkx20$c;->create(Ljava/lang/Object;Lay9;)Lay9;
+    move-result-object p0
+    check-cast p0, Lkx20$c;
+    sget-object p1, Lja60;->a:Lja60;
+    invoke-virtual {p0, p1}, Lkx20$c;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object p0
+    return-object p0
+.end method
+
+.method public final invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
+    .registers 14
+
+    iget-object v0, p0, Lkx20$c;->p:Ljava/lang/Object;
+    check-cast v0, Lq3a;
+    invoke-static {}, Lb1m;->l()Ljava/lang/Object;
+    move-result-object v1
+    iget v2, p0, Lkx20$c;->o:I
+    const/4 v3, 0x0
+    const/4 v4, 0x1
+    const-string v5, "BROWSER_SPLASH_SplashProviderWrapper"
+    if-eqz v2, :cond_1f
+    if-ne v2, v4, :cond_19
+    :try_start_12
+    invoke-static {p1}, Lm8y;->n(Ljava/lang/Object;)V
+    :try_end_15
+    .catch Ljava/lang/Exception; {:try_start_12 .. :try_end_15} :catch_16
+    goto :goto_3e
+    :catch_16
+    move-exception v0
+    move-object p1, v0
+    goto :goto_5a
+    :cond_19
+    const-string p0, "call to \'resume\' before \'invoke\' with coroutine"
+    invoke-static {p0}, Li3b0;->a(Ljava/lang/String;)V
+    return-object v3
+    :cond_1f
+    invoke-static {p1}, Lm8y;->n(Ljava/lang/Object;)V
+    :try_start_22
+    sget-object p1, Lkx20;->a:Lkx20;
+    invoke-static {}, Lkx20;->g()Lcom/honor/browser/services/operationconfig/bean/SplashFrequencyConfig;
+    move-result-object v2
+    invoke-static {p1, v2}, Lkx20;->f(Lkx20;Lcom/honor/browser/services/operationconfig/bean/SplashFrequencyConfig;)J
+    move-result-wide v6
+    new-instance p1, Lkx20$c$a;
+    invoke-direct {p1, v3}, Lkx20$c$a;-><init>(Lay9;)V
+    iput-object v0, p0, Lkx20$c;->p:Ljava/lang/Object;
+    iput-wide v6, p0, Lkx20$c;->n:J
+    iput v4, p0, Lkx20$c;->o:I
+    invoke-static {v6, v7, p1, p0}, Lv950;->e(JLkotlin/jvm/functions/Function2;Lay9;)Ljava/lang/Object;
+    move-result-object p1
+    if-ne p1, v1, :cond_3e
+    return-object v1
+    :cond_3e
+    :goto_3e
+    check-cast p1, Lcom/honor/browser/services/advertisement/model/AdStatus;
+    :try_end_40
+    .catch Ljava/lang/Exception; {:try_start_22 .. :try_end_40} :catch_16
+    iget-object v0, p0, Lkx20$c;->q:Lcom/honor/browser/services/advertisement/ISplashLoadListener;
+    if-eqz p1, :cond_4f
+    :try_start_44
+    const-string v1, "received Result state directly"
+    invoke-static {v5, v1}, Lxzn;->y(Ljava/lang/String;Ljava/lang/String;)V
+    sget-object v1, Lkx20;->a:Lkx20;
+    invoke-static {v1, p1, v0}, Lkx20;->p(Lkx20;Lcom/honor/browser/services/advertisement/model/AdStatus;Lcom/honor/browser/services/advertisement/ISplashLoadListener;)V
+    goto :goto_ba
+    :cond_4f
+    const-string p1, "obtain splash timeout"
+    invoke-static {v5, p1}, Lxzn;->h(Ljava/lang/String;Ljava/lang/String;)V
+    sget-object p1, Lkx20;->a:Lkx20;
+    invoke-static {p1, v0}, Lkx20;->q(Lkx20;Lcom/honor/browser/services/advertisement/ISplashLoadListener;)V
+    :try_end_59
+    .catch Ljava/lang/Exception; {:try_start_44 .. :try_end_59} :catch_16
+    goto :goto_ba
+    :goto_5a
+    invoke-virtual {p1}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+    move-result-object v0
+    new-instance v1, Ljava/lang/StringBuilder;
+    const-string v2, "obtain splash error: "
+    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    invoke-static {v5, v0}, Lxzn;->h(Ljava/lang/String;Ljava/lang/String;)V
+    sget-object v6, Lck0;->a:Lck0;
+    sget-object v0, Law20;->AdDataNull:Law20;
+    invoke-virtual {v0}, Law20;->g()Ljava/lang/String;
+    move-result-object v7
+    invoke-virtual {v0}, Law20;->j()Ljava/lang/String;
+    move-result-object v0
+    invoke-virtual {p1}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+    move-result-object v1
+    new-instance v2, Ljava/lang/StringBuilder;
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v0, ", "
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v9
+    const/4 v10, 0x2
+    const/4 v11, 0x0
+    const/4 v8, 0x0
+    invoke-static/range {v6 .. v11}, Lck0;->S0(Lck0;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+    iget-object p0, p0, Lkx20$c;->q:Lcom/honor/browser/services/advertisement/ISplashLoadListener;
+    new-instance v0, Ljava/lang/Exception;
+    invoke-virtual {p1}, Ljava/lang/Exception;->getMessage()Ljava/lang/String;
+    move-result-object p1
+    new-instance v1, Ljava/lang/StringBuilder;
+    const-string v2, "obtain splash data error: "
+    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p1
+    invoke-direct {v0, p1}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
+    invoke-interface {p0, v0}, Lcom/honor/browser/services/advertisement/ISplashLoadListener;->onAdLoadFailed(Ljava/lang/Throwable;)V
+    sget-object p0, Lkx20;->a:Lkx20;
+    invoke-virtual {p0}, Lkx20;->Q()V
+    :goto_ba
+    sget-object p0, Lja60;->a:Lja60;
+    return-object p0
+.end method

@@ -1,0 +1,14 @@
+source: r8-map-id-bff53baebc34c08914e34636e9186d8581751ad91126ca20b5af8ac2d16df1d5 | super: Ljava/lang/Object;
+  <init> | public constructor | <init>()V
+  access$pauseBackgroundTask | public static final synthetic | access$pauseBackgroundTask(Lcom/honor/browser/BrowserLifecycleObserver;)V
+  getDelayFrameCount | private final | getDelayFrameCount()I
+  isAllowedToShowSplash | private final | isAllowedToShowSplash()Z
+  pauseBackgroundTask | private final | pauseBackgroundTask()V
+  resumeBackgroundTask | private final | resumeBackgroundTask()V
+  onAppExit | public final | onAppExit()V
+  onCreate | public | onCreate(Landroidx/lifecycle/LifecycleOwner;)V
+  onDestroy | public bridge | onDestroy(Landroidx/lifecycle/LifecycleOwner;)V
+  onPause | public bridge | onPause(Landroidx/lifecycle/LifecycleOwner;)V
+  onResume | public | onResume(Landroidx/lifecycle/LifecycleOwner;)V
+  onStart | public | onStart(Landroidx/lifecycle/LifecycleOwner;)V
+  onStop | public | onStop(Landroidx/lifecycle/LifecycleOwner;)V

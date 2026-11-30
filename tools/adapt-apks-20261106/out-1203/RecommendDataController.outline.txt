@@ -1,0 +1,7 @@
+source: RecommendDataController.kt | super: Ljava/lang/Object;
+  <init> | public constructor | <init>(Lwc3;)V
+  a | public static | a(Lcom/hihonor/appmarket/app/details/controller/RecommendDataController;Lcom/hihonor/appmarket/network/base/BaseResp;)V
+  b | public static final | b(Lcom/hihonor/appmarket/app/details/controller/RecommendDataController;)Lcom/hihonor/appmarket/app/details/activity/AppDetailsActivity;
+  c | public final | c()V
+  d | public final | d()V
+  e | public final | e(Z)V

@@ -1,0 +1,257 @@
+.class public final Lcom/hihonor/appmarket/operation/FloatingPushHandler;
+.super Ljava/lang/Object;
+.source "FloatingPushHandler.kt"
+
+# interfaces
+.implements Lcy5;
+.implements Lorg/koin/core/component/KoinComponent;
+
+
+# annotations
+.annotation system Ldalvik/annotation/MemberClasses;
+    value = {
+        Lcom/hihonor/appmarket/operation/FloatingPushHandler$a;
+    }
+.end annotation
+
+
+# direct methods
+.method public static final c(Lcom/hihonor/appmarket/operation/FloatingPushHandler;Ljava/lang/String;Ljava/lang/String;)J
+    .registers 8
+
+    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    const-string p0, "FloatingPushHandler"
+    const-wide/16 v0, 0x0
+    :try_start_7
+    invoke-virtual {p1}, Ljava/lang/String;->length()I
+    move-result v2
+    if-nez v2, :cond_15
+    const-string p1, "getTimeFromTimeZone: timestamp isEmpty"
+    invoke-static {p0, p1}, Lw67;->i(Ljava/lang/String;Ljava/lang/String;)V
+    return-wide v0
+    :catchall_13
+    move-exception p1
+    goto :goto_48
+    :cond_15
+    invoke-virtual {p2}, Ljava/lang/String;->length()I
+    move-result v2
+    if-nez v2, :cond_21
+    const-string p1, "getTimeFromTimeZone: timeZone isEmpty"
+    invoke-static {p0, p1}, Lw67;->i(Ljava/lang/String;Ljava/lang/String;)V
+    return-wide v0
+    :cond_21
+    new-instance v2, Ljava/text/SimpleDateFormat;
+    const-string v3, "yyyy-MM-dd HH:mm:ss"
+    invoke-static {}, Ljava/util/Locale;->getDefault()Ljava/util/Locale;
+    move-result-object v4
+    invoke-direct {v2, v3, v4}, Ljava/text/SimpleDateFormat;-><init>(Ljava/lang/String;Ljava/util/Locale;)V
+    invoke-static {p2}, Ljava/util/TimeZone;->getTimeZone(Ljava/lang/String;)Ljava/util/TimeZone;
+    move-result-object p2
+    invoke-virtual {v2, p2}, Ljava/text/DateFormat;->setTimeZone(Ljava/util/TimeZone;)V
+    invoke-virtual {v2, p1}, Ljava/text/DateFormat;->parse(Ljava/lang/String;)Ljava/util/Date;
+    move-result-object p1
+    if-eqz p1, :cond_3e
+    invoke-virtual {p1}, Ljava/util/Date;->getTime()J
+    move-result-wide p1
+    goto :goto_3f
+    :cond_3e
+    move-wide p1, v0
+    :goto_3f
+    invoke-static {p1, p2}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+    move-result-object p1
+    invoke-static {p1}, Lkotlin/Result;->constructor-impl(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object p1
+    :try_end_47
+    .catchall {:try_start_7 .. :try_end_47} :catchall_13
+    goto :goto_50
+    :goto_48
+    invoke-static {p1}, Lkotlin/e;->a(Ljava/lang/Throwable;)Lkotlin/Result$Failure;
+    move-result-object p1
+    invoke-static {p1}, Lkotlin/Result;->constructor-impl(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object p1
+    :goto_50
+    invoke-static {p1}, Lkotlin/Result;->exceptionOrNull-impl(Ljava/lang/Object;)Ljava/lang/Throwable;
+    move-result-object p2
+    if-eqz p2, :cond_5b
+    const-string v2, "getTimeFromTimeZone: throwable"
+    invoke-static {p0, v2, p2}, Lw67;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    :cond_5b
+    invoke-static {v0, v1}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+    move-result-object p0
+    invoke-static {p1}, Lkotlin/Result;->isFailure-impl(Ljava/lang/Object;)Z
+    move-result p2
+    if-eqz p2, :cond_66
+    move-object p1, p0
+    :cond_66
+    check-cast p1, Ljava/lang/Number;
+    invoke-virtual {p1}, Ljava/lang/Number;->longValue()J
+    move-result-wide p0
+    return-wide p0
+.end method
+
+.method public static final d(Lcom/hihonor/appmarket/operation/FloatingPushHandler;Lat4;)V
+    .registers 14
+
+    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    new-instance p0, Ljava/util/ArrayList;
+    invoke-direct {p0}, Ljava/util/ArrayList;-><init>()V
+    new-instance v0, Lcom/hihonor/appmarket/operation/repository/remote/OperationApiService$MediaConfig;
+    const/16 v10, 0x1ff
+    const/4 v11, 0x0
+    const/4 v1, 0x0
+    const/4 v2, 0x0
+    const/4 v3, 0x0
+    const/4 v4, 0x0
+    const/4 v5, 0x0
+    const/4 v6, 0x0
+    const/4 v7, 0x0
+    const/4 v8, 0x0
+    const/4 v9, 0x0
+    invoke-direct/range {v0 .. v11}, Lcom/hihonor/appmarket/operation/repository/remote/OperationApiService$MediaConfig;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILv83;)V
+    invoke-virtual {p1}, Lat4;->a()I
+    move-result v1
+    invoke-static {v1}, Ljava/lang/String;->valueOf(I)Ljava/lang/String;
+    move-result-object v1
+    invoke-virtual {v0, v1}, Lcom/hihonor/appmarket/operation/repository/remote/OperationApiService$MediaConfig;->setDisplayTime(Ljava/lang/String;)V
+    invoke-virtual {p1}, Lat4;->c()J
+    move-result-wide v1
+    invoke-static {v1, v2}, Ljava/lang/String;->valueOf(J)Ljava/lang/String;
+    move-result-object v1
+    invoke-virtual {v0, v1}, Lcom/hihonor/appmarket/operation/repository/remote/OperationApiService$MediaConfig;->setResource_id(Ljava/lang/String;)V
+    invoke-virtual {p1}, Lat4;->e()I
+    move-result v1
+    invoke-static {v1}, Ljava/lang/String;->valueOf(I)Ljava/lang/String;
+    move-result-object v1
+    invoke-virtual {v0, v1}, Lcom/hihonor/appmarket/operation/repository/remote/OperationApiService$MediaConfig;->setIntervalTime(Ljava/lang/String;)V
+    invoke-virtual {p1}, Lat4;->h()Ljava/lang/String;
+    move-result-object v1
+    invoke-virtual {v0, v1}, Lcom/hihonor/appmarket/operation/repository/remote/OperationApiService$MediaConfig;->setPageType(Ljava/lang/String;)V
+    invoke-virtual {p1}, Lat4;->j()Ljava/lang/String;
+    move-result-object v1
+    invoke-virtual {v0, v1}, Lcom/hihonor/appmarket/operation/repository/remote/OperationApiService$MediaConfig;->setSource(Ljava/lang/String;)V
+    invoke-virtual {p1}, Lat4;->k()J
+    move-result-wide v1
+    invoke-static {v1, v2}, Ljava/lang/String;->valueOf(J)Ljava/lang/String;
+    move-result-object v1
+    invoke-virtual {v0, v1}, Lcom/hihonor/appmarket/operation/repository/remote/OperationApiService$MediaConfig;->setStartTime(Ljava/lang/String;)V
+    invoke-virtual {p1}, Lat4;->b()J
+    move-result-wide v1
+    invoke-static {v1, v2}, Ljava/lang/String;->valueOf(J)Ljava/lang/String;
+    move-result-object v1
+    invoke-virtual {v0, v1}, Lcom/hihonor/appmarket/operation/repository/remote/OperationApiService$MediaConfig;->setEndTime(Ljava/lang/String;)V
+    invoke-virtual {p1}, Lat4;->f()Ljava/lang/String;
+    move-result-object p1
+    invoke-virtual {v0, p1}, Lcom/hihonor/appmarket/operation/repository/remote/OperationApiService$MediaConfig;->setActivity_link(Ljava/lang/String;)V
+    invoke-static {v0}, Lv75;->f(Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p1
+    const-string v0, "toJson(...)"
+    invoke-static {p1, v0}, Lkg6;->g(Ljava/lang/Object;Ljava/lang/String;)V
+    invoke-virtual {p0, p1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    invoke-virtual {p0}, Ljava/util/ArrayList;->size()I
+    move-result p1
+    if-lez p1, :cond_7d
+    const-string p1, "88110000141"
+    const/4 v0, 0x0
+    invoke-static {v0, p1, p0}, Lcom/hihonor/appmarket/operation/repository/remote/OperationApiService$a;->a(Lcom/hihonor/appmarket/network/base/AdReqInfo;Ljava/lang/String;Ljava/util/ArrayList;)V
+    :cond_7d
+    return-void
+.end method
+
+
+# virtual methods
+.method public final a()Ljava/lang/String;
+    .registers 1
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    sget p0, Lro6;->l:I
+    const-string p0, "14_9"
+    return-object p0
+.end method
+
+.method public final bridge b(Ljava/lang/String;Ljava/lang/String;)Z
+    .registers 3
+    .param p1  # Ljava/lang/String;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .param p2  # Ljava/lang/String;
+        .annotation build Lorg/jetbrains/annotations/Nullable;
+        .end annotation
+    .end param
+
+    invoke-static {p1}, Lcy5$a;->c(Ljava/lang/String;)V
+    const/4 p0, 0x1
+    return p0
+.end method
+
+.method public final bridge e(Lcr8;)Ljava/lang/String;
+    .registers 2
+    .param p1  # Lcr8;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    invoke-static {p1}, Lcy5$a;->a(Lcr8;)V
+    const-string p0, "14"
+    return-object p0
+.end method
+
+.method public final bridge getKoin()Lorg/koin/core/Koin;
+    .registers 1
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    invoke-static {p0}, Lorg/koin/core/component/KoinComponent$DefaultImpls;->getKoin(Lorg/koin/core/component/KoinComponent;)Lorg/koin/core/Koin;
+    move-result-object p0
+    return-object p0
+.end method
+
+.method public final i(Ljava/lang/String;Ljava/lang/String;)V
+    .registers 7
+    .param p1  # Ljava/lang/String;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .param p2  # Ljava/lang/String;
+        .annotation build Lorg/jetbrains/annotations/Nullable;
+        .end annotation
+    .end param
+
+    const-string v0, "Floating"
+    invoke-virtual {p1, v0}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+    move-result v0
+    if-nez v0, :cond_14
+    const-string p0, "handle: not support action = "
+    invoke-virtual {p0, p1}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object p0
+    const-string p1, "FloatingPushHandler"
+    invoke-static {p1, p0}, Lw67;->o(Ljava/lang/String;Ljava/lang/String;)V
+    return-void
+    :cond_14
+    invoke-static {}, Lpn0;->a()Lon0;
+    move-result-object v0
+    sget-object v1, Lm93;->b:Lm93;
+    new-instance v2, Lcom/hihonor/appmarket/operation/FloatingPushHandler$handle$1;
+    const/4 v3, 0x0
+    invoke-direct {v2, p1, p2, p0, v3}, Lcom/hihonor/appmarket/operation/FloatingPushHandler$handle$1;-><init>(Ljava/lang/String;Ljava/lang/String;Lcom/hihonor/appmarket/operation/FloatingPushHandler;Lwz2;)V
+    const/4 p0, 0x2
+    invoke-static {v0, v1, v3, v2, p0}, Lb12;->e(Lx03;Lkotlin/coroutines/e;Lkotlinx/coroutines/CoroutineStart;Lkotlin/jvm/functions/Function2;I)Lkotlinx/coroutines/s;
+    return-void
+.end method
+
+.method public final bridge j(Lcom/hihonor/appmarket/base/support/push/api/dispatch/PushMessageBO;)Lcr8;
+    .registers 2
+    .param p1  # Lcom/hihonor/appmarket/base/support/push/api/dispatch/PushMessageBO;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    invoke-static {p1}, Lcy5$a;->b(Lcom/hihonor/appmarket/base/support/push/api/dispatch/PushMessageBO;)Lcr8;
+    move-result-object p0
+    return-object p0
+.end method

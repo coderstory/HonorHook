@@ -1,0 +1,2 @@
+dex_class:Lcom/honor/browser/BaseLauncherActivity;
+dex_class:Lkx20$f;

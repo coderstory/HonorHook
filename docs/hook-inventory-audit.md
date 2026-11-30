@@ -96,8 +96,12 @@ settings 14.0.0.210 / ouc 18.0.3.230 / mms 19.0.9.306 / systemui 17.0.0.1）。
 
 ## 五、应验判据
 
-### 判据快照（**逐 hook 应 M / 最近实测 N 的单一事实源**；最新 2026-11-07 重采，2026-11-02 段落保留为历史）
+### 判据快照（**逐 hook 应 M / 最近实测 N 的单一事实源**；最新 2026-11-30 三包适配，2026-11-22/11-07 段落保留为历史）
 
+> **2026-11-30 三包 OTA 适配（已完成，判据全绿）**：11-26/27 OTA 带来 installer **14.0.39.301** / 天气 **18.1.7.324** / appmarket **16.1.12.303**。11-29 22:48 判据：installer **9/11**（两死点 ly1.h 联网安全检测、qf2.g 指纹校验；DexKit 宽松轨救回 6 点运行期漂移）；天气全绿（纯登记）；appmarket **掉 13 点**（AppMarket 4/7、TamerPush 6/8、TamerDialog 4/5、TamerSearchAd 4/6、TamerFeed 4/9，零救援）。当日适配：installer 建精确表 `InstallerMap_14_0_39_301`（11 点，vt1.x0 指纹 + md1/qd1.b 安全检测）；appmarket 13 点重定位（MARKET_POINTS 3 点走 versionTables 精确套 q0/m0/i + Tamer 家族 10 点原位改坐标：topZ→N、updnotify g4b.i、opdialog l0、srad G1/p1、feed q2/p/F1/I1、detail 桥搬进 `RecommendDataController$requestMiddle$1$1` + VM 链经控制器字段 a→wc3.c()→Activity）。**装机复判（11:15/11:17，本机 KernelSU 直通 bash su 装机+杀进程重注入）全绿**：installer **11/11**（宿主=基线，无失败清单）；appmarket **AppMarketHook 7/7、TamerPush 8/8、TamerDialog 5/5、TamerSearchAd 6/6、TamerFeed 9/9**、Wake 9/9、ActivityBlocker 2/2、Splash 2/2、UiMisc 3/3、TabStripper 1/1、MineSection 8/8（主/lite/service 三进程一致）；天气 Ads 2/2 + Tracking 3/3 + 运行期生效行。
+>
+> **2026-11-30 浏览器开屏收口（新目标 `BrowserHook`，2 点，判据已采）**：用户报告开屏广告未净化（HonorAdsHook 2/2 但 0 命中——3.10.1.303 自建 provider 层绕开 BaseAdView）。逆向闭环（`docs/reverse/browser.md` §五）：kx20 开屏请求/分发枢纽，`requestSplash` 恒返 false（宿主 beta-rom 原生支路 ⇒ 开屏 Activity 不启动）+ `obtainSplash` 短路回调 `onAdLoadFailed` 走宿主自带失败链；`browser.splash` 开关，基线 3.10.1.303 登记进 FeatureCatalog（第 20 个 target）。装机复判：**BrowserHook installed 2/2** + 冷启动运行期生效行 `browser:splash.request 开屏广告请求总闸恒返 false`（requestSplash 短路，11:15:30）。
+>
 > **U6 应 M 变更（2026-11-14 重采）**：DualSignalFeature 累计新增 4 挂载点——2026-11-11 加 2（`SignalStackPolicy.shouldShowStacked` /
 > **U6 应 M 变更（2026-11-15 重采）**：DualSignalFeature 第 5 组挂载 `HwSignalClusterView.applyHonor(ZZ)V`
 > after 语义（proceed 放行原生后把 trackedGroups 同帧回 GONE）——真机间谍栈定位的胶囊收缩期 SIM 叠影

@@ -1,0 +1,3 @@
+source: r8-map-id-bff53baebc34c08914e34636e9186d8581751ad91126ca20b5af8ac2d16df1d5 | super: Ljava/lang/Object;
+  obtainSplash$default | public static synthetic | obtainSplash$default(Lcom/honor/browser/services/advertisement/provider/ISplashAdProvider;Lcom/honor/browser/services/advertisement/model/IObtainRequest;Lcom/honor/browser/services/advertisement/ISplashLoadListener;ILjava/lang/Object;)V
+  requestSplash$default | public static synthetic | requestSplash$default(Lcom/honor/browser/services/advertisement/provider/ISplashAdProvider;Landroid/content/Intent;Lqug;Lqug;ILjava/lang/Object;)Z

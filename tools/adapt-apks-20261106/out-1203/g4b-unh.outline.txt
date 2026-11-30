@@ -1,0 +1,7 @@
+source: UpdateNotifyHandler.kt | super: Ljava/lang/Object;
+  <init> | public constructor | <init>()V
+  a | public final | a()Ljava/lang/String;
+  b | public final bridge | b(Ljava/lang/String;Ljava/lang/String;)Z
+  e | public final bridge | e(Lcr8;)Ljava/lang/String;
+  i | public final | i(Ljava/lang/String;Ljava/lang/String;)V
+  j | public final bridge | j(Lcom/hihonor/appmarket/base/support/push/api/dispatch/PushMessageBO;)Lcr8;

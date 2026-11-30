@@ -1,0 +1,877 @@
+.class public final Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;
+.super Lcom/honor/browser/base/BaseBrowserActivity;
+.source "r8-map-id-bff53baebc34c08914e34636e9186d8581751ad91126ca20b5af8ac2d16df1d5"
+
+
+# annotations
+.annotation runtime Lcom/networkbench/agent/impl/instrumentation/NBSInstrumented;
+.end annotation
+
+.annotation system Ldalvik/annotation/MemberClasses;
+    value = {
+        Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$a;
+    }
+.end annotation
+
+
+# static fields
+.field public static final K0:Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$a;
+    .annotation build Lnsr;
+    .end annotation
+.end field
+
+.field public static final L0:J = 0x7d0L
+
+.field public static final M0:J = 0xfa0L
+
+.field public static N0:Ljava/lang/ref/WeakReference;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Ljava/lang/ref/WeakReference<",
+            "Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation build Ln2s;
+    .end annotation
+.end field
+
+.field public static O0:Ljava/util/concurrent/ConcurrentHashMap;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Ljava/util/concurrent/ConcurrentHashMap<",
+            "Ljava/lang/Integer;",
+            "Ljava/lang/ref/WeakReference<",
+            "Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;",
+            ">;>;"
+        }
+    .end annotation
+
+    .annotation build Lnsr;
+    .end annotation
+.end field
+
+
+# instance fields
+.field public C0:Z
+
+.field public D0:Z
+
+.field public final E0:Ljava/lang/String;
+    .annotation build Lnsr;
+    .end annotation
+.end field
+
+.field public F0:Lqug;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Lqug<",
+            "Lja60;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation build Ln2s;
+    .end annotation
+.end field
+
+.field public G0:Lcom/honor/browser/services/advertisement/model/ISplashAd;
+    .annotation build Ln2s;
+    .end annotation
+.end field
+
+.field public final H0:Lz6n;
+    .annotation build Lnsr;
+    .end annotation
+.end field
+
+.field public final I0:Lz6n;
+    .annotation build Lnsr;
+    .end annotation
+.end field
+
+.field public final J0:Lz6n;
+    .annotation build Lnsr;
+    .end annotation
+.end field
+
+
+# direct methods
+.method static constructor <clinit>()V
+    .registers 2
+
+    new-instance v0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$a;
+    const/4 v1, 0x0
+    invoke-direct {v0, v1}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$a;-><init>(Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+    sput-object v0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->K0:Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$a;
+    new-instance v0, Ljava/util/concurrent/ConcurrentHashMap;
+    invoke-direct {v0}, Ljava/util/concurrent/ConcurrentHashMap;-><init>()V
+    sput-object v0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->O0:Ljava/util/concurrent/ConcurrentHashMap;
+    return-void
+.end method
+
+.method public constructor <init>()V
+    .registers 4
+
+    invoke-direct {p0}, Lcom/honor/browser/base/BaseBrowserActivity;-><init>()V
+    const/4 v0, 0x1
+    iput-boolean v0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->C0:Z
+    invoke-virtual {p0}, Landroid/app/Activity;->hashCode()I
+    move-result v0
+    new-instance v1, Ljava/lang/StringBuilder;
+    const-string v2, "BROWSER_SPLASH_SplashAdvertisementActivity-"
+    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    iput-object v0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->E0:Ljava/lang/String;
+    new-instance v0, Lmv20;
+    invoke-direct {v0, p0}, Lmv20;-><init>(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;)V
+    invoke-static {v0}, Lc8n;->a(Lqug;)Lz6n;
+    move-result-object v0
+    iput-object v0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->H0:Lz6n;
+    new-instance v0, Lnv20;
+    invoke-direct {v0, p0}, Lnv20;-><init>(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;)V
+    invoke-static {v0}, Lc8n;->a(Lqug;)Lz6n;
+    move-result-object v0
+    iput-object v0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->I0:Lz6n;
+    new-instance v0, Lov20;
+    invoke-direct {v0, p0}, Lov20;-><init>(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;)V
+    invoke-static {v0}, Lc8n;->a(Lqug;)Lz6n;
+    move-result-object v0
+    iput-object v0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->J0:Lz6n;
+    return-void
+.end method
+
+.method public static final synthetic A3(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;)V
+    .registers 1
+
+    invoke-virtual {p0}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->W3()V
+    return-void
+.end method
+
+.method public static final synthetic B3()Ljava/lang/ref/WeakReference;
+    .registers 1
+
+    sget-object v0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->N0:Ljava/lang/ref/WeakReference;
+    return-object v0
+.end method
+
+.method public static final synthetic C3(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;)I
+    .registers 1
+
+    invoke-virtual {p0}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->X3()I
+    move-result p0
+    return p0
+.end method
+
+.method public static final synthetic D3(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;)I
+    .registers 1
+
+    invoke-virtual {p0}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->Y3()I
+    move-result p0
+    return p0
+.end method
+
+.method public static final synthetic F3(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;)Lcom/honor/browser/services/advertisement/model/ISplashAd;
+    .registers 1
+
+    iget-object p0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->G0:Lcom/honor/browser/services/advertisement/model/ISplashAd;
+    return-object p0
+.end method
+
+.method public static final synthetic G3()Ljava/util/concurrent/ConcurrentHashMap;
+    .registers 1
+
+    sget-object v0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->O0:Ljava/util/concurrent/ConcurrentHashMap;
+    return-object v0
+.end method
+
+.method public static final synthetic H3(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;)Ljava/lang/String;
+    .registers 1
+
+    iget-object p0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->E0:Ljava/lang/String;
+    return-object p0
+.end method
+
+.method public static final synthetic I3(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;)Z
+    .registers 1
+
+    iget-boolean p0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->D0:Z
+    return p0
+.end method
+
+.method public static final synthetic J3(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;Lcom/honor/browser/services/advertisement/model/ISplashAd;Z)V
+    .registers 3
+
+    invoke-virtual {p0, p1, p2}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->a4(Lcom/honor/browser/services/advertisement/model/ISplashAd;Z)V
+    return-void
+.end method
+
+.method public static final synthetic K3(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;Lqug;)V
+    .registers 2
+
+    iput-object p1, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->F0:Lqug;
+    return-void
+.end method
+
+.method public static final synthetic M3(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;Lcom/honor/browser/services/advertisement/model/ISplashAd;)V
+    .registers 2
+
+    iput-object p1, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->G0:Lcom/honor/browser/services/advertisement/model/ISplashAd;
+    return-void
+.end method
+
+.method public static final synthetic N3(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;Lcom/honor/browser/services/advertisement/model/ISplashAd;ZLandroid/widget/FrameLayout;)V
+    .registers 4
+
+    invoke-virtual {p0, p1, p2, p3}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->c4(Lcom/honor/browser/services/advertisement/model/ISplashAd;ZLandroid/widget/FrameLayout;)V
+    return-void
+.end method
+
+.method public static final R3()V
+    .registers 1
+    .annotation runtime Lhqm;
+    .end annotation
+
+    sget-object v0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->K0:Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$a;
+    invoke-virtual {v0}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$a;->a()V
+    return-void
+.end method
+
+.method public static synthetic U3(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;Lcom/honor/browser/services/advertisement/model/ISplashAd;ZILjava/lang/Object;)V
+    .registers 5
+
+    and-int/lit8 p4, p3, 0x1
+    if-eqz p4, :cond_5
+    const/4 p1, 0x0
+    :cond_5
+    and-int/lit8 p3, p3, 0x2
+    if-eqz p3, :cond_a
+    const/4 p2, 0x0
+    :cond_a
+    invoke-virtual {p0, p1, p2}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->S3(Lcom/honor/browser/services/advertisement/model/ISplashAd;Z)V
+    return-void
+.end method
+
+.method public static final V3()V
+    .registers 1
+    .annotation runtime Lhqm;
+    .end annotation
+
+    sget-object v0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->K0:Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$a;
+    invoke-virtual {v0}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$a;->b()V
+    return-void
+.end method
+
+.method public static w3(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;)I
+    .registers 3
+
+    invoke-virtual {p0}, Lcom/hihonor/secure/android/common/activity/SafeFragmentActivity;->getIntent()Landroid/content/Intent;
+    move-result-object p0
+    const-string v0, "splash_ad_need_wait_render"
+    const/4 v1, 0x0
+    invoke-virtual {p0, v0, v1}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
+    move-result p0
+    return p0
+.end method
+
+.method public static x3(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;)Z
+    .registers 3
+
+    invoke-virtual {p0}, Lcom/hihonor/secure/android/common/activity/SafeFragmentActivity;->getIntent()Landroid/content/Intent;
+    move-result-object p0
+    const-string v0, "is_hot_launch"
+    const/4 v1, 0x0
+    invoke-virtual {p0, v0, v1}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+    move-result p0
+    return p0
+.end method
+
+.method public static y3(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;ZLcom/honor/browser/services/advertisement/model/ISplashAd;Ljava/lang/Boolean;)Lja60;
+    .registers 6
+
+    iget-boolean v0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->C0:Z
+    const/4 v1, 0x0
+    if-eqz v0, :cond_a
+    iput-boolean v1, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->C0:Z
+    sget-object p0, Lja60;->a:Lja60;
+    return-object p0
+    :cond_a
+    invoke-static {p1}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object p1
+    invoke-static {p3, p1}, Ly0m;->g(Ljava/lang/Object;Ljava/lang/Object;)Z
+    move-result p1
+    if-eqz p1, :cond_17
+    sget-object p0, Lja60;->a:Lja60;
+    return-object p0
+    :cond_17
+    iget-object p1, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->E0:Ljava/lang/String;
+    const-string p3, "close splash case fold changed"
+    invoke-static {p1, p3}, Lxzn;->y(Ljava/lang/String;Ljava/lang/String;)V
+    const/4 p1, 0x2
+    const/4 p3, 0x0
+    invoke-static {p0, p2, v1, p1, p3}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->U3(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;Lcom/honor/browser/services/advertisement/model/ISplashAd;ZILjava/lang/Object;)V
+    sget-object p0, Lja60;->a:Lja60;
+    return-object p0
+.end method
+
+.method public static z3(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;)I
+    .registers 3
+
+    invoke-virtual {p0}, Lcom/hihonor/secure/android/common/activity/SafeFragmentActivity;->getIntent()Landroid/content/Intent;
+    move-result-object p0
+    const-string v0, "launch_splash_type"
+    const/4 v1, 0x0
+    invoke-virtual {p0, v0, v1}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
+    move-result p0
+    return p0
+.end method
+
+
+# virtual methods
+.method public final P3(ZLcom/honor/browser/services/advertisement/model/ISplashAd;)Lcom/hihonor/adsdk/base/callback/AdListener;
+    .registers 4
+
+    new-instance v0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$b;
+    invoke-direct {v0, p0, p2, p1}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$b;-><init>(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;Lcom/honor/browser/services/advertisement/model/ISplashAd;Z)V
+    return-object v0
+.end method
+
+.method public final Q3(ZLcom/honor/browser/services/advertisement/model/ISplashAd;)Lcom/honor/browser/services/advertisement/SplashListener;
+    .registers 4
+
+    new-instance v0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$c;
+    invoke-direct {v0, p0, p2, p1}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$c;-><init>(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;Lcom/honor/browser/services/advertisement/model/ISplashAd;Z)V
+    return-object v0
+.end method
+
+.method public final S3(Lcom/honor/browser/services/advertisement/model/ISplashAd;Z)V
+    .registers 5
+
+    iget-object v0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->E0:Ljava/lang/String;
+    const-string v1, "finish splash activity"
+    invoke-static {v0, v1}, Lxzn;->y(Ljava/lang/String;Ljava/lang/String;)V
+    if-eqz p2, :cond_13
+    iget-object p2, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->G0:Lcom/honor/browser/services/advertisement/model/ISplashAd;
+    if-eqz p2, :cond_13
+    invoke-interface {p2}, Lcom/honor/browser/services/advertisement/model/ISplashAd;->trackAdPageExitEvent()V
+    invoke-interface {p2}, Lcom/honor/browser/services/advertisement/model/IAd;->release()V
+    :cond_13
+    const/4 p2, 0x0
+    iput-object p2, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->G0:Lcom/honor/browser/services/advertisement/model/ISplashAd;
+    if-eqz p1, :cond_1b
+    invoke-interface {p1}, Lcom/honor/browser/services/advertisement/model/IAd;->release()V
+    :cond_1b
+    const/4 p1, 0x0
+    invoke-static {p1}, Lhv20;->d(Z)V
+    invoke-virtual {p0}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->finish()V
+    return-void
+.end method
+
+.method public final W3()V
+    .registers 3
+
+    iget-object v0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->E0:Ljava/lang/String;
+    const-string v1, "finish splash when app on background"
+    invoke-static {v0, v1}, Lxzn;->y(Ljava/lang/String;Ljava/lang/String;)V
+    const/4 v0, 0x0
+    const/4 v1, 0x1
+    invoke-static {p0, v0, v1, v1, v0}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->U3(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;Lcom/honor/browser/services/advertisement/model/ISplashAd;ZILjava/lang/Object;)V
+    return-void
+.end method
+
+.method public final X3()I
+    .registers 1
+
+    iget-object p0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->I0:Lz6n;
+    invoke-interface {p0}, Lz6n;->getValue()Ljava/lang/Object;
+    move-result-object p0
+    check-cast p0, Ljava/lang/Number;
+    invoke-virtual {p0}, Ljava/lang/Number;->intValue()I
+    move-result p0
+    return p0
+.end method
+
+.method public final Y3()I
+    .registers 1
+
+    iget-object p0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->J0:Lz6n;
+    invoke-interface {p0}, Lz6n;->getValue()Ljava/lang/Object;
+    move-result-object p0
+    check-cast p0, Ljava/lang/Number;
+    invoke-virtual {p0}, Ljava/lang/Number;->intValue()I
+    move-result p0
+    return p0
+.end method
+
+.method public final Z3()Z
+    .registers 1
+
+    iget-object p0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->H0:Lz6n;
+    invoke-interface {p0}, Lz6n;->getValue()Ljava/lang/Object;
+    move-result-object p0
+    check-cast p0, Ljava/lang/Boolean;
+    invoke-virtual {p0}, Ljava/lang/Boolean;->booleanValue()Z
+    move-result p0
+    return p0
+.end method
+
+.method public final a4(Lcom/honor/browser/services/advertisement/model/ISplashAd;Z)V
+    .registers 5
+
+    iget-object v0, p0, Lcom/honor/browser/base/BaseBrowserUiActivity;->uiChangeViewModel:Lcom/honor/browser/viewmodel/UiChangeViewModel;
+    iget-object v0, v0, Lcom/honor/browser/viewmodel/UiChangeViewModel;->isFoldScreenExpand:Landroidx/lifecycle/MutableLiveData;
+    new-instance v1, Lpv20;
+    invoke-direct {v1, p0, p2, p1}, Lpv20;-><init>(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;ZLcom/honor/browser/services/advertisement/model/ISplashAd;)V
+    new-instance p1, Lcom/honor/browser/advertisement/activity/a$a;
+    invoke-direct {p1, v1}, Lcom/honor/browser/advertisement/activity/a$a;-><init>(Lkotlin/jvm/functions/Function1;)V
+    invoke-virtual {v0, p0, p1}, Landroidx/lifecycle/LiveData;->observe(Landroidx/lifecycle/LifecycleOwner;Landroidx/lifecycle/Observer;)V
+    return-void
+.end method
+
+.method public final c4(Lcom/honor/browser/services/advertisement/model/ISplashAd;ZLandroid/widget/FrameLayout;)V
+    .registers 9
+
+    const-string v0, "app_splash_ad_request"
+    const-wide/16 v1, 0x0
+    const/4 v3, 0x2
+    const/4 v4, 0x0
+    invoke-static {v0, v1, v2, v3, v4}, Lj6u;->f(Ljava/lang/String;JILjava/lang/Object;)V
+    invoke-virtual {p0, p2, p1}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->P3(ZLcom/honor/browser/services/advertisement/model/ISplashAd;)Lcom/hihonor/adsdk/base/callback/AdListener;
+    move-result-object v0
+    invoke-static {p1, v0, v4, v3, v4}, Lcom/honor/browser/services/advertisement/model/IAd;->setAdListener$default(Lcom/honor/browser/services/advertisement/model/IAd;Lcom/hihonor/adsdk/base/callback/AdListener;Ljava/lang/Integer;ILjava/lang/Object;)V
+    invoke-virtual {p0, p2, p1}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->Q3(ZLcom/honor/browser/services/advertisement/model/ISplashAd;)Lcom/honor/browser/services/advertisement/SplashListener;
+    move-result-object p2
+    invoke-interface {p1, p2}, Lcom/honor/browser/services/advertisement/model/ISplashAd;->setOperationListener(Lcom/honor/browser/services/advertisement/SplashListener;)V
+    invoke-virtual {p0}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->Y3()I
+    move-result p2
+    const/4 v0, 0x1
+    if-ne p2, v0, :cond_22
+    invoke-virtual {p0, p1, p3}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->e4(Lcom/honor/browser/services/advertisement/model/ISplashAd;Landroid/widget/FrameLayout;)V
+    return-void
+    :cond_22
+    invoke-virtual {p0, p1, p3}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->d4(Lcom/honor/browser/services/advertisement/model/ISplashAd;Landroid/widget/FrameLayout;)V
+    return-void
+.end method
+
+.method public final d4(Lcom/honor/browser/services/advertisement/model/ISplashAd;Landroid/widget/FrameLayout;)V
+    .registers 8
+
+    const-string v0, "8886880805024"
+    const-string v1, "type: 0, needWaitRender: "
+    iget-object v2, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->E0:Ljava/lang/String;
+    const-string v3, "setupAndShowAdView"
+    invoke-static {v2, v3}, Lxzn;->y(Ljava/lang/String;Ljava/lang/String;)V
+    const/4 v2, 0x0
+    :try_start_c
+    invoke-virtual {p2}, Landroid/widget/FrameLayout;->removeAllViews()V
+    invoke-virtual {p0}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->Y3()I
+    move-result v3
+    new-instance v4, Ljava/lang/StringBuilder;
+    invoke-direct {v4, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v4, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v1
+    invoke-static {v0, v1}, Lxzn;->t(Ljava/lang/String;Ljava/lang/String;)V
+    new-instance v1, Lcom/honor/browser/utils/AdTimerTracker;
+    const-string v3, "setup and show ad view"
+    invoke-direct {v1, v3}, Lcom/honor/browser/utils/AdTimerTracker;-><init>(Ljava/lang/String;)V
+    new-instance v3, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$e;
+    invoke-direct {v3, p0, p1, v1}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$e;-><init>(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;Lcom/honor/browser/services/advertisement/model/ISplashAd;Lcom/honor/browser/utils/AdTimerTracker;)V
+    invoke-virtual {p0}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->Z3()Z
+    move-result v1
+    if-nez v1, :cond_39
+    sget v1, Lcom/honor/browser/base/a$h;->ic_splash:I
+    goto :goto_3b
+    :catchall_37
+    move-exception p2
+    goto :goto_43
+    :cond_39
+    sget v1, Lcom/honor/browser/base/a$f;->transparent:I
+    :goto_3b
+    invoke-interface {p1, v3, v2, v1}, Lcom/honor/browser/services/advertisement/model/ISplashAd;->getExpressAdView(Lcom/hihonor/adsdk/base/api/splash/SplashRenderListener;Landroid/widget/FrameLayout;I)Landroid/view/View;
+    move-result-object v1
+    invoke-virtual {p2, v1}, Landroid/widget/FrameLayout;->addView(Landroid/view/View;)V
+    :try_end_42
+    .catch Ljava/lang/VirtualMachineError; {:try_start_c .. :try_end_42} :catch_8b
+    .catchall {:try_start_c .. :try_end_42} :catchall_37
+    return-void
+    :goto_43
+    iget-object v1, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->E0:Ljava/lang/String;
+    invoke-virtual {p2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    move-result-object v3
+    invoke-virtual {v3}, Ljava/lang/Class;->getSimpleName()Ljava/lang/String;
+    move-result-object v3
+    const-string v4, "add express view failed: "
+    invoke-virtual {v4, v3}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v3
+    invoke-static {v1, v3, p2}, Lxzn;->i(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    invoke-virtual {p2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    move-result-object p2
+    invoke-virtual {p2}, Ljava/lang/Class;->getSimpleName()Ljava/lang/String;
+    move-result-object p2
+    invoke-virtual {p0}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->Y3()I
+    move-result v1
+    new-instance v3, Ljava/lang/StringBuilder;
+    const-string v4, "state: 1, errorMsg: "
+    invoke-direct {v3, v4}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v3, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string p2, ", needWaitRender: "
+    invoke-virtual {v3, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p2
+    invoke-static {v0, p2}, Lxzn;->t(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual {p0}, Landroid/app/Activity;->isFinishing()Z
+    move-result p2
+    if-nez p2, :cond_8a
+    iget-boolean p2, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->D0:Z
+    if-nez p2, :cond_8a
+    const/4 p2, 0x0
+    const/4 v0, 0x2
+    invoke-static {p0, p1, p2, v0, v2}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->U3(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;Lcom/honor/browser/services/advertisement/model/ISplashAd;ZILjava/lang/Object;)V
+    :cond_8a
+    return-void
+    :catch_8b
+    move-exception p0
+    throw p0
+.end method
+
+.method public dispatchTouchEvent(Landroid/view/MotionEvent;)Z
+    .registers 2
+
+    invoke-static {p1}, Lcom/networkbench/agent/impl/instrumentation/NBSGestureInstrument;->dispatchTouchEvent(Landroid/view/MotionEvent;)V
+    invoke-super {p0, p1}, Landroid/app/Activity;->dispatchTouchEvent(Landroid/view/MotionEvent;)Z
+    move-result p0
+    return p0
+.end method
+
+.method public final e4(Lcom/honor/browser/services/advertisement/model/ISplashAd;Landroid/widget/FrameLayout;)V
+    .registers 14
+
+    const-string v1, "8886880805024"
+    const-string v0, "type: 0, needWaitRender: "
+    iget-object v2, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->E0:Ljava/lang/String;
+    const-string v3, "setupAndShowAdViewWaitRender"
+    invoke-static {v2, v3}, Lxzn;->y(Ljava/lang/String;Ljava/lang/String;)V
+    new-instance v10, Lhhx$h;
+    invoke-direct {v10}, Lhhx$h;-><init>()V
+    :try_start_10
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v6
+    invoke-virtual {p0}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->Y3()I
+    move-result v2
+    new-instance v3, Ljava/lang/StringBuilder;
+    invoke-direct {v3, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v3, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    invoke-static {v1, v0}, Lxzn;->t(Ljava/lang/String;Ljava/lang/String;)V
+    new-instance v4, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$f;
+    :try_end_29
+    .catch Ljava/lang/VirtualMachineError; {:try_start_10 .. :try_end_29} :catch_91
+    .catchall {:try_start_10 .. :try_end_29} :catchall_44
+    move-object v5, p0
+    move-object v8, p1
+    move-object v9, p2
+    :try_start_2c
+    invoke-direct/range {v4 .. v10}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$f;-><init>(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;JLcom/honor/browser/services/advertisement/model/ISplashAd;Landroid/widget/FrameLayout;Lhhx$h;)V
+    invoke-virtual {v5}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->Z3()Z
+    move-result p0
+    if-nez p0, :cond_3b
+    sget p0, Lcom/honor/browser/base/a$h;->ic_splash:I
+    goto :goto_3d
+    :catchall_38
+    move-exception v0
+    :goto_39
+    move-object p0, v0
+    goto :goto_48
+    :cond_3b
+    sget p0, Lcom/honor/browser/base/a$f;->transparent:I
+    :goto_3d
+    invoke-interface {v8, v4, v9, p0}, Lcom/honor/browser/services/advertisement/model/ISplashAd;->getExpressAdView(Lcom/hihonor/adsdk/base/api/splash/SplashRenderListener;Landroid/widget/FrameLayout;I)Landroid/view/View;
+    move-result-object p0
+    iput-object p0, v10, Lhhx$h;->n:Ljava/lang/Object;
+    :try_end_43
+    .catch Ljava/lang/VirtualMachineError; {:try_start_2c .. :try_end_43} :catch_91
+    .catchall {:try_start_2c .. :try_end_43} :catchall_38
+    return-void
+    :catchall_44
+    move-exception v0
+    move-object v5, p0
+    move-object v8, p1
+    goto :goto_39
+    :goto_48
+    iget-object p1, v5, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->E0:Ljava/lang/String;
+    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    move-result-object p2
+    invoke-virtual {p2}, Ljava/lang/Class;->getSimpleName()Ljava/lang/String;
+    move-result-object p2
+    const-string v0, "add express view failed: "
+    invoke-virtual {v0, p2}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object p2
+    invoke-static {p1, p2, p0}, Lxzn;->i(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    move-result-object p0
+    invoke-virtual {p0}, Ljava/lang/Class;->getSimpleName()Ljava/lang/String;
+    move-result-object p0
+    invoke-virtual {v5}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->Y3()I
+    move-result p1
+    new-instance p2, Ljava/lang/StringBuilder;
+    const-string v0, "state: 1, errorMsg: "
+    invoke-direct {p2, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {p2, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string p0, ", needWaitRender: "
+    invoke-virtual {p2, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {p2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p0
+    invoke-static {v1, p0}, Lxzn;->t(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual {v5}, Landroid/app/Activity;->isFinishing()Z
+    move-result p0
+    if-nez p0, :cond_90
+    iget-boolean p0, v5, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->D0:Z
+    if-nez p0, :cond_90
+    const/4 p0, 0x2
+    const/4 p1, 0x0
+    const/4 p2, 0x0
+    invoke-static {v5, v8, p2, p0, p1}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->U3(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;Lcom/honor/browser/services/advertisement/model/ISplashAd;ZILjava/lang/Object;)V
+    :cond_90
+    return-void
+    :catch_91
+    move-exception v0
+    move-object p0, v0
+    throw p0
+.end method
+
+.method public finish()V
+    .registers 2
+
+    invoke-super {p0}, Lcom/honor/hncloud/framework/ui/BaseActivity;->finish()V
+    const/4 v0, 0x0
+    invoke-virtual {p0, v0, v0}, Landroid/app/Activity;->overridePendingTransition(II)V
+    return-void
+.end method
+
+.method public onCreate(Landroid/os/Bundle;)V
+    .registers 11
+    .param p1  # Landroid/os/Bundle;
+        .annotation build Ln2s;
+        .end annotation
+    .end param
+
+    invoke-static {p0}, Lcom/networkbench/agent/impl/instrumentation/NBSAppInstrumentation;->activityCreateBeginIns(Ljava/lang/Object;)V
+    const/4 v0, 0x0
+    iput-boolean v0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->D0:Z
+    new-instance v1, Ljava/lang/ref/WeakReference;
+    invoke-direct {v1, p0}, Ljava/lang/ref/WeakReference;-><init>(Ljava/lang/Object;)V
+    sput-object v1, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->N0:Ljava/lang/ref/WeakReference;
+    sget-object v1, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->O0:Ljava/util/concurrent/ConcurrentHashMap;
+    invoke-virtual {p0}, Landroid/app/Activity;->hashCode()I
+    move-result v2
+    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v2
+    new-instance v3, Ljava/lang/ref/WeakReference;
+    invoke-direct {v3, p0}, Ljava/lang/ref/WeakReference;-><init>(Ljava/lang/Object;)V
+    invoke-interface {v1, v2, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-virtual {p0}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->X3()I
+    move-result v1
+    const/4 v2, 0x1
+    if-ne v1, v2, :cond_2c
+    sget v1, Lcom/honor/browser/base/a$s;->TranslucentActivity:I
+    invoke-virtual {p0, v1}, Lcom/honor/hncloud/framework/ui/BaseAppCompatActivity;->setTheme(I)V
+    goto :goto_31
+    :cond_2c
+    sget v1, Lcom/honor/browser/base/a$s;->SwipeBackTheme:I
+    invoke-virtual {p0, v1}, Lcom/honor/hncloud/framework/ui/BaseAppCompatActivity;->setTheme(I)V
+    :goto_31
+    invoke-super {p0, p1}, Lcom/honor/browser/base/BaseBrowserActivity;->onCreate(Landroid/os/Bundle;)V
+    iget-object p1, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->E0:Ljava/lang/String;
+    invoke-virtual {p0}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->X3()I
+    move-result v1
+    new-instance v3, Ljava/lang/StringBuilder;
+    const-string v4, "onCreate splash activity, launchSplashType="
+    invoke-direct {v3, v4}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v1
+    invoke-static {p1, v1}, Lxzn;->y(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {p0}, Lz760;->a(Landroid/app/Activity;)Z
+    invoke-virtual {p0}, Landroid/app/Activity;->getApplicationContext()Landroid/content/Context;
+    move-result-object p1
+    invoke-static {p1}, Lcom/honor/hncloud/framework/utils/FoldScreenUtil;->isFoldableScreenExpand(Landroid/content/Context;)Z
+    move-result p1
+    invoke-static {p0}, Lcom/honor/widget/swipebacklayout/SwipeBackHelper;->getCurrentPage(Landroid/app/Activity;)Lcom/honor/widget/swipebacklayout/SwipeBackPage;
+    move-result-object v1
+    invoke-virtual {v1, v0}, Lcom/honor/widget/swipebacklayout/SwipeBackPage;->setSwipeBackEnable(Z)Lcom/honor/widget/swipebacklayout/SwipeBackPage;
+    new-instance v3, Lcom/honor/browser/advertisement/widget/FeedAdRootFrameLayout;
+    const/4 v7, 0x6
+    const/4 v8, 0x0
+    const/4 v5, 0x0
+    const/4 v6, 0x0
+    move-object v4, p0
+    invoke-direct/range {v3 .. v8}, Lcom/honor/browser/advertisement/widget/FeedAdRootFrameLayout;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+    new-instance p0, Landroid/widget/FrameLayout$LayoutParams;
+    const/4 v1, -0x1
+    invoke-direct {p0, v1, v1}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
+    invoke-virtual {v3, p0}, Landroid/widget/FrameLayout;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
+    invoke-virtual {v4}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->Z3()Z
+    move-result p0
+    if-nez p0, :cond_87
+    new-instance p0, Landroid/widget/FrameLayout;
+    invoke-static {}, Lcom/honor/hncloud/base/utils/ContextUtils;->getApplicationContext()Landroid/content/Context;
+    move-result-object v1
+    invoke-direct {p0, v1}, Landroid/widget/FrameLayout;-><init>(Landroid/content/Context;)V
+    sget v1, Lcom/honor/browser/base/a$h;->ic_splash:I
+    invoke-virtual {p0, v1}, Landroid/widget/FrameLayout;->setBackgroundResource(I)V
+    invoke-virtual {v3, p0}, Landroid/widget/FrameLayout;->addView(Landroid/view/View;)V
+    :cond_87
+    invoke-virtual {v4}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
+    move-result-object p0
+    invoke-virtual {p0, v0}, Landroid/view/Window;->setNavigationBarContrastEnforced(Z)V
+    invoke-virtual {p0, v0}, Landroid/view/Window;->setStatusBarColor(I)V
+    sget v1, Landroid/os/Build$VERSION;->SDK_INT:I
+    const/16 v5, 0x1e
+    if-lt v1, v5, :cond_9b
+    invoke-static {p0, v0}, Landroidx/core/view/WindowCompat;->setDecorFitsSystemWindows(Landroid/view/Window;Z)V
+    goto :goto_a4
+    :cond_9b
+    invoke-virtual {p0}, Landroid/view/Window;->getDecorView()Landroid/view/View;
+    move-result-object p0
+    const/16 v0, 0x500
+    invoke-virtual {p0, v0}, Landroid/view/View;->setSystemUiVisibility(I)V
+    :goto_a4
+    invoke-virtual {v4, v3}, Lcom/honor/hncloud/framework/ui/BaseAppCompatActivity;->setContentView(Landroid/view/View;)V
+    invoke-virtual {v4}, Landroidx/activity/ComponentActivity;->getOnBackPressedDispatcher()Landroidx/activity/OnBackPressedDispatcher;
+    move-result-object p0
+    new-instance v0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$onCreate$2;
+    invoke-direct {v0}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$onCreate$2;-><init>()V
+    invoke-virtual {p0, v4, v0}, Landroidx/activity/OnBackPressedDispatcher;->addCallback(Landroidx/lifecycle/LifecycleOwner;Landroidx/activity/OnBackPressedCallback;)V
+    sget-object p0, Lkx20;->a:Lkx20;
+    new-instance v0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$d;
+    invoke-direct {v0, v4, p1, v3}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$d;-><init>(Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;ZLcom/honor/browser/advertisement/widget/FeedAdRootFrameLayout;)V
+    const/4 p1, 0x0
+    invoke-static {p0, p1, v0, v2, p1}, Lcom/honor/browser/services/advertisement/provider/ISplashAdProvider;->obtainSplash$default(Lcom/honor/browser/services/advertisement/provider/ISplashAdProvider;Lcom/honor/browser/services/advertisement/model/IObtainRequest;Lcom/honor/browser/services/advertisement/ISplashLoadListener;ILjava/lang/Object;)V
+    invoke-static {}, Lcom/networkbench/agent/impl/instrumentation/NBSAppInstrumentation;->activityCreateEndIns()V
+    return-void
+.end method
+
+.method public onDestroy()V
+    .registers 4
+
+    iget-object v0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->E0:Ljava/lang/String;
+    const-string v1, "splash activity onDestroy"
+    invoke-static {v0, v1}, Lxzn;->y(Ljava/lang/String;Ljava/lang/String;)V
+    const/4 v0, 0x0
+    sput-object v0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->N0:Ljava/lang/ref/WeakReference;
+    sget-object v0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->O0:Ljava/util/concurrent/ConcurrentHashMap;
+    invoke-virtual {p0}, Landroid/app/Activity;->hashCode()I
+    move-result v1
+    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v1
+    invoke-virtual {v0, v1}, Ljava/util/concurrent/ConcurrentHashMap;->remove(Ljava/lang/Object;)Ljava/lang/Object;
+    const/4 v0, 0x1
+    iput-boolean v0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->D0:Z
+    sget-object v1, Lhv20;->c:Landroidx/lifecycle/LiveData;
+    invoke-virtual {v1}, Landroidx/lifecycle/LiveData;->getValue()Ljava/lang/Object;
+    move-result-object v1
+    sget-object v2, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;
+    invoke-static {v1, v2}, Ly0m;->g(Ljava/lang/Object;Ljava/lang/Object;)Z
+    move-result v1
+    if-nez v1, :cond_2c
+    const/4 v1, 0x0
+    invoke-static {v1}, Lhv20;->d(Z)V
+    :cond_2c
+    sget-object v1, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->K0:Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$a;
+    invoke-virtual {v1}, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$a;->a()V
+    sget-object v1, Ljci;->I:Ljci$b;
+    invoke-virtual {v1}, Ljci$b;->a()Ljci;
+    move-result-object v1
+    invoke-virtual {v1, v0}, Ljci;->P0(Z)V
+    invoke-super {p0}, Lcom/honor/browser/base/BaseBrowserUiActivity;->onDestroy()V
+    return-void
+.end method
+
+.method public onKeyDown(ILandroid/view/KeyEvent;)Z
+    .registers 3
+
+    invoke-static {p1}, Lcom/networkbench/agent/impl/instrumentation/NBSActionInstrumentation;->onKeyDownAction(I)V
+    invoke-super {p0, p1, p2}, Landroid/app/Activity;->onKeyDown(ILandroid/view/KeyEvent;)Z
+    move-result p0
+    return p0
+.end method
+
+.method public onNewIntent(Landroid/content/Intent;)V
+    .registers 2
+    .param p1  # Landroid/content/Intent;
+        .annotation build Lnsr;
+        .end annotation
+    .end param
+
+    invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    invoke-super {p0, p1}, Lcom/honor/browser/base/BaseBrowserActivity;->onNewIntent(Landroid/content/Intent;)V
+    iget-object p0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->E0:Ljava/lang/String;
+    const-string p1, "onNewIntent"
+    invoke-static {p0, p1}, Lxzn;->y(Ljava/lang/String;Ljava/lang/String;)V
+    return-void
+.end method
+
+.method public onRestart()V
+    .registers 1
+
+    invoke-static {p0}, Lcom/networkbench/agent/impl/instrumentation/NBSAppInstrumentation;->activityRestartBeginIns(Ljava/lang/Object;)V
+    invoke-super {p0}, Lcom/hihonor/secure/android/common/activity/SafeFragmentActivity;->onRestart()V
+    invoke-static {}, Lcom/networkbench/agent/impl/instrumentation/NBSAppInstrumentation;->activityRestartEndIns()V
+    return-void
+.end method
+
+.method public onResume()V
+    .registers 2
+
+    invoke-static {p0}, Lcom/networkbench/agent/impl/instrumentation/NBSAppInstrumentation;->activityResumeBeginIns(Ljava/lang/Object;)V
+    invoke-static {}, Lex20;->a()V
+    invoke-super {p0}, Lcom/honor/browser/base/BaseBrowserActivity;->onResume()V
+    iget-object p0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->E0:Ljava/lang/String;
+    const-string v0, "onResume"
+    invoke-static {p0, v0}, Lxzn;->y(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {}, Lcom/networkbench/agent/impl/instrumentation/NBSAppInstrumentation;->activityResumeEndIns()V
+    return-void
+.end method
+
+.method public onStart()V
+    .registers 2
+
+    invoke-static {p0}, Lcom/networkbench/agent/impl/instrumentation/NBSAppInstrumentation;->activityStartBeginIns(Ljava/lang/Object;)V
+    invoke-super {p0}, Lcom/honor/browser/base/BaseBrowserActivity;->onStart()V
+    iget-object p0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->E0:Ljava/lang/String;
+    const-string v0, "onStart"
+    invoke-static {p0, v0}, Lxzn;->y(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {}, Lcom/networkbench/agent/impl/instrumentation/NBSAppInstrumentation;->activityStartEndIns()V
+    return-void
+.end method
+
+.method public onStop()V
+    .registers 2
+
+    invoke-static {p0}, Lcom/networkbench/agent/impl/instrumentation/NBSAppInstrumentation;->activityStop(Ljava/lang/Object;)V
+    iget-object v0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->F0:Lqug;
+    if-eqz v0, :cond_a
+    invoke-interface {v0}, Lqug;->invoke()Ljava/lang/Object;
+    :cond_a
+    const/4 v0, 0x0
+    iput-object v0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->F0:Lqug;
+    invoke-super {p0}, Lcom/honor/browser/base/BaseBrowserUiActivity;->onStop()V
+    iget-object p0, p0, Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity;->E0:Ljava/lang/String;
+    const-string v0, "onStop"
+    invoke-static {p0, v0}, Lxzn;->y(Ljava/lang/String;Ljava/lang/String;)V
+    return-void
+.end method
+
+.method public shouldShowPendingDownloadDialog()Z
+    .registers 1
+
+    const/4 p0, 0x0
+    return p0
+.end method

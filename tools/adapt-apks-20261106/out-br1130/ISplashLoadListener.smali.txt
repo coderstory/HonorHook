@@ -1,0 +1,35 @@
+.class public interface abstract Lcom/honor/browser/services/advertisement/ISplashLoadListener;
+.super Ljava/lang/Object;
+.source "r8-map-id-bff53baebc34c08914e34636e9186d8581751ad91126ca20b5af8ac2d16df1d5"
+
+
+# annotations
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "<T::",
+        "Lcom/honor/browser/services/advertisement/model/IAd;",
+        ">",
+        "Ljava/lang/Object;"
+    }
+.end annotation
+
+
+# virtual methods
+.method public abstract onAdLoadFailed(Ljava/lang/Throwable;)V
+    .param p1  # Ljava/lang/Throwable;
+        .annotation build Lnsr;
+        .end annotation
+    .end param
+.end method
+
+.method public abstract onAdLoaded(Lcom/honor/browser/services/advertisement/model/IAd;)V
+    .param p1  # Lcom/honor/browser/services/advertisement/model/IAd;
+        .annotation build Lnsr;
+        .end annotation
+    .end param
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(TT;)V"
+        }
+    .end annotation
+.end method

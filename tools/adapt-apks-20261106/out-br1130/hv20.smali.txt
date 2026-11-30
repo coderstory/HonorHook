@@ -1,0 +1,167 @@
+.class public final Lhv20;
+.super Ljava/lang/Object;
+.source "r8-map-id-bff53baebc34c08914e34636e9186d8581751ad91126ca20b5af8ac2d16df1d5"
+
+
+# static fields
+.field public static final a:Ljava/lang/String; = "BROWSER_SPLASH_SplashAdManager"
+    .annotation build Lnsr;
+    .end annotation
+.end field
+
+.field public static final b:Lcom/honor/hncloud/databinding/SingleLiveEvent;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Lcom/honor/hncloud/databinding/SingleLiveEvent<",
+            "Ljava/lang/Boolean;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation build Lnsr;
+    .end annotation
+.end field
+
+.field public static final c:Landroidx/lifecycle/LiveData;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Landroidx/lifecycle/LiveData<",
+            "Ljava/lang/Boolean;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation build Lfpm;
+    .end annotation
+
+    .annotation build Lnsr;
+    .end annotation
+.end field
+
+
+# direct methods
+.method static constructor <clinit>()V
+    .registers 1
+
+    new-instance v0, Lcom/honor/hncloud/databinding/SingleLiveEvent;
+    invoke-direct {v0}, Lcom/honor/hncloud/databinding/SingleLiveEvent;-><init>()V
+    sput-object v0, Lhv20;->b:Lcom/honor/hncloud/databinding/SingleLiveEvent;
+    sput-object v0, Lhv20;->c:Landroidx/lifecycle/LiveData;
+    return-void
+.end method
+
+.method public static a(Lhhx$h;Lqug;Z)V
+    .registers 5
+
+    new-instance v0, Ljava/lang/StringBuilder;
+    const-string v1, "splash view state changed to "
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v0, p2}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    const-string v1, "BROWSER_SPLASH_SplashAdManager"
+    invoke-static {v1, v0}, Lxzn;->y(Ljava/lang/String;Ljava/lang/String;)V
+    if-nez p2, :cond_23
+    iget-object p0, p0, Lhhx$h;->n:Ljava/lang/Object;
+    check-cast p0, Landroidx/lifecycle/Observer;
+    if-eqz p0, :cond_20
+    sget-object p2, Lhv20;->c:Landroidx/lifecycle/LiveData;
+    invoke-virtual {p2, p0}, Landroidx/lifecycle/LiveData;->removeObserver(Landroidx/lifecycle/Observer;)V
+    :cond_20
+    invoke-interface {p1}, Lqug;->invoke()Ljava/lang/Object;
+    :cond_23
+    return-void
+.end method
+
+.method public static final synthetic b(Z)V
+    .registers 1
+
+    invoke-static {p0}, Lhv20;->e(Z)V
+    return-void
+.end method
+
+.method public static final c(Lqug;)V
+    .registers 5
+    .param p0  # Lqug;
+        .annotation build Lnsr;
+        .end annotation
+    .end param
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Lqug<",
+            "Lja60;",
+            ">;)V"
+        }
+    .end annotation
+
+    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    sget-object v0, Lhv20;->b:Lcom/honor/hncloud/databinding/SingleLiveEvent;
+    invoke-virtual {v0}, Landroidx/lifecycle/LiveData;->getValue()Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Ljava/lang/Boolean;
+    sget-object v1, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;
+    invoke-static {v0, v1}, Ly0m;->g(Ljava/lang/Object;Ljava/lang/Object;)Z
+    move-result v1
+    const-string v2, "BROWSER_SPLASH_SplashAdManager"
+    if-eqz v1, :cond_1e
+    const-string v0, "splash view state is false, execute action immediately"
+    invoke-static {v2, v0}, Lxzn;->y(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-interface {p0}, Lqug;->invoke()Ljava/lang/Object;
+    return-void
+    :cond_1e
+    new-instance v1, Ljava/lang/StringBuilder;
+    const-string v3, "splash view state is "
+    invoke-direct {v1, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+    const-string v0, ", waiting for false"
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    invoke-static {v2, v0}, Lxzn;->y(Ljava/lang/String;Ljava/lang/String;)V
+    new-instance v0, Lhhx$h;
+    invoke-direct {v0}, Lhhx$h;-><init>()V
+    new-instance v1, Lgv20;
+    invoke-direct {v1, v0, p0}, Lgv20;-><init>(Lhhx$h;Lqug;)V
+    iput-object v1, v0, Lhhx$h;->n:Ljava/lang/Object;
+    sget-object p0, Lhv20;->c:Landroidx/lifecycle/LiveData;
+    check-cast v1, Landroidx/lifecycle/Observer;
+    invoke-virtual {p0, v1}, Landroidx/lifecycle/LiveData;->observeForever(Landroidx/lifecycle/Observer;)V
+    return-void
+.end method
+
+.method public static final d(Z)V
+    .registers 3
+
+    new-instance v0, Ljava/lang/StringBuilder;
+    const-string v1, "updateSplashView: "
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    const-string v1, "BROWSER_SPLASH_SplashAdManager"
+    invoke-static {v1, v0}, Lxzn;->y(Ljava/lang/String;Ljava/lang/String;)V
+    sget-object v0, Lhv20;->b:Lcom/honor/hncloud/databinding/SingleLiveEvent;
+    invoke-static {p0}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object p0
+    invoke-virtual {v0, p0}, Landroidx/lifecycle/MutableLiveData;->postValue(Ljava/lang/Object;)V
+    return-void
+.end method
+
+.method public static final e(Z)V
+    .registers 3
+
+    new-instance v0, Ljava/lang/StringBuilder;
+    const-string v1, "updateSplashViewStateImmediately: "
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    const-string v1, "BROWSER_SPLASH_SplashAdManager"
+    invoke-static {v1, v0}, Lxzn;->y(Ljava/lang/String;Ljava/lang/String;)V
+    sget-object v0, Lhv20;->b:Lcom/honor/hncloud/databinding/SingleLiveEvent;
+    invoke-static {p0}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object p0
+    invoke-virtual {v0, p0}, Lcom/honor/hncloud/databinding/SingleLiveEvent;->setValue(Ljava/lang/Object;)V
+    return-void
+.end method

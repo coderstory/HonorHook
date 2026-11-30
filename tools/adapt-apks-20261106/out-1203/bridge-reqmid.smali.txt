@@ -1,0 +1,192 @@
+.class final Lcom/hihonor/appmarket/app/details/controller/RecommendDataController$requestMiddle$1$1;
+.super Lkotlin/coroutines/jvm/internal/SuspendLambda;
+.source "RecommendDataController.kt"
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function2;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Lcom/hihonor/appmarket/app/details/controller/RecommendDataController;->e(Z)V
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x18
+    name = null
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Lkotlin/coroutines/jvm/internal/SuspendLambda;",
+        "Lkotlin/jvm/functions/Function2<",
+        "Lx03;",
+        "Lwz2<",
+        "-",
+        "Lj1b;",
+        ">;",
+        "Ljava/lang/Object;",
+        ">;"
+    }
+.end annotation
+
+.annotation runtime Lkotlin/Metadata;
+    d1 = {
+        "\u0000\f\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\b\u0002\u0010\u0002\u001a\u00020\u0001*\u00020\u0000H\n¢\u0006\u0004\b\u0002\u0010\u0003"
+    }
+    d2 = {
+        "Lx03;",
+        "Lj1b;",
+        "<anonymous>",
+        "(Lx03;)V"
+    }
+    k = 0x3
+    mv = {
+        0x2,
+        0x2,
+        0x0
+    }
+.end annotation
+
+.annotation runtime Lkotlin/coroutines/jvm/internal/DebugMetadata;
+    c = "com.hihonor.appmarket.app.details.controller.RecommendDataController$requestMiddle$1$1"
+    f = "RecommendDataController.kt"
+    i = {}
+    l = {
+        0x5e
+    }
+    m = "invokeSuspend"
+    n = {}
+    s = {}
+    v = 0x1
+.end annotation
+
+
+# instance fields
+.field final synthetic $pkgName:Ljava/lang/String;
+
+.field label:I
+
+.field final synthetic this$0:Lcom/hihonor/appmarket/app/details/controller/RecommendDataController;
+
+
+# direct methods
+.method constructor <init>(Ljava/lang/String;Lcom/hihonor/appmarket/app/details/controller/RecommendDataController;Lwz2;)V
+    .registers 4
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/lang/String;",
+            "Lcom/hihonor/appmarket/app/details/controller/RecommendDataController;",
+            "Lwz2<",
+            "-",
+            "Lcom/hihonor/appmarket/app/details/controller/RecommendDataController$requestMiddle$1$1;",
+            ">;)V"
+        }
+    .end annotation
+
+    iput-object p1, p0, Lcom/hihonor/appmarket/app/details/controller/RecommendDataController$requestMiddle$1$1;->$pkgName:Ljava/lang/String;
+    iput-object p2, p0, Lcom/hihonor/appmarket/app/details/controller/RecommendDataController$requestMiddle$1$1;->this$0:Lcom/hihonor/appmarket/app/details/controller/RecommendDataController;
+    const/4 p1, 0x2
+    invoke-direct {p0, p1, p3}, Lkotlin/coroutines/jvm/internal/SuspendLambda;-><init>(ILwz2;)V
+    return-void
+.end method
+
+
+# virtual methods
+.method public final create(Ljava/lang/Object;Lwz2;)Lwz2;
+    .registers 4
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/lang/Object;",
+            "Lwz2<",
+            "*>;)",
+            "Lwz2<",
+            "Lj1b;",
+            ">;"
+        }
+    .end annotation
+
+    new-instance p1, Lcom/hihonor/appmarket/app/details/controller/RecommendDataController$requestMiddle$1$1;
+    iget-object v0, p0, Lcom/hihonor/appmarket/app/details/controller/RecommendDataController$requestMiddle$1$1;->$pkgName:Ljava/lang/String;
+    iget-object p0, p0, Lcom/hihonor/appmarket/app/details/controller/RecommendDataController$requestMiddle$1$1;->this$0:Lcom/hihonor/appmarket/app/details/controller/RecommendDataController;
+    invoke-direct {p1, v0, p0, p2}, Lcom/hihonor/appmarket/app/details/controller/RecommendDataController$requestMiddle$1$1;-><init>(Ljava/lang/String;Lcom/hihonor/appmarket/app/details/controller/RecommendDataController;Lwz2;)V
+    return-object p1
+.end method
+
+.method public bridge synthetic invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    .registers 3
+
+    check-cast p1, Lx03;
+    check-cast p2, Lwz2;
+    invoke-virtual {p0, p1, p2}, Lcom/hihonor/appmarket/app/details/controller/RecommendDataController$requestMiddle$1$1;->invoke(Lx03;Lwz2;)Ljava/lang/Object;
+    move-result-object p0
+    return-object p0
+.end method
+
+.method public final invoke(Lx03;Lwz2;)Ljava/lang/Object;
+    .registers 3
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Lx03;",
+            "Lwz2<",
+            "-",
+            "Lj1b;",
+            ">;)",
+            "Ljava/lang/Object;"
+        }
+    .end annotation
+
+    invoke-virtual {p0, p1, p2}, Lcom/hihonor/appmarket/app/details/controller/RecommendDataController$requestMiddle$1$1;->create(Ljava/lang/Object;Lwz2;)Lwz2;
+    move-result-object p0
+    check-cast p0, Lcom/hihonor/appmarket/app/details/controller/RecommendDataController$requestMiddle$1$1;
+    sget-object p1, Lj1b;->a:Lj1b;
+    invoke-virtual {p0, p1}, Lcom/hihonor/appmarket/app/details/controller/RecommendDataController$requestMiddle$1$1;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object p0
+    return-object p0
+.end method
+
+.method public final invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
+    .registers 6
+
+    sget-object v0, Lkotlin/coroutines/intrinsics/CoroutineSingletons;->COROUTINE_SUSPENDED:Lkotlin/coroutines/intrinsics/CoroutineSingletons;
+    iget v1, p0, Lcom/hihonor/appmarket/app/details/controller/RecommendDataController$requestMiddle$1$1;->label:I
+    const/4 v2, 0x1
+    if-eqz v1, :cond_15
+    if-ne v1, v2, :cond_d
+    invoke-static {p1}, Lkotlin/e;->b(Ljava/lang/Object;)V
+    goto :goto_27
+    :cond_d
+    new-instance p0, Ljava/lang/IllegalStateException;
+    const-string p1, "call to \'resume\' before \'invoke\' with coroutine"
+    invoke-direct {p0, p1}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
+    throw p0
+    :cond_15
+    invoke-static {p1}, Lkotlin/e;->b(Ljava/lang/Object;)V
+    sget-object p1, Lcom/hihonor/appmarket/app/details/preload/InnerDetailPreloadManager;->a:Lcom/hihonor/appmarket/app/details/preload/InnerDetailPreloadManager;
+    iget-object v1, p0, Lcom/hihonor/appmarket/app/details/controller/RecommendDataController$requestMiddle$1$1;->$pkgName:Ljava/lang/String;
+    iput v2, p0, Lcom/hihonor/appmarket/app/details/controller/RecommendDataController$requestMiddle$1$1;->label:I
+    const-wide/16 v2, 0x2710
+    invoke-virtual {p1, v2, v3, v1, p0}, Lcom/hihonor/appmarket/app/details/preload/InnerDetailPreloadManager;->a(JLjava/lang/String;Lkotlin/coroutines/jvm/internal/ContinuationImpl;)Ljava/io/Serializable;
+    move-result-object p1
+    if-ne p1, v0, :cond_27
+    return-object v0
+    :cond_27
+    :goto_27
+    check-cast p1, Lcom/hihonor/appmarket/network/base/BaseResp;
+    if-eqz p1, :cond_3f
+    const-string v0, "AppDetailsActivity"
+    const-string v1, "request appIntroRecomment use preload"
+    invoke-static {v0, v1}, Lw67;->i(Ljava/lang/String;Ljava/lang/String;)V
+    iget-object p0, p0, Lcom/hihonor/appmarket/app/details/controller/RecommendDataController$requestMiddle$1$1;->this$0:Lcom/hihonor/appmarket/app/details/controller/RecommendDataController;
+    invoke-static {p0}, Lcom/hihonor/appmarket/app/details/controller/RecommendDataController;->b(Lcom/hihonor/appmarket/app/details/controller/RecommendDataController;)Lcom/hihonor/appmarket/app/details/activity/AppDetailsActivity;
+    move-result-object p0
+    invoke-virtual {p0}, Lcom/hihonor/appmarket/app/details/activity/AppDetailsActivity;->getMAppDetailRecommendViewModel()Lcom/hihonor/appmarket/base/details/recommend/AppDetailRecommendViewModel;
+    move-result-object p0
+    invoke-virtual {p0, p1}, Lcom/hihonor/appmarket/base/details/recommend/AppDetailRecommendViewModel;->j(Lcom/hihonor/appmarket/network/base/BaseResp;)V
+    :cond_3f
+    sget-object p0, Lj1b;->a:Lj1b;
+    return-object p0
+.end method

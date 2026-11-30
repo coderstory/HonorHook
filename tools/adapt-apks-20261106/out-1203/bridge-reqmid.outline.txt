@@ -1,0 +1,6 @@
+source: RecommendDataController.kt | super: Lkotlin/coroutines/jvm/internal/SuspendLambda;
+  <init> | constructor | <init>(Ljava/lang/String;Lcom/hihonor/appmarket/app/details/controller/RecommendDataController;Lwz2;)V
+  create | public final | create(Ljava/lang/Object;Lwz2;)Lwz2;
+  invoke | public bridge synthetic | invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+  invoke | public final | invoke(Lx03;Lwz2;)Ljava/lang/Object;
+  invokeSuspend | public final | invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;

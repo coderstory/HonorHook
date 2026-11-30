@@ -1,0 +1,3 @@
+source: AppMarketExt.kt | super: Ljava/lang/Object;
+  <init> | public constructor | <init>(Lcom/hihonor/appmarket/app/details/activity/AppDetailsActivity;)V
+  invoke | public final | invoke()Ljava/lang/Object;

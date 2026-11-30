@@ -1,0 +1,6 @@
+dex_class:Lcom/hihonor/appmarket/app/details/activity/AppDetailsActivity;
+dex_class:Lcom/hihonor/appmarket/app/details/controller/RecommendDataController$requestMiddle$1$1;
+dex_class:Lcom/hihonor/appmarket/app/details/controller/RecommendDataController;
+dex_class:Lcom/hihonor/appmarket/base/details/introduction/AppIntroductionFragment$tryConsumeHalfIntroPreload$3;
+dex_class:Lcom/hihonor/appmarket/base/details/introduction/AppIntroductionFragment;
+dex_class:Lcom/hihonor/appmarket/base/details/recommend/AppDetailRecommendFragment;

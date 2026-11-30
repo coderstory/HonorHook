@@ -1,0 +1,3 @@
+dex_class:Lcom/honor/browser/appstartframework/initializers/InitNetworkAndAccountInitializer;
+dex_class:Lfv20;
+dex_class:Lvv20;

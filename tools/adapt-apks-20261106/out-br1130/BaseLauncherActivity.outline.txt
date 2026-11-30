@@ -1,0 +1,34 @@
+source: r8-map-id-bff53baebc34c08914e34636e9186d8581751ad91126ca20b5af8ac2d16df1d5 | super: Lcom/honor/hncloud/framework/ui/BaseActivity;
+  <init> | public constructor | <init>()V
+  a | public static | a(Landroid/content/Intent;)Z
+  h2 | public static synthetic | h2(Landroid/content/Intent;Lcom/honor/browser/services/floatingwindow/interfaces/IFloatWindowManagerService;)V
+  i2 | public static synthetic | i2(Landroid/content/Intent;Lcom/honor/browser/services/popupmanage/interfaces/IPopupManagerService;)V
+  a | public final | a()V
+  c | public final | c()V
+  g | public final synthetic | g()V
+  getIntent | public | getIntent()Landroid/content/Intent;
+  h | public final synthetic | h()V
+  i | public | i()Z
+  j | public | j()V
+  j2 | public final | j2(Lcom/hihonor/secure/android/common/intent/SafeIntent;Ljava/lang/String;)V
+  k | public | k()V
+  k2 | public final | k2(Lcom/hihonor/secure/android/common/intent/SafeIntent;)Z
+  l | public final | l()V
+  l2 | public final | l2(Landroid/content/Intent;)V
+  m | public final | m()V
+  m2 | public final | m2()Z
+  n | public final | n()V
+  n2 | public final | n2(Lcom/hihonor/secure/android/common/intent/SafeIntent;)Z
+  o | public | o()V
+  o2 | public | o2(Landroid/content/Intent;)V
+  onCreate | public | onCreate(Landroid/os/Bundle;)V
+  onDestroy | public | onDestroy()V
+  onResume | public | onResume()V
+  onStop | public | onStop()V
+  p | public | p()V
+  p2 | public final | p2(Lcom/hihonor/secure/android/common/intent/SafeIntent;)V
+  q2 | public final | q2()Lgqt;
+  r2 | public final | r2(Landroid/content/Intent;)V
+  s2 | public final | s2(Lcom/hihonor/secure/android/common/intent/SafeIntent;)Z
+  t2 | public final | t2()I
+  u2 | public final | u2()Z

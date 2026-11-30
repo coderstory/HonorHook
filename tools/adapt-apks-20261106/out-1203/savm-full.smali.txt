@@ -1,0 +1,1944 @@
+.class public final Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;
+.super Lcom/hihonor/appmarket/network/base/BaseViewModel;
+.source "SearchActivationViewModel.kt"
+
+
+# annotations
+.annotation runtime Lkotlin/Metadata;
+    d1 = {
+        "\u0000\f\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\b\u0003\u0018\u00002\u00020\u0001B\u0007¢\u0006\u0004\b\u0002\u0010\u0003¨\u0006\u0004"
+    }
+    d2 = {
+        "Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;",
+        "Lcom/hihonor/appmarket/network/base/BaseViewModel;",
+        "<init>",
+        "()V",
+        "biz_search_release"
+    }
+    k = 0x1
+    mv = {
+        0x2,
+        0x2,
+        0x0
+    }
+    xi = 0x30
+.end annotation
+
+.annotation build Lkotlin/jvm/internal/SourceDebugExtension;
+    value = {
+        "SMAP\nSearchActivationViewModel.kt\nKotlin\n*S Kotlin\n*F\n+ 1 SearchActivationViewModel.kt\ncom/hihonor/appmarket/search/model/SearchActivationViewModel\n+ 2 fake.kt\nkotlin/jvm/internal/FakeKt\n+ 3 _Collections.kt\nkotlin/collections/CollectionsKt___CollectionsKt\n*L\n1#1,673:1\n1#2:674\n774#3:675\n865#3,2:676\n1869#3,2:678\n*S KotlinDebug\n*F\n+ 1 SearchActivationViewModel.kt\ncom/hihonor/appmarket/search/model/SearchActivationViewModel\n*L\n644#1:675\n644#1:676,2\n653#1:678,2\n*E\n"
+    }
+.end annotation
+
+
+# instance fields
+.field private b:Ljava/util/List;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Ljava/util/List<",
+            "Ljava/lang/String;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/Nullable;
+    .end annotation
+.end field
+
+.field private c:Lretrofit2/Call;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Lretrofit2/Call<",
+            "Lcom/hihonor/appmarket/network/base/BaseResp<",
+            "Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;",
+            ">;>;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/Nullable;
+    .end annotation
+.end field
+
+.field private d:Lretrofit2/Call;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Lretrofit2/Call<",
+            "Lcom/hihonor/appmarket/network/base/BaseResp<",
+            "Lcom/hihonor/appmarket/network/response/SearchActivationCompleteResp;",
+            ">;>;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/Nullable;
+    .end annotation
+.end field
+
+.field private final e:Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent<",
+            "Lal9;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+.field private final f:Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent<",
+            "Lal9;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+.field private final g:Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent<",
+            "Lcom/hihonor/appmarket/network/base/BaseResult<",
+            "Lcom/hihonor/appmarket/network/req/ass/GetAssemblyPageResp;",
+            ">;>;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+.field private final h:Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent<",
+            "Lcom/hihonor/appmarket/network/base/BaseResult<",
+            "Lcom/hihonor/appmarket/network/req/ass/GetAssemblyPageResp;",
+            ">;>;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+.field private final i:Lpy0;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+.field private volatile j:I
+
+.field private volatile k:Z
+
+.field private volatile l:Z
+
+.field private m:I
+
+.field private volatile n:Z
+
+.field private o:J
+
+
+# direct methods
+.method public constructor <init>()V
+    .registers 2
+
+    invoke-direct {p0}, Lcom/hihonor/appmarket/network/base/BaseViewModel;-><init>()V
+    new-instance v0, Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent;
+    invoke-direct {v0}, Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent;-><init>()V
+    iput-object v0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->e:Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent;
+    iput-object v0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->f:Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent;
+    new-instance v0, Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent;
+    invoke-direct {v0}, Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent;-><init>()V
+    iput-object v0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->g:Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent;
+    iput-object v0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->h:Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent;
+    new-instance v0, Lpy0;
+    invoke-direct {v0}, Lpy0;-><init>()V
+    iput-object v0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->i:Lpy0;
+    const/4 v0, 0x1
+    iput-boolean v0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->l:Z
+    iput v0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->m:I
+    return-void
+.end method
+
+.method public static final synthetic d(Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;Lwz2;)Ljava/lang/Object;
+    .registers 11
+
+    const/4 v7, 0x0
+    move-object v8, p1
+    check-cast v8, Lkotlin/coroutines/jvm/internal/ContinuationImpl;
+    const/4 v1, 0x0
+    const/4 v2, 0x0
+    const/4 v3, 0x0
+    const/4 v4, 0x0
+    const/4 v5, 0x0
+    const/4 v6, 0x0
+    move-object v0, p0
+    invoke-direct/range {v0 .. v8}, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->q(Ljava/lang/String;Lcom/hihonor/appmarket/network/request/AppRecommendationReq;Landroid/util/ArrayMap;Lcom/hihonor/appmarket/network/base/AdReqInfo;Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;IILkotlin/coroutines/jvm/internal/ContinuationImpl;)Ljava/lang/Object;
+    move-result-object p0
+    return-object p0
+.end method
+
+.method public static final synthetic e(Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;)Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent;
+    .registers 1
+
+    iget-object p0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->e:Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent;
+    return-object p0
+.end method
+
+.method private static j(Ljava/util/List;Lcom/hihonor/appmarket/network/base/AdReqInfo;I)Lrx0;
+    .registers 11
+
+    new-instance v0, Lrx0;
+    invoke-direct {v0, p0, p2}, Lrx0;-><init>(Ljava/util/List;I)V
+    invoke-virtual {v0, p1}, Lrx0;->t(Lcom/hihonor/appmarket/network/base/AdReqInfo;)V
+    const/4 p0, 0x1
+    invoke-virtual {v0, p0}, Lrx0;->r(Z)V
+    new-instance v1, Lmc8;
+    const/4 v5, 0x0
+    const/4 v6, 0x0
+    const-string v2, "05"
+    const/4 v3, 0x0
+    const/4 v4, 0x0
+    const/16 v7, 0x7e
+    invoke-direct/range {v1 .. v7}, Lmc8;-><init>(Ljava/lang/String;ILjava/lang/String;Ljava/util/List;Ljava/lang/Long;I)V
+    invoke-virtual {v0, v1}, Lrx0;->s(Lmc8;)V
+    return-object v0
+.end method
+
+.method private final q(Ljava/lang/String;Lcom/hihonor/appmarket/network/request/AppRecommendationReq;Landroid/util/ArrayMap;Lcom/hihonor/appmarket/network/base/AdReqInfo;Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;IILkotlin/coroutines/jvm/internal/ContinuationImpl;)Ljava/lang/Object;
+    .registers 30
+
+    move-object/from16 v1, p0
+    move-object/from16 v0, p8
+    const-string v2, "getSearchActivationRespCloud: error={"
+    const-string v3, "getSearchActivationRespCloud: pagination updated, requestOffset="
+    const-string v4, "getSearchActivationRespCloud: hitPageSourceList="
+    instance-of v5, v0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;
+    if-eqz v5, :cond_1d
+    move-object v5, v0
+    check-cast v5, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;
+    iget v6, v5, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;->label:I
+    const/high16 v7, -0x80000000
+    and-int v8, v6, v7
+    if-eqz v8, :cond_1d
+    sub-int/2addr v6, v7
+    iput v6, v5, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;->label:I
+    goto :goto_22
+    :cond_1d
+    new-instance v5, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;
+    invoke-direct {v5, v1, v0}, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;-><init>(Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;Lwz2;)V
+    :goto_22
+    iget-object v0, v5, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;->result:Ljava/lang/Object;
+    sget-object v6, Lkotlin/coroutines/intrinsics/CoroutineSingletons;->COROUTINE_SUSPENDED:Lkotlin/coroutines/intrinsics/CoroutineSingletons;
+    iget v7, v5, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;->label:I
+    const/4 v8, 0x0
+    const/4 v9, 0x0
+    const-string v10, "SearchActivationViewModel"
+    const/4 v11, 0x1
+    if-eqz v7, :cond_68
+    if-ne v7, v11, :cond_60
+    iget v6, v5, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;->I$1:I
+    iget v7, v5, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;->I$0:I
+    iget-object v12, v5, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;->L$4:Ljava/lang/Object;
+    check-cast v12, Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;
+    iget-object v13, v5, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;->L$3:Ljava/lang/Object;
+    check-cast v13, Lcom/hihonor/appmarket/network/base/AdReqInfo;
+    iget-object v14, v5, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;->L$2:Ljava/lang/Object;
+    check-cast v14, Landroid/util/ArrayMap;
+    iget-object v15, v5, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;->L$1:Ljava/lang/Object;
+    check-cast v15, Lcom/hihonor/appmarket/network/request/AppRecommendationReq;
+    iget-object v5, v5, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;->L$0:Ljava/lang/Object;
+    check-cast v5, Ljava/lang/String;
+    :try_start_49
+    invoke-static {v0}, Lkotlin/e;->b(Ljava/lang/Object;)V
+    :try_end_4c
+    .catchall {:try_start_49 .. :try_end_4c} :catchall_55
+    move-object v11, v15
+    move-object v15, v12
+    move-object v12, v11
+    move-object v11, v14
+    move-object v14, v13
+    move-object v13, v11
+    move v11, v6
+    goto/16 :goto_c6
+    :catchall_55
+    move-exception v0
+    move-object v9, v15
+    move-object v15, v12
+    move-object v12, v9
+    move-object v9, v14
+    move-object v14, v13
+    move-object v13, v9
+    move v11, v6
+    :goto_5d
+    move v9, v7
+    goto/16 :goto_f0
+    :cond_60
+    new-instance v0, Ljava/lang/IllegalStateException;
+    const-string v1, "call to \'resume\' before \'invoke\' with coroutine"
+    invoke-direct {v0, v1}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
+    throw v0
+    :cond_68
+    invoke-static {v0}, Lkotlin/e;->b(Ljava/lang/Object;)V
+    sget v0, Ls1;->z:I
+    invoke-static {}, Lcom/hihonor/appmarket/AssCardModuleKt;->a()Lio5;
+    move-result-object v0
+    const-string v7, "req_wait_install_list_activate"
+    const-string v12, "req_wait_install_list"
+    invoke-interface {v0, v7, v12, v8}, Lio5;->a(Ljava/lang/String;Ljava/lang/String;Z)Ljava/lang/String;
+    move-result-object v0
+    const-string v7, "1"
+    invoke-static {v0, v7}, Lkg6;->d(Ljava/lang/Object;Ljava/lang/Object;)Z
+    move-result v0
+    new-instance v7, Ljava/lang/StringBuilder;
+    const-string v12, "reqWaitInstallList: "
+    invoke-direct {v7, v12}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v7, v0}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+    invoke-virtual {v7}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v7
+    const-string v12, "AbExpBusinessManager"
+    invoke-static {v12, v7}, Ltc4;->g(Ljava/lang/String;Ljava/lang/String;)V
+    if-eqz v0, :cond_109
+    :try_start_94
+    new-instance v0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$2$1;
+    invoke-direct {v0, v9}, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$2$1;-><init>(Lwz2;)V
+    move-object/from16 v7, p1
+    iput-object v7, v5, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;->L$0:Ljava/lang/Object;
+    :try_end_9d
+    .catchall {:try_start_94 .. :try_end_9d} :catchall_ec
+    move-object/from16 v12, p2
+    :try_start_9f
+    iput-object v12, v5, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;->L$1:Ljava/lang/Object;
+    :try_end_a1
+    .catchall {:try_start_9f .. :try_end_a1} :catchall_e8
+    move-object/from16 v13, p3
+    :try_start_a3
+    iput-object v13, v5, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;->L$2:Ljava/lang/Object;
+    :try_end_a5
+    .catchall {:try_start_a3 .. :try_end_a5} :catchall_e4
+    move-object/from16 v14, p4
+    :try_start_a7
+    iput-object v14, v5, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;->L$3:Ljava/lang/Object;
+    :try_end_a9
+    .catchall {:try_start_a7 .. :try_end_a9} :catchall_e0
+    move-object/from16 v15, p5
+    :try_start_ab
+    iput-object v15, v5, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;->L$4:Ljava/lang/Object;
+    :try_end_ad
+    .catchall {:try_start_ab .. :try_end_ad} :catchall_dc
+    move/from16 v9, p6
+    :try_start_af
+    iput v9, v5, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;->I$0:I
+    :try_end_b1
+    .catchall {:try_start_af .. :try_end_b1} :catchall_d8
+    move/from16 v11, p7
+    :try_start_b3
+    iput v11, v5, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;->I$1:I
+    iput v8, v5, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;->I$2:I
+    const/4 v8, 0x1
+    iput v8, v5, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$getSearchActivationRespCloud$1;->label:I
+    const-wide/16 v7, 0x3e8
+    invoke-static {v7, v8, v0, v5}, Lkotlinx/coroutines/TimeoutKt;->d(JLkotlin/jvm/functions/Function2;Lwz2;)Ljava/lang/Object;
+    move-result-object v0
+    :try_end_c0
+    .catchall {:try_start_b3 .. :try_end_c0} :catchall_d4
+    if-ne v0, v6, :cond_c3
+    return-object v6
+    :cond_c3
+    move-object/from16 v5, p1
+    move v7, v9
+    :goto_c6
+    :try_start_c6
+    const-string v0, "getSearchActivationRespCloud awaitJob finish"
+    invoke-static {v10, v0}, Ltc4;->g(Ljava/lang/String;Ljava/lang/String;)V
+    sget-object v0, Lj1b;->a:Lj1b;
+    invoke-static {v0}, Lkotlin/Result;->constructor-impl(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object v0
+    :try_end_d1
+    .catchall {:try_start_c6 .. :try_end_d1} :catchall_d2
+    goto :goto_f9
+    :catchall_d2
+    move-exception v0
+    goto :goto_5d
+    :catchall_d4
+    move-exception v0
+    :goto_d5
+    move-object/from16 v5, p1
+    goto :goto_f0
+    :catchall_d8
+    move-exception v0
+    :goto_d9
+    move/from16 v11, p7
+    goto :goto_d5
+    :catchall_dc
+    move-exception v0
+    :goto_dd
+    move/from16 v9, p6
+    goto :goto_d9
+    :catchall_e0
+    move-exception v0
+    :goto_e1
+    move-object/from16 v15, p5
+    goto :goto_dd
+    :catchall_e4
+    move-exception v0
+    :goto_e5
+    move-object/from16 v14, p4
+    goto :goto_e1
+    :catchall_e8
+    move-exception v0
+    :goto_e9
+    move-object/from16 v13, p3
+    goto :goto_e5
+    :catchall_ec
+    move-exception v0
+    move-object/from16 v12, p2
+    goto :goto_e9
+    :goto_f0
+    invoke-static {v0}, Lkotlin/e;->a(Ljava/lang/Throwable;)Lkotlin/Result$Failure;
+    move-result-object v0
+    invoke-static {v0}, Lkotlin/Result;->constructor-impl(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object v0
+    move v7, v9
+    :goto_f9
+    invoke-static {v0}, Lkotlin/Result;->exceptionOrNull-impl(Ljava/lang/Object;)Ljava/lang/Throwable;
+    move-result-object v0
+    if-eqz v0, :cond_118
+    invoke-virtual {v0}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
+    move-result-object v0
+    const-string v6, "getSearchActivationRespCloud awaitJob error="
+    invoke-static {v6, v0, v10}, Lsk1;->a(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    goto :goto_118
+    :cond_109
+    move-object/from16 v12, p2
+    move-object/from16 v13, p3
+    move-object/from16 v14, p4
+    move-object/from16 v15, p5
+    move/from16 v9, p6
+    move/from16 v11, p7
+    move-object/from16 v5, p1
+    move v7, v9
+    :cond_118
+    :goto_118
+    new-instance v0, Ljava/lang/Integer;
+    const/4 v8, 0x1
+    invoke-direct {v0, v8}, Ljava/lang/Integer;-><init>(I)V
+    invoke-virtual {v14, v0}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setRequestApiFlag(Ljava/lang/Integer;)V
+    new-instance v0, Lcom/hihonor/appmarket/network/request/SearchActivationCompleteReq;
+    invoke-direct {v0}, Lcom/hihonor/appmarket/network/request/SearchActivationCompleteReq;-><init>()V
+    invoke-virtual {v12}, Lcom/hihonor/appmarket/network/request/AppRecommendationReq;->getRecommendId()Ljava/lang/String;
+    move-result-object v6
+    invoke-virtual {v0, v6}, Lcom/hihonor/appmarket/network/request/SearchActivationCompleteReq;->setRecommendCode(Ljava/lang/String;)V
+    const/16 v6, 0x8
+    invoke-virtual {v0, v6}, Lcom/hihonor/appmarket/network/request/SearchActivationCompleteReq;->setAssemblySize(I)V
+    invoke-virtual {v0, v7}, Lcom/hihonor/appmarket/network/request/SearchActivationCompleteReq;->setAssemblyOffset(I)V
+    invoke-virtual {v0, v11}, Lcom/hihonor/appmarket/network/request/SearchActivationCompleteReq;->setPageNum(I)V
+    iget-object v6, v12, Lcom/hihonor/appmarket/baselib/BaseReq;->marketId:Ljava/lang/String;
+    iput-object v6, v0, Lcom/hihonor/appmarket/baselib/BaseReq;->marketId:Ljava/lang/String;
+    const/4 v6, 0x0
+    invoke-virtual {v0, v6}, Lcom/hihonor/appmarket/network/request/SearchActivationCompleteReq;->setKeyword(Ljava/lang/String;)V
+    invoke-virtual {v12}, Lcom/hihonor/appmarket/network/request/AppRecommendationReq;->getPageSource()I
+    move-result v8
+    invoke-virtual {v0, v8}, Lcom/hihonor/appmarket/network/request/SearchActivationCompleteReq;->setPageSource(I)V
+    sget-object v8, Lcom/hihonor/appmarket/card/factory/filter/util/FilterUtil;->b:Lcom/hihonor/appmarket/card/factory/filter/util/FilterUtil;
+    invoke-virtual {v8}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    const-string v8, "cloud_install_list_activation"
+    invoke-static {v8, v8}, Lcom/hihonor/appmarket/card/factory/filter/util/FilterUtil;->l(Ljava/lang/String;Ljava/lang/String;)Lkotlin/Pair;
+    move-result-object v8
+    invoke-virtual {v8}, Lkotlin/Pair;->component1()Ljava/lang/Object;
+    move-result-object v9
+    check-cast v9, Ljava/util/List;
+    invoke-virtual {v8}, Lkotlin/Pair;->component2()Ljava/lang/Object;
+    move-result-object v8
+    check-cast v8, Ljava/lang/Boolean;
+    invoke-virtual {v8}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    check-cast v9, Ljava/util/Collection;
+    invoke-static {v9}, Lkotlin/collections/g;->r0(Ljava/util/Collection;)Ljava/util/ArrayList;
+    move-result-object v9
+    invoke-virtual {v0, v9}, Lcom/hihonor/appmarket/network/request/SearchActivationCompleteReq;->setInstallPkgList(Ljava/util/List;)V
+    invoke-virtual {v0, v8}, Lcom/hihonor/appmarket/network/request/SearchActivationCompleteReq;->setInstallPkgFullLoaded(Ljava/lang/Boolean;)V
+    new-instance v8, Lkotlin/jvm/internal/Ref$ObjectRef;
+    invoke-direct {v8}, Lkotlin/jvm/internal/Ref$ObjectRef;-><init>()V
+    :try_start_172
+    invoke-static {}, Le17;->n()Z
+    move-result v9
+    if-eqz v9, :cond_183
+    const-string v9, "is_take_feature"
+    sget-object v12, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
+    invoke-virtual {v13, v9, v12}, Landroid/util/ArrayMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    goto :goto_183
+    :catchall_180
+    move-exception v0
+    goto/16 :goto_385
+    :cond_183
+    :goto_183
+    sget-object v9, Lcom/hihonor/appmarket/search/network/SearchRepository;->b:Lcom/hihonor/appmarket/search/network/SearchRepository;
+    invoke-virtual {v9, v0, v13, v5}, Lcom/hihonor/appmarket/search/network/SearchRepository;->B(Lcom/hihonor/appmarket/network/request/SearchActivationCompleteReq;Landroid/util/ArrayMap;Ljava/lang/String;)Lretrofit2/Call;
+    move-result-object v0
+    iput-object v0, v1, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->d:Lretrofit2/Call;
+    if-eqz v0, :cond_19e
+    invoke-interface {v0}, Lretrofit2/Call;->execute()Lretrofit2/Response;
+    move-result-object v0
+    if-eqz v0, :cond_19e
+    invoke-virtual {v0}, Lretrofit2/Response;->body()Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Lcom/hihonor/appmarket/network/base/BaseResp;
+    if-nez v0, :cond_19c
+    goto :goto_19e
+    :cond_19c
+    :goto_19c
+    const/4 v9, 0x1
+    goto :goto_1a8
+    :cond_19e
+    :goto_19e
+    new-instance v0, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-direct {v0}, Lcom/hihonor/appmarket/network/base/BaseResp;-><init>()V
+    const/4 v9, -0x1
+    invoke-virtual {v0, v9}, Lcom/hihonor/appmarket/network/base/BaseResp;->setErrorCode(I)V
+    goto :goto_19c
+    :goto_1a8
+    if-ne v11, v9, :cond_1c1
+    invoke-static {}, Lcom/hihonor/appmarket/search/SearchModuleKt;->w()La26;
+    move-result-object v9
+    const-string v12, "05"
+    invoke-virtual {v0}, Lcom/hihonor/appmarket/network/base/BaseResp;->getData()Ljava/lang/Object;
+    move-result-object v13
+    check-cast v13, Lcom/hihonor/appmarket/network/response/SearchActivationCompleteResp;
+    if-eqz v13, :cond_1bd
+    invoke-virtual {v13}, Lcom/hihonor/appmarket/network/response/SearchActivationCompleteResp;->getTransitPageConfig()Lcom/hihonor/appmarket/network/data/TransitPageConfig;
+    move-result-object v13
+    goto :goto_1be
+    :cond_1bd
+    move-object v13, v6
+    :goto_1be
+    invoke-interface {v9, v12, v13}, La26;->e(Ljava/lang/String;Lcom/hihonor/appmarket/network/data/TransitPageConfig;)V
+    :cond_1c1
+    invoke-virtual {v0}, Lcom/hihonor/appmarket/network/base/BaseResp;->getData()Ljava/lang/Object;
+    move-result-object v9
+    check-cast v9, Lcom/hihonor/appmarket/network/response/SearchActivationCompleteResp;
+    if-nez v9, :cond_1cd
+    move-object/from16 v16, v0
+    move-object v0, v6
+    goto :goto_229
+    :cond_1cd
+    new-instance v12, Ljava/util/ArrayList;
+    invoke-direct {v12}, Ljava/util/ArrayList;-><init>()V
+    invoke-virtual {v9}, Lcom/hihonor/appmarket/network/response/SearchActivationCompleteResp;->getAssemblyCompleteList()Ljava/util/List;
+    move-result-object v13
+    if-eqz v13, :cond_1fb
+    check-cast v13, Ljava/lang/Iterable;
+    invoke-interface {v13}, Ljava/lang/Iterable;->iterator()Ljava/util/Iterator;
+    move-result-object v13
+    :goto_1de
+    invoke-interface {v13}, Ljava/util/Iterator;->hasNext()Z
+    move-result v16
+    if-eqz v16, :cond_1fb
+    invoke-interface {v13}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    move-result-object v16
+    move-object/from16 v6, v16
+    check-cast v6, Lcom/hihonor/appmarket/network/data/AssemblyCompleteVO;
+    move-object/from16 v16, v0
+    sget-object v0, Lcom/hihonor/appmarket/network/convert/AssemblyCompleteToBtoConverter;->INSTANCE:Lcom/hihonor/appmarket/network/convert/AssemblyCompleteToBtoConverter;
+    invoke-virtual {v0, v6}, Lcom/hihonor/appmarket/network/convert/AssemblyCompleteToBtoConverter;->convert(Lcom/hihonor/appmarket/network/data/AssemblyCompleteVO;)Lcom/hihonor/appmarket/network/data/AssemblyInfoBto;
+    move-result-object v0
+    invoke-virtual {v12, v0}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    move-object/from16 v0, v16
+    const/4 v6, 0x0
+    goto :goto_1de
+    :cond_1fb
+    move-object/from16 v16, v0
+    new-instance v0, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;
+    invoke-virtual {v9}, Lcom/hihonor/appmarket/network/response/SearchActivationCompleteResp;->getHitPageSourceList()Ljava/util/List;
+    move-result-object v6
+    invoke-virtual {v9}, Lcom/hihonor/appmarket/network/response/SearchActivationCompleteResp;->getAbPolicyIds()Ljava/util/List;
+    move-result-object v13
+    const/16 v17, 0x18
+    const/16 v18, 0x0
+    const/16 v19, 0x0
+    const/16 v20, 0x0
+    move-object/from16 p1, v0
+    move-object/from16 p3, v6
+    move-object/from16 p2, v12
+    move-object/from16 p4, v13
+    move/from16 p7, v17
+    move-object/from16 p8, v18
+    move-object/from16 p5, v19
+    move-object/from16 p6, v20
+    invoke-direct/range {p1 .. p8}, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;-><init>(Ljava/util/List;Ljava/util/List;Ljava/util/List;Lcom/hihonor/appmarket/network/base/AdReqInfo;Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;ILv83;)V
+    invoke-virtual {v9}, Lcom/hihonor/appmarket/network/response/BaseFusionInfo;->getIntegrateTiming()Ljava/lang/Integer;
+    move-result-object v6
+    invoke-virtual {v0, v6}, Lcom/hihonor/appmarket/network/response/BaseFusionInfo;->setIntegrateTiming(Ljava/lang/Integer;)V
+    :goto_229
+    new-instance v6, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-direct {v6}, Lcom/hihonor/appmarket/network/base/BaseResp;-><init>()V
+    invoke-virtual/range {v16 .. v16}, Lcom/hihonor/appmarket/network/base/BaseResp;->getErrorCode()I
+    move-result v9
+    invoke-virtual {v6, v9}, Lcom/hihonor/appmarket/network/base/BaseResp;->setErrorCode(I)V
+    invoke-virtual/range {v16 .. v16}, Lcom/hihonor/appmarket/network/base/BaseResp;->getErrorMessage()Ljava/lang/String;
+    move-result-object v9
+    invoke-virtual {v6, v9}, Lcom/hihonor/appmarket/network/base/BaseResp;->setErrorMessage(Ljava/lang/String;)V
+    invoke-virtual {v6, v0}, Lcom/hihonor/appmarket/network/base/BaseResp;->setData(Ljava/lang/Object;)V
+    iput-object v6, v8, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    invoke-virtual {v6}, Lcom/hihonor/appmarket/network/base/BaseResp;->getData()Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;
+    if-eqz v0, :cond_24c
+    invoke-virtual {v0, v15}, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;->setNetEventModel(Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;)V
+    :cond_24c
+    iget-object v0, v8, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    check-cast v0, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-virtual {v0}, Lcom/hihonor/appmarket/network/base/BaseResp;->getData()Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;
+    if-eqz v0, :cond_25d
+    invoke-virtual {v0}, Lcom/hihonor/appmarket/network/response/BaseFusionInfo;->getIntegrateTiming()Ljava/lang/Integer;
+    move-result-object v0
+    goto :goto_25e
+    :cond_25d
+    const/4 v0, 0x0
+    :goto_25e
+    invoke-virtual {v14, v0}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setIntegrateTiming(Ljava/lang/Integer;)V
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v12
+    invoke-virtual {v14, v12, v13}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setResponseDataTime(J)V
+    iget-object v0, v8, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    check-cast v0, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-virtual {v0, v14}, Lcom/hihonor/appmarket/network/base/BaseResp;->setAdReqInfo(Lcom/hihonor/appmarket/network/base/AdReqInfo;)V
+    const/4 v9, 0x1
+    if-ne v11, v9, :cond_286
+    iget-object v0, v8, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    check-cast v0, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-virtual {v0}, Lcom/hihonor/appmarket/network/base/BaseResp;->getData()Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;
+    if-eqz v0, :cond_283
+    invoke-virtual {v0}, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;->getHitPageSourceList()Ljava/util/List;
+    move-result-object v9
+    goto :goto_284
+    :cond_283
+    const/4 v9, 0x0
+    :goto_284
+    iput-object v9, v1, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->b:Ljava/util/List;
+    :cond_286
+    iget-object v0, v1, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->b:Ljava/util/List;
+    new-instance v6, Ljava/lang/StringBuilder;
+    invoke-direct {v6, v4}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v6, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+    const-string v0, ", pageNum="
+    invoke-virtual {v6, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v6, v11}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    invoke-static {v10, v0}, Ltc4;->a(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual/range {v16 .. v16}, Lcom/hihonor/appmarket/network/base/BaseResp;->getData()Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Lcom/hihonor/appmarket/network/response/SearchActivationCompleteResp;
+    if-eqz v0, :cond_2e3
+    invoke-virtual {v0}, Lcom/hihonor/appmarket/network/response/SearchActivationCompleteResp;->getAssemblyOffset()Ljava/lang/Integer;
+    move-result-object v0
+    if-eqz v0, :cond_2e3
+    invoke-virtual {v0}, Ljava/lang/Number;->intValue()I
+    move-result v0
+    if-le v0, v7, :cond_2b5
+    const/4 v4, 0x1
+    goto :goto_2b6
+    :cond_2b5
+    const/4 v4, 0x0
+    :goto_2b6
+    iput-boolean v4, v1, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->l:Z
+    iput v0, v1, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->j:I
+    iget v4, v1, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->m:I
+    const/4 v9, 0x1
+    add-int/2addr v4, v9
+    iput v4, v1, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->m:I
+    iput-boolean v9, v1, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->n:Z
+    iget-boolean v1, v1, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->l:Z
+    new-instance v4, Ljava/lang/StringBuilder;
+    invoke-direct {v4, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v4, v7}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    const-string v3, ", serverOffset="
+    invoke-virtual {v4, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    const-string v0, ", hasMore="
+    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, v1}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    invoke-static {v10, v0}, Ltc4;->a(Ljava/lang/String;Ljava/lang/String;)V
+    :cond_2e3
+    iget-object v0, v8, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    check-cast v0, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-virtual {v0}, Lcom/hihonor/appmarket/network/base/BaseResp;->getErrorCode()I
+    move-result v0
+    if-eqz v0, :cond_327
+    iget-object v0, v8, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    check-cast v0, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-virtual {v0}, Lcom/hihonor/appmarket/network/base/BaseResp;->getErrorMessage()Ljava/lang/String;
+    move-result-object v0
+    new-instance v1, Ljava/lang/StringBuilder;
+    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string/jumbo v0, "}"
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    invoke-static {v10, v0}, Ltc4;->b(Ljava/lang/String;Ljava/lang/String;)V
+    new-instance v0, Lcom/hihonor/appmarket/network/listener/ApiException;
+    iget-object v1, v8, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    check-cast v1, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-virtual {v1}, Lcom/hihonor/appmarket/network/base/BaseResp;->getErrorCode()I
+    move-result v1
+    iget-object v2, v8, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    check-cast v2, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-virtual {v2}, Lcom/hihonor/appmarket/network/base/BaseResp;->getErrorMessage()Ljava/lang/String;
+    move-result-object v2
+    invoke-direct {v0, v1, v2, v14}, Lcom/hihonor/appmarket/network/listener/ApiException;-><init>(ILjava/lang/String;Ljava/lang/Object;)V
+    invoke-static {}, Lcom/hihonor/appmarket/search/SearchModuleKt;->v()Lro5;
+    move-result-object v1
+    invoke-interface {v1, v0}, Lro5;->A(Ljava/lang/Throwable;)V
+    goto :goto_37e
+    :cond_327
+    const-string v0, "getSearchActivationRespCloud: success"
+    invoke-static {v10, v0}, Ltc4;->g(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v0
+    invoke-virtual {v14, v0, v1}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setStartReport_087(J)V
+    invoke-static {}, Lcom/hihonor/appmarket/search/SearchModuleKt;->v()Lro5;
+    move-result-object v2
+    invoke-interface {v2, v14}, Lro5;->J(Lcom/hihonor/appmarket/network/base/AdReqInfo;)V
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v2
+    sub-long/2addr v2, v0
+    invoke-virtual {v15, v2, v3}, Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;->setReportSuccessDuration(J)V
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v0
+    invoke-virtual {v14, v0, v1}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setStartReport_150(J)V
+    iget-object v2, v8, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    check-cast v2, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-virtual {v2}, Lcom/hihonor/appmarket/network/base/BaseResp;->getData()Ljava/lang/Object;
+    move-result-object v2
+    check-cast v2, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;
+    if-eqz v2, :cond_358
+    invoke-virtual {v2, v14}, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;->setAdReqInfo(Lcom/hihonor/appmarket/network/base/AdReqInfo;)V
+    :cond_358
+    iget-object v2, v8, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    check-cast v2, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-virtual {v2}, Lcom/hihonor/appmarket/network/base/BaseResp;->getData()Ljava/lang/Object;
+    move-result-object v2
+    check-cast v2, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;
+    invoke-static {}, Lcom/hihonor/appmarket/BaseFrameworkMoudleKt;->d()Lro5;
+    move-result-object v3
+    invoke-interface {v3, v2}, Lro5;->K(Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;)V
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v2
+    sub-long/2addr v2, v0
+    invoke-virtual {v15, v2, v3}, Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;->setReportResultDuration(J)V
+    iget-object v0, v8, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    check-cast v0, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-virtual {v0}, Lcom/hihonor/appmarket/network/base/BaseResp;->getData()Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;
+    invoke-static {v0, v14}, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->y(Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;Lcom/hihonor/appmarket/network/base/AdReqInfo;)V
+    :goto_37e
+    sget-object v0, Lj1b;->a:Lj1b;
+    invoke-static {v0}, Lkotlin/Result;->constructor-impl(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object v0
+    :try_end_384
+    .catchall {:try_start_172 .. :try_end_384} :catchall_180
+    goto :goto_38d
+    :goto_385
+    invoke-static {v0}, Lkotlin/e;->a(Ljava/lang/Throwable;)Lkotlin/Result$Failure;
+    move-result-object v0
+    invoke-static {v0}, Lkotlin/Result;->constructor-impl(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object v0
+    :goto_38d
+    invoke-static {v0}, Lkotlin/Result;->exceptionOrNull-impl(Ljava/lang/Object;)Ljava/lang/Throwable;
+    move-result-object v0
+    if-eqz v0, :cond_3bc
+    invoke-virtual {v0}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
+    move-result-object v1
+    new-instance v2, Ljava/lang/StringBuilder;
+    const-string v3, "getSearchActivationRespCloud throwable message "
+    invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v1, ", traceId: "
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v1
+    invoke-static {v10, v1}, Ltc4;->b(Ljava/lang/String;Ljava/lang/String;)V
+    new-instance v1, Lcom/hihonor/appmarket/network/listener/ExpandException;
+    invoke-direct {v1, v0, v14}, Lcom/hihonor/appmarket/network/listener/ExpandException;-><init>(Ljava/lang/Throwable;Ljava/lang/Object;)V
+    invoke-static {}, Lcom/hihonor/appmarket/search/SearchModuleKt;->v()Lro5;
+    move-result-object v0
+    invoke-interface {v0, v1}, Lro5;->A(Ljava/lang/Throwable;)V
+    :cond_3bc
+    iget-object v0, v8, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    return-object v0
+.end method
+
+.method private static y(Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;Lcom/hihonor/appmarket/network/base/AdReqInfo;)V
+    .registers 5
+
+    if-eqz p0, :cond_7
+    invoke-virtual {p0}, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;->getNetEventModel()Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;
+    move-result-object p0
+    goto :goto_8
+    :cond_7
+    const/4 p0, 0x0
+    :goto_8
+    if-eqz p0, :cond_a1
+    new-instance v0, Ljava/util/LinkedHashMap;
+    invoke-direct {v0}, Ljava/util/LinkedHashMap;-><init>()V
+    invoke-virtual {p0}, Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;->getDnsDuration()J
+    move-result-wide v1
+    invoke-static {v1, v2}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+    move-result-object v1
+    const-string v2, "dns_duration"
+    invoke-virtual {v0, v2, v1}, Ljava/util/AbstractMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-virtual {p0}, Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;->getReportStartDuration()J
+    move-result-wide v1
+    invoke-static {v1, v2}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+    move-result-object v1
+    const-string v2, "report_start_duration"
+    invoke-virtual {v0, v2, v1}, Ljava/util/AbstractMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-virtual {p0}, Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;->getTInfoInitDuration()J
+    move-result-wide v1
+    invoke-static {v1, v2}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+    move-result-object v1
+    const-string/jumbo v2, "tinfo_init_duration"
+    invoke-virtual {v0, v2, v1}, Ljava/util/AbstractMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-virtual {p0}, Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;->getReportSuccessDuration()J
+    move-result-wide v1
+    invoke-static {v1, v2}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+    move-result-object v1
+    const-string v2, "report_success_duration"
+    invoke-virtual {v0, v2, v1}, Ljava/util/AbstractMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-virtual {p0}, Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;->getReportResultDuration()J
+    move-result-wide v1
+    invoke-static {v1, v2}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+    move-result-object v1
+    const-string v2, "report_result_duration"
+    invoke-virtual {v0, v2, v1}, Ljava/util/AbstractMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-virtual {p0}, Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;->getConnectDuration()J
+    move-result-wide v1
+    invoke-static {v1, v2}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+    move-result-object v1
+    const-string v2, "connect_duration"
+    invoke-virtual {v0, v2, v1}, Ljava/util/AbstractMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-virtual {p0}, Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;->getSecureConnectDuration()J
+    move-result-wide v1
+    invoke-static {v1, v2}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+    move-result-object v1
+    const-string v2, "secure_connect_duration"
+    invoke-virtual {v0, v2, v1}, Ljava/util/AbstractMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-virtual {p0}, Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;->getCallExecutePendingDuration()J
+    move-result-wide v1
+    invoke-static {v1, v2}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+    move-result-object v1
+    const-string v2, "call_wait_duration"
+    invoke-virtual {v0, v2, v1}, Ljava/util/AbstractMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-virtual {p0}, Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;->getTransDuration()J
+    move-result-wide v1
+    invoke-static {v1, v2}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+    move-result-object v1
+    const-string/jumbo v2, "trans_duration"
+    invoke-virtual {v0, v2, v1}, Ljava/util/AbstractMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-virtual {p0}, Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;->getTotalCost()J
+    move-result-wide v1
+    invoke-static {v1, v2}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+    move-result-object p0
+    const-string/jumbo v1, "total_cost"
+    invoke-virtual {v0, v1, p0}, Ljava/util/AbstractMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-static {v0}, Lv75;->f(Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p0
+    const-string/jumbo v0, "toJson(...)"
+    invoke-static {p0, v0}, Lkg6;->g(Ljava/lang/Object;Ljava/lang/String;)V
+    invoke-virtual {p1, p0}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setNetModelJson(Ljava/lang/String;)V
+    :cond_a1
+    return-void
+.end method
+
+
+# virtual methods
+.method public final A(Z)V
+    .registers 2
+
+    iput-boolean p1, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->l:Z
+    return-void
+.end method
+
+.method public final B(Z)V
+    .registers 2
+
+    iput-boolean p1, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->k:Z
+    return-void
+.end method
+
+.method public final f(Ljava/util/List;Lcom/hihonor/appmarket/network/base/AdReqInfo;I)Ljava/util/ArrayList;
+    .registers 4
+    .param p1  # Ljava/util/List;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .param p2  # Lcom/hihonor/appmarket/network/base/AdReqInfo;
+        .annotation build Lorg/jetbrains/annotations/Nullable;
+        .end annotation
+    .end param
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/List<",
+            "Lcom/hihonor/appmarket/network/data/AssemblyInfoBto;",
+            ">;",
+            "Lcom/hihonor/appmarket/network/base/AdReqInfo;",
+            "I)",
+            "Ljava/util/ArrayList<",
+            "Lcom/hihonor/appmarket/card/bean/BaseAssInfo;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    invoke-static {p1, p2, p3}, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->j(Ljava/util/List;Lcom/hihonor/appmarket/network/base/AdReqInfo;I)Lrx0;
+    move-result-object p1
+    iget-object p0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->i:Lpy0;
+    if-eqz p2, :cond_1b
+    invoke-virtual {p2}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->isRequestApiFlag()Ljava/lang/Integer;
+    move-result-object p2
+    if-nez p2, :cond_f
+    goto :goto_1b
+    :cond_f
+    invoke-virtual {p2}, Ljava/lang/Integer;->intValue()I
+    move-result p2
+    const/4 p3, 0x1
+    if-ne p2, p3, :cond_1b
+    invoke-virtual {p0, p1}, Lpy0;->g(Lrx0;)Ljava/util/ArrayList;
+    move-result-object p0
+    return-object p0
+    :cond_1b
+    :goto_1b
+    invoke-virtual {p1}, Lrx0;->p()V
+    sget p2, Lpy0;->q:I
+    const/4 p2, 0x0
+    invoke-virtual {p0, p1, p2}, Lpy0;->d(Lrx0;La12;)Ljava/util/ArrayList;
+    move-result-object p0
+    return-object p0
+.end method
+
+.method public final g()Z
+    .registers 2
+
+    iget-boolean v0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->n:Z
+    if-eqz v0, :cond_e
+    iget-boolean v0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->l:Z
+    if-eqz v0, :cond_e
+    iget-boolean p0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->k:Z
+    if-nez p0, :cond_e
+    const/4 p0, 0x1
+    return p0
+    :cond_e
+    const/4 p0, 0x0
+    return p0
+.end method
+
+.method public final h()Z
+    .registers 2
+
+    iget-boolean v0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->n:Z
+    if-eqz v0, :cond_a
+    iget-boolean p0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->l:Z
+    if-eqz p0, :cond_a
+    const/4 p0, 0x1
+    return p0
+    :cond_a
+    const/4 p0, 0x0
+    return p0
+.end method
+
+.method public final i()V
+    .registers 2
+
+    iget-object v0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->c:Lretrofit2/Call;
+    if-eqz v0, :cond_7
+    invoke-interface {v0}, Lretrofit2/Call;->cancel()V
+    :cond_7
+    iget-object p0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->d:Lretrofit2/Call;
+    if-eqz p0, :cond_e
+    invoke-interface {p0}, Lretrofit2/Call;->cancel()V
+    :cond_e
+    invoke-static {}, Lcom/hihonor/appmarket/search/coroutine/a$a;->a()Lcom/hihonor/appmarket/search/coroutine/a;
+    move-result-object p0
+    invoke-virtual {p0}, Lcom/hihonor/appmarket/search/coroutine/a;->c()V
+    return-void
+.end method
+
+.method public final k()I
+    .registers 1
+
+    iget p0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->j:I
+    return p0
+.end method
+
+.method public final l()Lpy0;
+    .registers 1
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    iget-object p0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->i:Lpy0;
+    return-object p0
+.end method
+
+.method public final m()Z
+    .registers 1
+
+    iget-boolean p0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->l:Z
+    return p0
+.end method
+
+.method public final n()Ljava/util/List;
+    .registers 1
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()",
+            "Ljava/util/List<",
+            "Ljava/lang/String;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/Nullable;
+    .end annotation
+
+    iget-object p0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->b:Ljava/util/List;
+    return-object p0
+.end method
+
+.method public final o()J
+    .registers 3
+
+    iget-wide v0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->o:J
+    return-wide v0
+.end method
+
+.method public final p(JIILjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/jvm/internal/ContinuationImpl;)Ljava/lang/Object;
+    .registers 24
+    .param p5  # Ljava/lang/String;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .param p6  # Ljava/lang/String;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .param p7  # Lkotlin/coroutines/jvm/internal/ContinuationImpl;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .annotation build Landroidx/annotation/RequiresPermission;
+        value = "android.permission.ACCESS_NETWORK_STATE"
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/Nullable;
+    .end annotation
+
+    move-object/from16 v0, p0
+    move/from16 v1, p4
+    move-object/from16 v2, p5
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v3
+    iput-wide v3, v0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->o:J
+    new-instance v3, Lcom/hihonor/appmarket/network/request/AppRecommendationReq;
+    invoke-direct {v3}, Lcom/hihonor/appmarket/network/request/AppRecommendationReq;-><init>()V
+    invoke-virtual {v3, v1}, Lcom/hihonor/appmarket/network/request/AppRecommendationReq;->setPageSource(I)V
+    const-string v4, "R008"
+    invoke-virtual {v3, v4}, Lcom/hihonor/appmarket/network/request/AppRecommendationReq;->setRecommendId(Ljava/lang/String;)V
+    sget-object v5, Lcom/hihonor/appmarket/report/analytics/ReportConstants;->o:Ljava/lang/String;
+    iput-object v5, v3, Lcom/hihonor/appmarket/baselib/BaseReq;->marketId:Ljava/lang/String;
+    invoke-static {}, Laga;->b()Ljava/lang/String;
+    move-result-object v5
+    new-instance v6, Lcom/hihonor/appmarket/network/base/AdReqInfo;
+    invoke-static {v5}, Lkg6;->e(Ljava/lang/Object;)V
+    iget v7, v0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->j:I
+    const/4 v8, 0x1
+    add-int/2addr v7, v8
+    const/4 v9, 0x0
+    invoke-direct {v6, v5, v4, v7, v9}, Lcom/hihonor/appmarket/network/base/AdReqInfo;-><init>(Ljava/lang/String;Ljava/lang/String;II)V
+    move-wide/from16 v10, p1
+    invoke-virtual {v6, v10, v11}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setStartSwitchTime(J)V
+    move/from16 v4, p3
+    invoke-virtual {v6, v4}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setJumpSearchPageTimes(I)V
+    iget v4, v0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->m:I
+    invoke-virtual {v6, v4}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setPagePos(I)V
+    new-instance v4, Landroid/util/ArrayMap;
+    invoke-direct {v4}, Landroid/util/ArrayMap;-><init>()V
+    invoke-static {}, Lyb8;->b()Ljava/util/HashMap;
+    move-result-object v7
+    invoke-virtual {v7, v2}, Ljava/util/HashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object v7
+    check-cast v7, Ljava/lang/String;
+    const/4 v10, 0x0
+    if-eqz v7, :cond_56
+    invoke-virtual {v7}, Ljava/lang/String;->length()I
+    move-result v11
+    if-lez v11, :cond_56
+    goto :goto_57
+    :cond_56
+    move-object v7, v10
+    :goto_57
+    invoke-static/range {p6 .. p6}, Lsfa;->d(Ljava/lang/String;)Z
+    move-result v11
+    if-eqz v11, :cond_6b
+    const-string v11, "01"
+    invoke-static {v2, v11}, Lkg6;->d(Ljava/lang/Object;Ljava/lang/Object;)Z
+    move-result v11
+    if-eqz v11, :cond_6b
+    move-object/from16 v11, p6
+    invoke-static {v7, v11}, Lhl0;->b(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v7
+    :cond_6b
+    if-nez v7, :cond_6f
+    const-string v7, "ElsePage"
+    :cond_6f
+    const-string v11, "SourcePage"
+    invoke-virtual {v4, v11, v7}, Landroid/util/ArrayMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    const-string v11, "first_page_code"
+    const-string v12, "05"
+    invoke-virtual {v4, v11, v12}, Landroid/util/ArrayMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    const-string v11, "getSearchActivationAssemblyList pageSource = "
+    const-string v12, ", lastPageCode = "
+    const-string/jumbo v13, "|"
+    invoke-static {v1, v11, v12, v2, v13}, Lnyb;->b(ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v2
+    const-string v11, "SearchActivationViewModel"
+    invoke-static {v7, v11, v2}, Lm;->a(Ljava/lang/String;Ljava/lang/String;Ljava/lang/StringBuilder;)V
+    const-string v2, "requestSourceForAd"
+    if-ne v1, v8, :cond_9d
+    const-string v1, "R008-20"
+    invoke-virtual {v6, v1}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setRequestType(Ljava/lang/String;)V
+    const-string v1, "20"
+    invoke-virtual {v4, v2, v1}, Landroid/util/ArrayMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-virtual {v6, v1}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setRequestSourceForAd(Ljava/lang/String;)V
+    goto :goto_cf
+    :cond_9d
+    const/4 v7, 0x3
+    if-ne v1, v7, :cond_ae
+    const-string v1, "R008-68"
+    invoke-virtual {v6, v1}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setRequestType(Ljava/lang/String;)V
+    const-string v1, "68"
+    invoke-virtual {v4, v2, v1}, Landroid/util/ArrayMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-virtual {v6, v1}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setRequestSourceForAd(Ljava/lang/String;)V
+    goto :goto_cf
+    :cond_ae
+    invoke-static {}, Lep9;->i()Z
+    move-result v1
+    if-eqz v1, :cond_c2
+    const-string v1, "R008-15"
+    invoke-virtual {v6, v1}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setRequestType(Ljava/lang/String;)V
+    const-string v1, "15"
+    invoke-virtual {v4, v2, v1}, Landroid/util/ArrayMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-virtual {v6, v1}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setRequestSourceForAd(Ljava/lang/String;)V
+    goto :goto_cf
+    :cond_c2
+    const-string v1, "R008-1"
+    invoke-virtual {v6, v1}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setRequestType(Ljava/lang/String;)V
+    const-string v1, "1"
+    invoke-virtual {v4, v2, v1}, Landroid/util/ArrayMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-virtual {v6, v1}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setRequestSourceForAd(Ljava/lang/String;)V
+    :goto_cf
+    sget-object v1, Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;->Companion:Lcom/hihonor/appmarket/network/eventlistener/NetEventModel$Companion;
+    sget-object v2, Lcom/hihonor/appmarket/network/base/NetWorkBizType;->API:Lcom/hihonor/appmarket/network/base/NetWorkBizType;
+    invoke-virtual {v1, v2}, Lcom/hihonor/appmarket/network/eventlistener/NetEventModel$Companion;->getDefaultInstance(Lcom/hihonor/appmarket/network/base/NetWorkBizType;)Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;
+    move-result-object v1
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v12
+    invoke-virtual {v6, v12, v13}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setStartReport_096(J)V
+    invoke-static {}, Lcom/hihonor/appmarket/search/SearchModuleKt;->v()Lro5;
+    move-result-object v2
+    const/4 v7, 0x6
+    invoke-static {v2, v6, v10, v10, v7}, Lro5$a;->b(Lro5;Lcom/hihonor/appmarket/network/base/AdReqInfo;Ljava/lang/String;Ljava/util/LinkedHashMap;I)V
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v14
+    sub-long/2addr v14, v12
+    invoke-virtual {v1, v14, v15}, Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;->setReportStartDuration(J)V
+    invoke-virtual {v3, v1}, Lcom/hihonor/appmarket/baselib/BaseReq;->setNetEventModel(Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;)V
+    invoke-static {}, Ls1;->B()Z
+    move-result v2
+    if-eqz v2, :cond_10b
+    invoke-static {v8, v6}, Lkl0;->a(ILcom/hihonor/appmarket/network/base/AdReqInfo;)V
+    move-object v2, v3
+    move-object v3, v4
+    move-object v4, v6
+    iget v6, v0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->j:I
+    iget v7, v0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->m:I
+    move-object v8, v5
+    move-object v5, v1
+    move-object v1, v8
+    move-object/from16 v8, p7
+    invoke-direct/range {v0 .. v8}, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->q(Ljava/lang/String;Lcom/hihonor/appmarket/network/request/AppRecommendationReq;Landroid/util/ArrayMap;Lcom/hihonor/appmarket/network/base/AdReqInfo;Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;IILkotlin/coroutines/jvm/internal/ContinuationImpl;)Ljava/lang/Object;
+    move-result-object v0
+    return-object v0
+    :cond_10b
+    move-object v2, v5
+    move-object v5, v1
+    move-object v1, v2
+    move-object v2, v3
+    move-object v3, v4
+    move-object v4, v6
+    new-instance v6, Ljava/lang/Integer;
+    invoke-direct {v6, v9}, Ljava/lang/Integer;-><init>(I)V
+    invoke-virtual {v4, v6}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setRequestApiFlag(Ljava/lang/Integer;)V
+    const-string v6, "getSearchActivationAssemblyList: error={"
+    new-instance v7, Lkotlin/jvm/internal/Ref$ObjectRef;
+    invoke-direct {v7}, Lkotlin/jvm/internal/Ref$ObjectRef;-><init>()V
+    :try_start_120
+    sget-object v8, Lcom/hihonor/appmarket/search/network/SearchRepository;->b:Lcom/hihonor/appmarket/search/network/SearchRepository;
+    invoke-virtual {v8, v1, v2, v3}, Lcom/hihonor/appmarket/search/network/SearchRepository;->z(Ljava/lang/String;Lcom/hihonor/appmarket/network/request/AppRecommendationReq;Landroid/util/ArrayMap;)Lretrofit2/Call;
+    move-result-object v2
+    iput-object v2, v0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->c:Lretrofit2/Call;
+    if-eqz v2, :cond_13c
+    invoke-interface {v2}, Lretrofit2/Call;->execute()Lretrofit2/Response;
+    move-result-object v2
+    if-eqz v2, :cond_13c
+    invoke-virtual {v2}, Lretrofit2/Response;->body()Ljava/lang/Object;
+    move-result-object v2
+    check-cast v2, Lcom/hihonor/appmarket/network/base/BaseResp;
+    if-nez v2, :cond_145
+    goto :goto_13c
+    :catchall_139
+    move-exception v0
+    goto/16 :goto_229
+    :cond_13c
+    :goto_13c
+    new-instance v2, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-direct {v2}, Lcom/hihonor/appmarket/network/base/BaseResp;-><init>()V
+    const/4 v3, -0x1
+    invoke-virtual {v2, v3}, Lcom/hihonor/appmarket/network/base/BaseResp;->setErrorCode(I)V
+    :cond_145
+    iput-object v2, v7, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    invoke-virtual {v2}, Lcom/hihonor/appmarket/network/base/BaseResp;->getData()Ljava/lang/Object;
+    move-result-object v2
+    check-cast v2, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;
+    if-eqz v2, :cond_152
+    invoke-virtual {v2, v5}, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;->setNetEventModel(Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;)V
+    :cond_152
+    iget-object v2, v7, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    check-cast v2, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-virtual {v2}, Lcom/hihonor/appmarket/network/base/BaseResp;->getData()Ljava/lang/Object;
+    move-result-object v2
+    check-cast v2, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;
+    if-eqz v2, :cond_163
+    invoke-virtual {v2}, Lcom/hihonor/appmarket/network/response/BaseFusionInfo;->getIntegrateTiming()Ljava/lang/Integer;
+    move-result-object v2
+    goto :goto_164
+    :cond_163
+    move-object v2, v10
+    :goto_164
+    invoke-virtual {v4, v2}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setIntegrateTiming(Ljava/lang/Integer;)V
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v2
+    invoke-virtual {v4, v2, v3}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setResponseDataTime(J)V
+    iget-object v2, v7, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    check-cast v2, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-virtual {v2, v4}, Lcom/hihonor/appmarket/network/base/BaseResp;->setAdReqInfo(Lcom/hihonor/appmarket/network/base/AdReqInfo;)V
+    iget-object v2, v7, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    check-cast v2, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-virtual {v2}, Lcom/hihonor/appmarket/network/base/BaseResp;->getData()Ljava/lang/Object;
+    move-result-object v2
+    check-cast v2, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;
+    if-eqz v2, :cond_185
+    invoke-virtual {v2}, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;->getHitPageSourceList()Ljava/util/List;
+    move-result-object v10
+    :cond_185
+    iput-object v10, v0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->b:Ljava/util/List;
+    iget-object v0, v7, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    check-cast v0, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-virtual {v0}, Lcom/hihonor/appmarket/network/base/BaseResp;->getErrorCode()I
+    move-result v0
+    if-eqz v0, :cond_1cb
+    iget-object v0, v7, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    check-cast v0, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-virtual {v0}, Lcom/hihonor/appmarket/network/base/BaseResp;->getErrorMessage()Ljava/lang/String;
+    move-result-object v0
+    new-instance v2, Ljava/lang/StringBuilder;
+    invoke-direct {v2, v6}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string/jumbo v0, "}"
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    invoke-static {v11, v0}, Ltc4;->b(Ljava/lang/String;Ljava/lang/String;)V
+    new-instance v0, Lcom/hihonor/appmarket/network/listener/ApiException;
+    iget-object v2, v7, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    check-cast v2, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-virtual {v2}, Lcom/hihonor/appmarket/network/base/BaseResp;->getErrorCode()I
+    move-result v2
+    iget-object v3, v7, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    check-cast v3, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-virtual {v3}, Lcom/hihonor/appmarket/network/base/BaseResp;->getErrorMessage()Ljava/lang/String;
+    move-result-object v3
+    invoke-direct {v0, v2, v3, v4}, Lcom/hihonor/appmarket/network/listener/ApiException;-><init>(ILjava/lang/String;Ljava/lang/Object;)V
+    invoke-static {}, Lcom/hihonor/appmarket/search/SearchModuleKt;->v()Lro5;
+    move-result-object v2
+    invoke-interface {v2, v0}, Lro5;->A(Ljava/lang/Throwable;)V
+    goto :goto_222
+    :cond_1cb
+    const-string v0, "getSearchActivationAssemblyList: success"
+    invoke-static {v11, v0}, Ltc4;->g(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v2
+    invoke-virtual {v4, v2, v3}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setStartReport_087(J)V
+    invoke-static {}, Lcom/hihonor/appmarket/search/SearchModuleKt;->v()Lro5;
+    move-result-object v0
+    invoke-interface {v0, v4}, Lro5;->J(Lcom/hihonor/appmarket/network/base/AdReqInfo;)V
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v8
+    sub-long/2addr v8, v2
+    invoke-virtual {v5, v8, v9}, Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;->setReportSuccessDuration(J)V
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v2
+    invoke-virtual {v4, v2, v3}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setStartReport_150(J)V
+    iget-object v0, v7, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    check-cast v0, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-virtual {v0}, Lcom/hihonor/appmarket/network/base/BaseResp;->getData()Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;
+    if-eqz v0, :cond_1fc
+    invoke-virtual {v0, v4}, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;->setAdReqInfo(Lcom/hihonor/appmarket/network/base/AdReqInfo;)V
+    :cond_1fc
+    iget-object v0, v7, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    check-cast v0, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-virtual {v0}, Lcom/hihonor/appmarket/network/base/BaseResp;->getData()Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;
+    invoke-static {}, Lcom/hihonor/appmarket/BaseFrameworkMoudleKt;->d()Lro5;
+    move-result-object v6
+    invoke-interface {v6, v0}, Lro5;->K(Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;)V
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v8
+    sub-long/2addr v8, v2
+    invoke-virtual {v5, v8, v9}, Lcom/hihonor/appmarket/network/eventlistener/NetEventModel;->setReportResultDuration(J)V
+    iget-object v0, v7, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    check-cast v0, Lcom/hihonor/appmarket/network/base/BaseResp;
+    invoke-virtual {v0}, Lcom/hihonor/appmarket/network/base/BaseResp;->getData()Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;
+    invoke-static {v0, v4}, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->y(Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;Lcom/hihonor/appmarket/network/base/AdReqInfo;)V
+    :goto_222
+    sget-object v0, Lj1b;->a:Lj1b;
+    invoke-static {v0}, Lkotlin/Result;->constructor-impl(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object v0
+    :try_end_228
+    .catchall {:try_start_120 .. :try_end_228} :catchall_139
+    goto :goto_231
+    :goto_229
+    invoke-static {v0}, Lkotlin/e;->a(Ljava/lang/Throwable;)Lkotlin/Result$Failure;
+    move-result-object v0
+    invoke-static {v0}, Lkotlin/Result;->constructor-impl(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object v0
+    :goto_231
+    invoke-static {v0}, Lkotlin/Result;->exceptionOrNull-impl(Ljava/lang/Object;)Ljava/lang/Throwable;
+    move-result-object v0
+    if-eqz v0, :cond_260
+    invoke-virtual {v0}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
+    move-result-object v2
+    new-instance v3, Ljava/lang/StringBuilder;
+    const-string v5, "getSearchActivationAssemblyList throwable message "
+    invoke-direct {v3, v5}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v3, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v2, ", traceId: "
+    invoke-virtual {v3, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v1
+    invoke-static {v11, v1}, Ltc4;->b(Ljava/lang/String;Ljava/lang/String;)V
+    new-instance v1, Lcom/hihonor/appmarket/network/listener/ExpandException;
+    invoke-direct {v1, v0, v4}, Lcom/hihonor/appmarket/network/listener/ExpandException;-><init>(Ljava/lang/Throwable;Ljava/lang/Object;)V
+    invoke-static {}, Lcom/hihonor/appmarket/search/SearchModuleKt;->v()Lro5;
+    move-result-object v0
+    invoke-interface {v0, v1}, Lro5;->A(Ljava/lang/Throwable;)V
+    :cond_260
+    iget-object v0, v7, Lkotlin/jvm/internal/Ref$ObjectRef;->element:Ljava/lang/Object;
+    check-cast v0, Lcom/hihonor/appmarket/network/base/BaseResp;
+    return-object v0
+.end method
+
+.method public final r()Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent;
+    .registers 1
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()",
+            "Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent<",
+            "Lal9;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    iget-object p0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->f:Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent;
+    return-object p0
+.end method
+
+.method public final s()Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent;
+    .registers 1
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()",
+            "Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent<",
+            "Lcom/hihonor/appmarket/network/base/BaseResult<",
+            "Lcom/hihonor/appmarket/network/req/ass/GetAssemblyPageResp;",
+            ">;>;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    iget-object p0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->h:Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent;
+    return-object p0
+.end method
+
+.method public final t()Z
+    .registers 1
+
+    iget-boolean p0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->k:Z
+    return p0
+.end method
+
+.method public final u()Z
+    .registers 1
+
+    iget-boolean p0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->n:Z
+    return p0
+.end method
+
+.method public final v(Lcom/hihonor/appmarket/network/base/BaseResp;Ljava/util/List;ZILwz2;)Ljava/lang/Object;
+    .registers 17
+    .param p1  # Lcom/hihonor/appmarket/network/base/BaseResp;
+        .annotation build Lorg/jetbrains/annotations/Nullable;
+        .end annotation
+    .end param
+    .param p2  # Ljava/util/List;
+        .annotation build Lorg/jetbrains/annotations/Nullable;
+        .end annotation
+    .end param
+    .param p5  # Lwz2;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Lcom/hihonor/appmarket/network/base/BaseResp<",
+            "Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;",
+            ">;",
+            "Ljava/util/List<",
+            "Lcom/hihonor/appmarket/card/bean/BaseAssInfo;",
+            ">;ZI",
+            "Lwz2<",
+            "-",
+            "Lj1b;",
+            ">;)",
+            "Ljava/lang/Object;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/Nullable;
+    .end annotation
+
+    invoke-static {}, Lcom/hihonor/appmarket/AssCardModuleKt;->u()Lo06;
+    move-result-object v0
+    const/4 v1, 0x0
+    if-eqz p1, :cond_14
+    invoke-virtual {p1}, Lcom/hihonor/appmarket/network/base/BaseResp;->getData()Ljava/lang/Object;
+    move-result-object v2
+    check-cast v2, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;
+    if-eqz v2, :cond_14
+    invoke-virtual {v2}, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;->getAssemblyVOList()Ljava/util/List;
+    move-result-object v2
+    goto :goto_15
+    :cond_14
+    move-object v2, v1
+    :goto_15
+    if-eqz p1, :cond_23
+    invoke-virtual {p1}, Lcom/hihonor/appmarket/network/base/BaseResp;->getAdReqInfo()Lcom/hihonor/appmarket/network/base/AdReqInfo;
+    move-result-object v3
+    if-eqz v3, :cond_23
+    invoke-virtual {v3}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->getPageId()Ljava/lang/String;
+    move-result-object v3
+    if-nez v3, :cond_25
+    :cond_23
+    const-string v3, "R008"
+    :cond_25
+    const/4 v4, 0x1
+    invoke-interface {v0, v3, v2, v1, v4}, Lo06;->b(Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Z)V
+    new-instance v0, Lal9;
+    invoke-direct {v0, v1}, Lal9;-><init>(Ljava/lang/Object;)V
+    if-eqz p1, :cond_35
+    invoke-virtual {p1}, Lcom/hihonor/appmarket/network/base/BaseResp;->getAdReqInfo()Lcom/hihonor/appmarket/network/base/AdReqInfo;
+    move-result-object v2
+    goto :goto_36
+    :cond_35
+    move-object v2, v1
+    :goto_36
+    new-instance v3, Ljava/util/concurrent/CopyOnWriteArrayList;
+    invoke-direct {v3}, Ljava/util/concurrent/CopyOnWriteArrayList;-><init>()V
+    const-string v5, "SearchActivationViewModel"
+    if-eqz p1, :cond_e4
+    invoke-virtual {p1}, Lcom/hihonor/appmarket/network/base/BaseResp;->getErrorCode()I
+    move-result v6
+    if-nez v6, :cond_e4
+    if-eqz v2, :cond_4e
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v6
+    invoke-virtual {v2, v6, v7}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setStartAssBuildTime(J)V
+    :cond_4e
+    invoke-virtual {p1}, Lcom/hihonor/appmarket/network/base/BaseResp;->getData()Ljava/lang/Object;
+    move-result-object v6
+    check-cast v6, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;
+    if-eqz v6, :cond_da
+    invoke-virtual {v6}, Lcom/hihonor/appmarket/network/response/GetSearchAssemblyListResp;->getAssemblyVOList()Ljava/util/List;
+    move-result-object v6
+    if-eqz v6, :cond_da
+    invoke-static {p1}, Lnl9;->a(Lcom/hihonor/appmarket/network/base/BaseResp;)V
+    if-eqz v2, :cond_68
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v7
+    invoke-virtual {v2, v7, v8}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setStartReport_092(J)V
+    :cond_68
+    invoke-virtual {p1}, Lcom/hihonor/appmarket/network/base/BaseResp;->getAdReqInfo()Lcom/hihonor/appmarket/network/base/AdReqInfo;
+    move-result-object v7
+    if-eqz v7, :cond_73
+    invoke-virtual {v7}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->isRequestApiFlag()Ljava/lang/Integer;
+    move-result-object v8
+    goto :goto_74
+    :cond_73
+    move-object v8, v1
+    :goto_74
+    new-instance v9, Ljava/lang/StringBuilder;
+    const-string v10, "buildAssListData: adReqInfo is "
+    invoke-direct {v9, v10}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v9, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+    invoke-virtual {v9}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v8
+    invoke-static {v5, v8}, Ltc4;->a(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual {p1}, Lcom/hihonor/appmarket/network/base/BaseResp;->getAdReqInfo()Lcom/hihonor/appmarket/network/base/AdReqInfo;
+    move-result-object v8
+    const/4 v9, -0x1
+    invoke-static {v6, v8, v9}, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->j(Ljava/util/List;Lcom/hihonor/appmarket/network/base/AdReqInfo;I)Lrx0;
+    move-result-object v6
+    iget-object v8, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->i:Lpy0;
+    if-eqz v7, :cond_a4
+    invoke-virtual {v7}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->isRequestApiFlag()Ljava/lang/Integer;
+    move-result-object v7
+    if-nez v7, :cond_99
+    goto :goto_a4
+    :cond_99
+    invoke-virtual {v7}, Ljava/lang/Integer;->intValue()I
+    move-result v7
+    if-ne v7, v4, :cond_a4
+    invoke-virtual {v8, v6}, Lpy0;->g(Lrx0;)Ljava/util/ArrayList;
+    move-result-object v6
+    goto :goto_ad
+    :cond_a4
+    :goto_a4
+    invoke-virtual {v6}, Lrx0;->p()V
+    sget v7, Lpy0;->q:I
+    invoke-virtual {v8, v6, v1}, Lpy0;->d(Lrx0;La12;)Ljava/util/ArrayList;
+    move-result-object v6
+    :goto_ad
+    invoke-static {}, Lcom/hihonor/appmarket/search/SearchModuleKt;->b()Ly60;
+    move-result-object v7
+    invoke-virtual {v7}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    invoke-interface {v6}, Ljava/util/Collection;->isEmpty()Z
+    move-result v7
+    if-nez v7, :cond_cb
+    if-eqz v2, :cond_c3
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v7
+    invoke-virtual {v2, v7, v8}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setStartReport_097(J)V
+    :cond_c3
+    invoke-static {}, Lcom/hihonor/appmarket/search/SearchModuleKt;->v()Lro5;
+    move-result-object v7
+    invoke-interface {v7, v2}, Lro5;->n(Lcom/hihonor/appmarket/network/base/AdReqInfo;)V
+    goto :goto_d7
+    :cond_cb
+    invoke-virtual {p1}, Lcom/hihonor/appmarket/network/base/BaseResp;->getAdReqInfo()Lcom/hihonor/appmarket/network/base/AdReqInfo;
+    move-result-object v7
+    invoke-static {}, Lcom/hihonor/appmarket/search/SearchModuleKt;->v()Lro5;
+    move-result-object v8
+    const/4 v9, -0x5
+    invoke-interface {v8, v9, v7}, Lro5;->w(ILjava/lang/Object;)V
+    :goto_d7
+    invoke-virtual {v3, v6}, Ljava/util/concurrent/CopyOnWriteArrayList;->addAll(Ljava/util/Collection;)Z
+    :cond_da
+    if-eqz v2, :cond_121
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v6
+    invoke-virtual {v2, v6, v7}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setEndAssBuildTime(J)V
+    goto :goto_121
+    :cond_e4
+    if-eqz p1, :cond_eb
+    invoke-virtual {p1}, Lcom/hihonor/appmarket/network/base/BaseResp;->getAdReqInfo()Lcom/hihonor/appmarket/network/base/AdReqInfo;
+    move-result-object v2
+    goto :goto_ec
+    :cond_eb
+    move-object v2, v1
+    :goto_ec
+    invoke-static {}, Lcom/hihonor/appmarket/search/SearchModuleKt;->v()Lro5;
+    move-result-object v6
+    const/4 v7, -0x4
+    invoke-interface {v6, v7, v2}, Lro5;->w(ILjava/lang/Object;)V
+    if-eqz p1, :cond_ff
+    invoke-virtual {p1}, Lcom/hihonor/appmarket/network/base/BaseResp;->getErrorCode()I
+    move-result v2
+    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v2
+    goto :goto_100
+    :cond_ff
+    move-object v2, v1
+    :goto_100
+    if-eqz p1, :cond_107
+    invoke-virtual {p1}, Lcom/hihonor/appmarket/network/base/BaseResp;->getErrorMessage()Ljava/lang/String;
+    move-result-object v6
+    goto :goto_108
+    :cond_107
+    move-object v6, v1
+    :goto_108
+    new-instance v7, Ljava/lang/StringBuilder;
+    const-string v8, "recommendResp  error, errorCode = "
+    invoke-direct {v7, v8}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v7, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+    const-string v2, " errorMsg = "
+    invoke-virtual {v7, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v7, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v7}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v2
+    invoke-static {v5, v2}, Ltc4;->b(Ljava/lang/String;Ljava/lang/String;)V
+    :cond_121
+    :goto_121
+    const/4 v2, 0x0
+    if-ne p4, v4, :cond_12f
+    if-eqz p1, :cond_12d
+    invoke-virtual {p1}, Lcom/hihonor/appmarket/network/base/BaseResp;->getErrorCode()I
+    move-result v6
+    if-nez v6, :cond_12d
+    goto :goto_12f
+    :cond_12d
+    move v6, v4
+    goto :goto_130
+    :cond_12f
+    :goto_12f
+    move v6, v2
+    :goto_130
+    if-eqz p2, :cond_13a
+    if-nez v6, :cond_13a
+    check-cast p2, Ljava/util/Collection;
+    invoke-virtual {v3, v2, p2}, Ljava/util/concurrent/CopyOnWriteArrayList;->addAll(ILjava/util/Collection;)Z
+    goto :goto_159
+    :cond_13a
+    if-eqz v6, :cond_159
+    if-eqz p1, :cond_147
+    invoke-virtual {p1}, Lcom/hihonor/appmarket/network/base/BaseResp;->getErrorCode()I
+    move-result p2
+    invoke-static {p2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object p2
+    goto :goto_148
+    :cond_147
+    move-object p2, v1
+    :goto_148
+    new-instance v6, Ljava/lang/StringBuilder;
+    const-string v7, "mergeData: skip history on fail, errorCode="
+    invoke-direct {v6, v7}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual {v6, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+    invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p2
+    invoke-static {v5, p2}, Ltc4;->k(Ljava/lang/String;Ljava/lang/String;)V
+    :cond_159
+    :goto_159
+    invoke-virtual {v0, v3}, Lal9;->e(Ljava/util/concurrent/CopyOnWriteArrayList;)V
+    if-eqz p1, :cond_163
+    invoke-virtual {p1}, Lcom/hihonor/appmarket/network/base/BaseResp;->getAdReqInfo()Lcom/hihonor/appmarket/network/base/AdReqInfo;
+    move-result-object p2
+    goto :goto_164
+    :cond_163
+    move-object p2, v1
+    :goto_164
+    invoke-virtual {v0, p2}, Lal9;->g(Lcom/hihonor/appmarket/network/base/AdReqInfo;)V
+    invoke-virtual {v0, p3}, Lal9;->f(Z)V
+    if-eqz p1, :cond_176
+    invoke-virtual {p1}, Lcom/hihonor/appmarket/network/base/BaseResp;->getErrorCode()I
+    move-result p1
+    new-instance p2, Ljava/lang/Integer;
+    invoke-direct {p2, p1}, Ljava/lang/Integer;-><init>(I)V
+    goto :goto_177
+    :cond_176
+    move-object p2, v1
+    :goto_177
+    invoke-virtual {v0, p2}, Lal9;->h(Ljava/lang/Integer;)V
+    invoke-virtual {v0}, Lal9;->c()Lcom/hihonor/appmarket/network/base/AdReqInfo;
+    move-result-object p1
+    if-eqz p1, :cond_19f
+    invoke-virtual {p1}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->isCache()Z
+    move-result p1
+    if-nez p1, :cond_19f
+    invoke-virtual {v0}, Lal9;->c()Lcom/hihonor/appmarket/network/base/AdReqInfo;
+    move-result-object p1
+    if-eqz p1, :cond_19f
+    invoke-virtual {p1}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->getRequestType()Ljava/lang/String;
+    move-result-object p1
+    if-eqz p1, :cond_19f
+    const-string p2, "20"
+    invoke-static {p1, p2, v2}, Lkotlin/text/e;->x(Ljava/lang/String;Ljava/lang/String;Z)Z
+    move-result p1
+    if-ne p1, v4, :cond_19f
+    sget p1, Lcom/hihonor/appmarket/search/cache/response/SearchActivationResponseCache;->c:I
+    invoke-static {v0}, Lcom/hihonor/appmarket/search/cache/response/SearchActivationResponseCache;->e(Lal9;)V
+    :cond_19f
+    invoke-static {}, Lcom/hihonor/appmarket/search/SearchModuleKt;->u()Lk06;
+    move-result-object p1
+    invoke-interface {p1}, Lk06;->remove()V
+    sget p1, Ldo3;->b:I
+    sget-object p1, Lo17;->a:Lkb5;
+    new-instance p2, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationData$2;
+    invoke-direct {p2, p0, v0, v1}, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationData$2;-><init>(Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;Lal9;Lwz2;)V
+    move-object/from16 p0, p5
+    invoke-static {p1, p2, p0}, Lb12;->h(Lkotlin/coroutines/e;Lkotlin/jvm/functions/Function2;Lwz2;)Ljava/lang/Object;
+    move-result-object p0
+    sget-object p1, Lkotlin/coroutines/intrinsics/CoroutineSingletons;->COROUTINE_SUSPENDED:Lkotlin/coroutines/intrinsics/CoroutineSingletons;
+    if-ne p0, p1, :cond_1ba
+    return-object p0
+    :cond_1ba
+    sget-object p0, Lj1b;->a:Lj1b;
+    return-object p0
+.end method
+
+.method public final w(Ljava/lang/String;JJIILkotlin/coroutines/jvm/internal/ContinuationImpl;)Ljava/lang/Object;
+    .registers 25
+    .param p1  # Ljava/lang/String;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .param p8  # Lkotlin/coroutines/jvm/internal/ContinuationImpl;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .annotation build Lorg/jetbrains/annotations/Nullable;
+    .end annotation
+
+    move-object/from16 v0, p0
+    move-wide/from16 v1, p2
+    move-wide/from16 v3, p4
+    move/from16 v5, p6
+    move/from16 v6, p7
+    move-object/from16 v7, p8
+    instance-of v8, v7, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$1;
+    if-eqz v8, :cond_1f
+    move-object v8, v7
+    check-cast v8, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$1;
+    iget v9, v8, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$1;->label:I
+    const/high16 v10, -0x80000000
+    and-int v11, v9, v10
+    if-eqz v11, :cond_1f
+    sub-int/2addr v9, v10
+    iput v9, v8, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$1;->label:I
+    goto :goto_24
+    :cond_1f
+    new-instance v8, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$1;
+    invoke-direct {v8, v0, v7}, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$1;-><init>(Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;Lwz2;)V
+    :goto_24
+    iget-object v7, v8, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$1;->result:Ljava/lang/Object;
+    sget-object v9, Lkotlin/coroutines/intrinsics/CoroutineSingletons;->COROUTINE_SUSPENDED:Lkotlin/coroutines/intrinsics/CoroutineSingletons;
+    iget v10, v8, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$1;->label:I
+    const/4 v11, 0x0
+    iget-object v12, v0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->g:Lcom/hihonor/cloudclient/utils/livebus/core/SingleLiveEvent;
+    const/4 v0, 0x1
+    if-eqz v10, :cond_53
+    if-ne v10, v0, :cond_4b
+    iget-object v0, v8, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$1;->L$3:Ljava/lang/Object;
+    check-cast v0, Lcom/hihonor/appmarket/network/req/ass/GetAssemblyPageReq;
+    iget-object v0, v8, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$1;->L$2:Ljava/lang/Object;
+    move-object v1, v0
+    check-cast v1, Lcom/hihonor/appmarket/network/base/AdReqInfo;
+    iget-object v0, v8, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$1;->L$1:Ljava/lang/Object;
+    check-cast v0, Ljava/lang/String;
+    iget-object v0, v8, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$1;->L$0:Ljava/lang/Object;
+    check-cast v0, Ljava/lang/String;
+    :try_start_43
+    invoke-static {v7}, Lkotlin/e;->b(Ljava/lang/Object;)V
+    :try_end_46
+    .catchall {:try_start_43 .. :try_end_46} :catchall_48
+    goto/16 :goto_c4
+    :catchall_48
+    move-exception v0
+    goto/16 :goto_108
+    :cond_4b
+    new-instance v0, Ljava/lang/IllegalStateException;
+    const-string v1, "call to \'resume\' before \'invoke\' with coroutine"
+    invoke-direct {v0, v1}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
+    throw v0
+    :cond_53
+    invoke-static {v7}, Lkotlin/e;->b(Ljava/lang/Object;)V
+    new-instance v7, Lcom/hihonor/appmarket/network/base/BaseResult$Loading;
+    const-wide/16 v13, -0x1
+    invoke-direct {v7, v13, v14}, Lcom/hihonor/appmarket/network/base/BaseResult$Loading;-><init>(J)V
+    invoke-virtual {v12, v7}, Landroidx/lifecycle/MutableLiveData;->postValue(Ljava/lang/Object;)V
+    invoke-static {}, Laga;->b()Ljava/lang/String;
+    move-result-object v7
+    const/4 v10, 0x0
+    if-ne v5, v0, :cond_72
+    new-instance v13, Lcom/hihonor/appmarket/network/base/AdReqInfo;
+    invoke-static {v7}, Lkg6;->e(Ljava/lang/Object;)V
+    move-object/from16 v14, p1
+    invoke-direct {v13, v7, v14, v0, v10}, Lcom/hihonor/appmarket/network/base/AdReqInfo;-><init>(Ljava/lang/String;Ljava/lang/String;II)V
+    goto :goto_73
+    :cond_72
+    move-object v13, v11
+    :goto_73
+    :try_start_73
+    new-instance v14, Lcom/hihonor/appmarket/network/req/ass/GetAssemblyPageReq;
+    invoke-direct {v14}, Lcom/hihonor/appmarket/network/req/ass/GetAssemblyPageReq;-><init>()V
+    invoke-virtual {v14, v1, v2}, Lcom/hihonor/appmarket/network/req/ass/GetAssemblyPageReq;->setAssemblyId(J)V
+    new-instance v15, Ljava/lang/Long;
+    invoke-direct {v15, v3, v4}, Ljava/lang/Long;-><init>(J)V
+    invoke-virtual {v14, v15}, Lcom/hihonor/appmarket/network/req/ass/GetAssemblyPageReq;->setSubAssemblyId(Ljava/lang/Long;)V
+    new-instance v15, Ljava/lang/Integer;
+    invoke-direct {v15, v5}, Ljava/lang/Integer;-><init>(I)V
+    invoke-virtual {v14, v15}, Lcom/hihonor/appmarket/network/req/ass/GetAssemblyPageReq;->setExposeInstallButton(Ljava/lang/Integer;)V
+    new-instance v15, Ljava/lang/Integer;
+    invoke-direct {v15, v6}, Ljava/lang/Integer;-><init>(I)V
+    invoke-virtual {v14, v15}, Lcom/hihonor/appmarket/network/req/ass/GetAssemblyPageReq;->setMaxDisplayCount(Ljava/lang/Integer;)V
+    if-eqz v13, :cond_a0
+    invoke-static {}, Lcom/hihonor/appmarket/search/SearchModuleKt;->v()Lro5;
+    move-result-object v15
+    const/4 v0, 0x6
+    invoke-static {v15, v13, v11, v11, v0}, Lro5$a;->b(Lro5;Lcom/hihonor/appmarket/network/base/AdReqInfo;Ljava/lang/String;Ljava/util/LinkedHashMap;I)V
+    goto :goto_a0
+    :goto_9e
+    move-object v1, v13
+    goto :goto_108
+    :cond_a0
+    :goto_a0
+    new-instance v0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$2$resp$1;
+    invoke-direct {v0, v7, v14, v11}, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$2$resp$1;-><init>(Ljava/lang/String;Lcom/hihonor/appmarket/network/req/ass/GetAssemblyPageReq;Lwz2;)V
+    iput-object v11, v8, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$1;->L$0:Ljava/lang/Object;
+    iput-object v11, v8, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$1;->L$1:Ljava/lang/Object;
+    iput-object v13, v8, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$1;->L$2:Ljava/lang/Object;
+    iput-object v11, v8, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$1;->L$3:Ljava/lang/Object;
+    iput-wide v1, v8, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$1;->J$0:J
+    iput-wide v3, v8, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$1;->J$1:J
+    iput v5, v8, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$1;->I$0:I
+    iput v6, v8, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$1;->I$1:I
+    iput v10, v8, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$1;->I$2:I
+    const/4 v1, 0x1
+    iput v1, v8, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel$loadActivationTabRankData$1;->label:I
+    const-wide/16 v1, 0x1388
+    invoke-static {v1, v2, v0, v8}, Lkotlinx/coroutines/TimeoutKt;->d(JLkotlin/jvm/functions/Function2;Lwz2;)Ljava/lang/Object;
+    move-result-object v7
+    :try_end_c0
+    .catchall {:try_start_73 .. :try_end_c0} :catchall_106
+    if-ne v7, v9, :cond_c3
+    return-object v9
+    :cond_c3
+    move-object v1, v13
+    :goto_c4
+    :try_start_c4
+    check-cast v7, Lcom/hihonor/appmarket/network/req/ass/GetAssemblyPageResp;
+    if-eqz v7, :cond_e4
+    invoke-virtual {v7}, Lcom/hihonor/appmarket/network/response/BaseInfo;->getErrorCode()I
+    move-result v0
+    if-eqz v0, :cond_cf
+    goto :goto_e4
+    :cond_cf
+    if-eqz v1, :cond_d8
+    invoke-virtual {v7}, Lcom/hihonor/appmarket/network/response/BaseFusionInfo;->getIntegrateTiming()Ljava/lang/Integer;
+    move-result-object v0
+    invoke-virtual {v1, v0}, Lcom/hihonor/appmarket/network/base/AdReqInfo;->setIntegrateTiming(Ljava/lang/Integer;)V
+    :cond_d8
+    invoke-virtual {v7, v1}, Lcom/hihonor/appmarket/network/response/BaseInfo;->setAdReqInfo(Lcom/hihonor/appmarket/network/base/AdReqInfo;)V
+    new-instance v0, Lcom/hihonor/appmarket/network/base/BaseResult$Success;
+    invoke-direct {v0, v7}, Lcom/hihonor/appmarket/network/base/BaseResult$Success;-><init>(Ljava/lang/Object;)V
+    invoke-virtual {v12, v0}, Landroidx/lifecycle/MutableLiveData;->postValue(Ljava/lang/Object;)V
+    goto :goto_ff
+    :cond_e4
+    :goto_e4
+    new-instance v0, Lcom/hihonor/appmarket/network/listener/ApiException;
+    if-eqz v7, :cond_ed
+    invoke-virtual {v7}, Lcom/hihonor/appmarket/network/response/BaseInfo;->getErrorCode()I
+    move-result v2
+    goto :goto_ee
+    :cond_ed
+    const/4 v2, -0x1
+    :goto_ee
+    if-eqz v7, :cond_f4
+    invoke-virtual {v7}, Lcom/hihonor/appmarket/network/response/BaseInfo;->getErrorMessage()Ljava/lang/String;
+    move-result-object v11
+    :cond_f4
+    invoke-direct {v0, v2, v11, v1}, Lcom/hihonor/appmarket/network/listener/ApiException;-><init>(ILjava/lang/String;Ljava/lang/Object;)V
+    new-instance v2, Lcom/hihonor/appmarket/network/base/BaseResult$Error;
+    invoke-direct {v2, v0}, Lcom/hihonor/appmarket/network/base/BaseResult$Error;-><init>(Ljava/lang/Exception;)V
+    invoke-virtual {v12, v2}, Landroidx/lifecycle/MutableLiveData;->postValue(Ljava/lang/Object;)V
+    :goto_ff
+    sget-object v0, Lj1b;->a:Lj1b;
+    invoke-static {v0}, Lkotlin/Result;->constructor-impl(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object v0
+    :try_end_105
+    .catchall {:try_start_c4 .. :try_end_105} :catchall_48
+    goto :goto_110
+    :catchall_106
+    move-exception v0
+    goto :goto_9e
+    :goto_108
+    invoke-static {v0}, Lkotlin/e;->a(Ljava/lang/Throwable;)Lkotlin/Result$Failure;
+    move-result-object v0
+    invoke-static {v0}, Lkotlin/Result;->constructor-impl(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object v0
+    :goto_110
+    invoke-static {v0}, Lkotlin/Result;->exceptionOrNull-impl(Ljava/lang/Object;)Ljava/lang/Throwable;
+    move-result-object v0
+    if-eqz v0, :cond_123
+    new-instance v2, Lcom/hihonor/appmarket/network/listener/ExpandException;
+    invoke-direct {v2, v0, v1}, Lcom/hihonor/appmarket/network/listener/ExpandException;-><init>(Ljava/lang/Throwable;Ljava/lang/Object;)V
+    new-instance v0, Lcom/hihonor/appmarket/network/base/BaseResult$Error;
+    invoke-direct {v0, v2}, Lcom/hihonor/appmarket/network/base/BaseResult$Error;-><init>(Ljava/lang/Exception;)V
+    invoke-virtual {v12, v0}, Landroidx/lifecycle/MutableLiveData;->postValue(Ljava/lang/Object;)V
+    :cond_123
+    sget-object v0, Lj1b;->a:Lj1b;
+    return-object v0
+.end method
+
+.method public final x(Z)V
+    .registers 3
+
+    const/4 v0, 0x0
+    iput-boolean v0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->k:Z
+    if-nez p1, :cond_8
+    const/4 p1, 0x1
+    iput-boolean p1, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->l:Z
+    :cond_8
+    return-void
+.end method
+
+.method public final z()V
+    .registers 3
+
+    const/4 v0, 0x0
+    iput-boolean v0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->n:Z
+    iput v0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->j:I
+    const/4 v1, 0x1
+    iput v1, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->m:I
+    iput-boolean v0, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->k:Z
+    iput-boolean v1, p0, Lcom/hihonor/appmarket/search/model/SearchActivationViewModel;->l:Z
+    return-void
+.end method

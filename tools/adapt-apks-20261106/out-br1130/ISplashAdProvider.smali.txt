@@ -1,0 +1,101 @@
+.class public interface abstract Lcom/honor/browser/services/advertisement/provider/ISplashAdProvider;
+.super Ljava/lang/Object;
+.source "r8-map-id-bff53baebc34c08914e34636e9186d8581751ad91126ca20b5af8ac2d16df1d5"
+
+
+# annotations
+.annotation system Ldalvik/annotation/MemberClasses;
+    value = {
+        Lcom/honor/browser/services/advertisement/provider/ISplashAdProvider$DefaultImpls;
+    }
+.end annotation
+
+
+# direct methods
+.method public static synthetic obtainSplash$default(Lcom/honor/browser/services/advertisement/provider/ISplashAdProvider;Lcom/honor/browser/services/advertisement/model/IObtainRequest;Lcom/honor/browser/services/advertisement/ISplashLoadListener;ILjava/lang/Object;)V
+    .registers 5
+
+    if-nez p4, :cond_b
+    and-int/lit8 p3, p3, 0x1
+    if-eqz p3, :cond_7
+    const/4 p1, 0x0
+    :cond_7
+    invoke-interface {p0, p1, p2}, Lcom/honor/browser/services/advertisement/provider/ISplashAdProvider;->obtainSplash(Lcom/honor/browser/services/advertisement/model/IObtainRequest;Lcom/honor/browser/services/advertisement/ISplashLoadListener;)V
+    return-void
+    :cond_b
+    const-string p0, "Super calls with default arguments not supported in this target, function: obtainSplash"
+    invoke-static {p0}, Lkp6;->a(Ljava/lang/String;)V
+    return-void
+.end method
+
+.method public static synthetic requestSplash$default(Lcom/honor/browser/services/advertisement/provider/ISplashAdProvider;Landroid/content/Intent;Lqug;Lqug;ILjava/lang/Object;)Z
+    .registers 7
+
+    if-nez p5, :cond_12
+    and-int/lit8 p5, p4, 0x2
+    const/4 v0, 0x0
+    if-eqz p5, :cond_8
+    move-object p2, v0
+    :cond_8
+    and-int/lit8 p4, p4, 0x4
+    if-eqz p4, :cond_d
+    move-object p3, v0
+    :cond_d
+    invoke-interface {p0, p1, p2, p3}, Lcom/honor/browser/services/advertisement/provider/ISplashAdProvider;->requestSplash(Landroid/content/Intent;Lqug;Lqug;)Z
+    move-result p0
+    return p0
+    :cond_12
+    const-string p0, "Super calls with default arguments not supported in this target, function: requestSplash"
+    invoke-static {p0}, Lkp6;->a(Ljava/lang/String;)V
+    const/4 p0, 0x0
+    return p0
+.end method
+
+
+# virtual methods
+.method public abstract obtainSplash(Lcom/honor/browser/services/advertisement/model/IObtainRequest;Lcom/honor/browser/services/advertisement/ISplashLoadListener;)V
+    .param p1  # Lcom/honor/browser/services/advertisement/model/IObtainRequest;
+        .annotation build Ln2s;
+        .end annotation
+    .end param
+    .param p2  # Lcom/honor/browser/services/advertisement/ISplashLoadListener;
+        .annotation build Lnsr;
+        .end annotation
+    .end param
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Lcom/honor/browser/services/advertisement/model/IObtainRequest;",
+            "Lcom/honor/browser/services/advertisement/ISplashLoadListener<",
+            "Lcom/honor/browser/services/advertisement/model/ISplashAd;",
+            ">;)V"
+        }
+    .end annotation
+.end method
+
+.method public abstract requestSplash(Landroid/content/Intent;Lqug;Lqug;)Z
+    .param p1  # Landroid/content/Intent;
+        .annotation build Lnsr;
+        .end annotation
+    .end param
+    .param p2  # Lqug;
+        .annotation build Ln2s;
+        .end annotation
+    .end param
+    .param p3  # Lqug;
+        .annotation build Ln2s;
+        .end annotation
+    .end param
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Landroid/content/Intent;",
+            "Lqug<",
+            "Lja60;",
+            ">;",
+            "Lqug<",
+            "Lja60;",
+            ">;)Z"
+        }
+    .end annotation
+.end method

@@ -1,0 +1,2 @@
+source: AppDetailsActivity.kt | super: Ljava/lang/Object;
+  <clinit> | static constructor | <clinit>()V

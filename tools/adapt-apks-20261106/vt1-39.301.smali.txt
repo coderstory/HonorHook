@@ -1,0 +1,4470 @@
+.class public Lvt1;
+.super Ljava/lang/Object;
+.source ""
+
+
+# static fields
+.field public static a:Ljava/lang/String;
+
+.field public static b:Ljava/lang/String;
+
+.field public static c:Ljava/lang/String;
+
+.field public static d:Ljava/lang/String;
+
+
+# direct methods
+.method public static A()Ljava/util/Locale;
+    .registers 2
+
+    invoke-static {}, Landroid/os/LocaleList;->getDefault()Landroid/os/LocaleList;
+    move-result-object v0
+    const/4 v1, 0x0
+    invoke-virtual {v0, v1}, Landroid/os/LocaleList;->get(I)Ljava/util/Locale;
+    move-result-object v0
+    return-object v0
+.end method
+
+.method public static A0(Landroid/widget/Toast;)V
+    .registers 1
+
+    if-nez p0, :cond_3
+    return-void
+    :cond_3
+    invoke-virtual {p0}, Landroid/widget/Toast;->show()V
+    return-void
+.end method
+
+.method public static B()Ljava/lang/String;
+    .registers 8
+    .annotation build Landroid/annotation/SuppressLint;
+        value = {
+            "DefaultLocale"
+        }
+    .end annotation
+
+    :try_start_0
+    invoke-static {}, Ljava/util/Calendar;->getInstance()Ljava/util/Calendar;
+    move-result-object v0
+    const/4 v1, 0x6
+    invoke-virtual {v0, v1}, Ljava/util/Calendar;->get(I)I
+    move-result v2
+    const/4 v3, 0x1
+    sub-int/2addr v2, v3
+    invoke-virtual {v0, v1, v2}, Ljava/util/Calendar;->set(II)V
+    invoke-virtual {v0, v3}, Ljava/util/Calendar;->get(I)I
+    move-result v1
+    const/4 v2, 0x2
+    invoke-virtual {v0, v2}, Ljava/util/Calendar;->get(I)I
+    move-result v4
+    add-int/2addr v4, v3
+    const/4 v5, 0x5
+    invoke-virtual {v0, v5}, Ljava/util/Calendar;->get(I)I
+    move-result v0
+    const-string v5, "%04d%02d%02d"
+    const/4 v6, 0x3
+    new-array v6, v6, [Ljava/lang/Object;
+    const/4 v7, 0x0
+    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v1
+    aput-object v1, v6, v7
+    invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v1
+    aput-object v1, v6, v3
+    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v0
+    aput-object v0, v6, v2
+    invoke-static {v5, v6}, Ljava/lang/String;->format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object v0
+    :try_end_39
+    .catchall {:try_start_0 .. :try_end_39} :catchall_3a
+    return-object v0
+    :catchall_3a
+    move-exception v0
+    const-string v1, "CollectTimeUtils"
+    const-string v2, "getYesterdayTimes() error="
+    invoke-static {v1, v2, v0}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    const-string v0, ""
+    return-object v0
+.end method
+
+.method public static B0(Landroid/widget/Toast;)V
+    .registers 3
+
+    if-nez p0, :cond_3
+    return-void
+    :cond_3
+    invoke-static {p0}, Lcom/hihonor/android/widget/ToastEx;->getWindowParams(Landroid/widget/Toast;)Landroid/view/WindowManager$LayoutParams;
+    move-result-object v0
+    new-instance v1, Lcom/hihonor/android/view/WindowManagerEx$LayoutParamsEx;
+    invoke-direct {v1, v0}, Lcom/hihonor/android/view/WindowManagerEx$LayoutParamsEx;-><init>(Landroid/view/WindowManager$LayoutParams;)V
+    const/16 v0, 0x80
+    invoke-virtual {v1, v0}, Lcom/hihonor/android/view/WindowManagerEx$LayoutParamsEx;->addHwFlags(I)V
+    invoke-virtual {p0}, Landroid/widget/Toast;->show()V
+    return-void
+.end method
+
+.method public static C(Landroid/app/Activity;Ljava/lang/String;)V
+    .registers 5
+
+    const-string v0, "IntentUtils"
+    :try_start_2
+    new-instance v1, Ljava/lang/StringBuilder;
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v2, "goHnAppGallery() str="
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v1
+    invoke-static {v0, v1}, Lyu1;->c(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {p1}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+    move-result-object p1
+    new-instance v1, Landroid/content/Intent;
+    const-string v2, "android.intent.action.VIEW"
+    invoke-direct {v1, v2, p1}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
+    const-string p1, "com.hihonor.appmarket"
+    invoke-virtual {v1, p1}, Landroid/content/Intent;->setPackage(Ljava/lang/String;)Landroid/content/Intent;
+    invoke-virtual {p0, v1}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+    :try_end_29
+    .catchall {:try_start_2 .. :try_end_29} :catchall_2a
+    goto :goto_30
+    :catchall_2a
+    move-exception p0
+    const-string p1, "goHnAppGallery() error="
+    invoke-static {v0, p1, p0}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    :goto_30
+    return-void
+.end method
+
+.method public static C0(Landroid/content/Context;Ljava/lang/String;ILyt1;)V
+    .registers 16
+
+    if-eqz p0, :cond_104
+    invoke-interface {p3}, Lyt1;->b()V
+    new-instance v0, Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;
+    invoke-direct {v0, p0}, Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;-><init>(Landroid/content/Context;)V
+    new-instance v1, Ljava/util/ArrayList;
+    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
+    sget-object v2, Lcom/hihonor/android/coauth/fusion/FusionAuthType;->FINGERPRINT:Lcom/hihonor/android/coauth/fusion/FusionAuthType;
+    invoke-virtual {v1, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    sget-object v2, Lcom/hihonor/android/coauth/fusion/FusionAuthType;->PIN:Lcom/hihonor/android/coauth/fusion/FusionAuthType;
+    invoke-virtual {v1, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    sget-object v2, Lcom/hihonor/android/coauth/fusion/FusionAuthType;->FACE:Lcom/hihonor/android/coauth/fusion/FusionAuthType;
+    invoke-virtual {v1, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    invoke-virtual {v0, v1}, Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;->setAuthType(Ljava/util/List;)Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;
+    new-instance v1, Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;
+    invoke-direct {v1}, Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;-><init>()V
+    :try_start_26
+    invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+    move-result-object p0
+    new-instance v2, Lorg/json/JSONObject;
+    invoke-direct {v2}, Lorg/json/JSONObject;-><init>()V
+    const-string v3, "titleType"
+    const-string v4, "customTemplate"
+    invoke-virtual {v2, v3, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    new-instance v3, Lorg/json/JSONObject;
+    invoke-direct {v3}, Lorg/json/JSONObject;-><init>()V
+    const/4 v4, 0x0
+    const/4 v5, 0x1
+    if-ne p2, v5, :cond_6c
+    const p2, 0x7f110231
+    new-array v6, v5, [Ljava/lang/Object;
+    aput-object p1, v6, v4
+    invoke-virtual {p0, p2, v6}, Landroid/content/res/Resources;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p2
+    const v6, 0x7f11022f
+    new-array v7, v5, [Ljava/lang/Object;
+    aput-object p1, v7, v4
+    invoke-virtual {p0, v6, v7}, Landroid/content/res/Resources;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object v6
+    const v7, 0x7f110230
+    new-array v8, v5, [Ljava/lang/Object;
+    aput-object p1, v8, v4
+    invoke-virtual {p0, v7, v8}, Landroid/content/res/Resources;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object v7
+    const v8, 0x7f11022e
+    new-array v5, v5, [Ljava/lang/Object;
+    aput-object p1, v5, v4
+    invoke-virtual {p0, v8, v5}, Landroid/content/res/Resources;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p0
+    goto :goto_b4
+    :cond_6c
+    const v6, 0x7f0f0014
+    const/4 v7, 0x2
+    new-array v8, v7, [Ljava/lang/Object;
+    aput-object p1, v8, v4
+    invoke-static {p2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v9
+    aput-object v9, v8, v5
+    invoke-virtual {p0, v6, p2, v8}, Landroid/content/res/Resources;->getQuantityString(II[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object v6
+    const v8, 0x7f0f0012
+    new-array v9, v7, [Ljava/lang/Object;
+    aput-object p1, v9, v4
+    invoke-static {p2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v10
+    aput-object v10, v9, v5
+    invoke-virtual {p0, v8, p2, v9}, Landroid/content/res/Resources;->getQuantityString(II[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object v8
+    const v9, 0x7f0f0013
+    new-array v10, v7, [Ljava/lang/Object;
+    aput-object p1, v10, v4
+    invoke-static {p2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v11
+    aput-object v11, v10, v5
+    invoke-virtual {p0, v9, p2, v10}, Landroid/content/res/Resources;->getQuantityString(II[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object v9
+    const v10, 0x7f0f0011
+    new-array v7, v7, [Ljava/lang/Object;
+    aput-object p1, v7, v4
+    invoke-static {p2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object p1
+    aput-object p1, v7, v5
+    invoke-virtual {p0, v10, p2, v7}, Landroid/content/res/Resources;->getQuantityString(II[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p0
+    move-object p2, v6
+    move-object v6, v8
+    move-object v7, v9
+    :goto_b4
+    const-string p1, "passwordTitle"
+    invoke-virtual {v3, p1, p2}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const-string p1, "patternTitle"
+    invoke-virtual {v3, p1, p2}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const-string p1, "pinTitle"
+    invoke-virtual {v3, p1, p2}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const-string p1, "faceTitle"
+    invoke-virtual {v3, p1, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const-string p1, "fingerTitle"
+    invoke-virtual {v3, p1, v7}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const-string p1, "facefingerTitle"
+    invoke-virtual {v3, p1, p0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const-string p0, "template"
+    invoke-virtual {v2, p0, v3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    invoke-virtual {v2}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
+    move-result-object p0
+    :try_end_db
+    .catch Lorg/json/JSONException; {:try_start_26 .. :try_end_db} :catch_dc
+    goto :goto_e5
+    :catch_dc
+    const-string p0, "AppUninstallPwdAuthUtil"
+    const-string p1, "Json exception"
+    invoke-static {p0, p1}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    const-string p0, ""
+    :goto_e5
+    invoke-virtual {v1, p0}, Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;->setTitle(Ljava/lang/String;)Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;
+    move-result-object p0
+    invoke-virtual {p0}, Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;->setEnableGaussianBlur()Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;
+    move-result-object p0
+    invoke-virtual {p0}, Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;->build()Lcom/hihonor/android/coauth/fusion/UiConfig;
+    move-result-object p0
+    invoke-virtual {v0, p0}, Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;->setUiConfig(Lcom/hihonor/android/coauth/fusion/UiConfig;)Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;
+    invoke-static {}, Lcom/hihonor/android/coauth/fusion/FusionAuth;->getInstance()Lcom/hihonor/android/coauth/fusion/FusionAuth;
+    move-result-object p0
+    invoke-virtual {v0}, Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;->build()Lcom/hihonor/android/coauth/fusion/FusionAuthContext;
+    move-result-object p1
+    new-instance p2, Lls1;
+    invoke-direct {p2, p3}, Lls1;-><init>(Lyt1;)V
+    invoke-virtual {p0, p1, p2}, Lcom/hihonor/android/coauth/fusion/FusionAuth;->fusionAuth(Lcom/hihonor/android/coauth/fusion/FusionAuthContext;Lcom/hihonor/android/coauth/fusion/FusionAuth$FusionAuthCallback;)V
+    :cond_104
+    return-void
+.end method
+
+.method public static D(Landroid/app/Activity;Ljava/lang/String;)V
+    .registers 6
+
+    const-string v0, "IntentUtils"
+    :try_start_2
+    new-instance v1, Ljava/lang/StringBuilder;
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v2, "goHnAppGalleryNewTask() str="
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v1
+    invoke-static {v0, v1}, Lyu1;->c(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {p1}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+    move-result-object p1
+    new-instance v1, Landroid/content/Intent;
+    const-string v2, "android.intent.action.VIEW"
+    invoke-direct {v1, v2, p1}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
+    const-string p1, "com.hihonor.appmarket"
+    invoke-virtual {v1, p1}, Landroid/content/Intent;->setPackage(Ljava/lang/String;)Landroid/content/Intent;
+    const/high16 p1, 0x10000000
+    invoke-virtual {v1, p1}, Landroid/content/Intent;->setFlags(I)Landroid/content/Intent;
+    invoke-virtual {p0}, Landroid/app/Activity;->getUserId()I
+    move-result p1
+    invoke-static {p0, p1}, Ldu1;->e(Landroid/content/Context;I)Z
+    move-result p1
+    if-eqz p1, :cond_49
+    sget-object p1, Lcom/hihonor/android/os/UserHandleEx;->SYSTEM:Landroid/os/UserHandle;
+    :try_end_37
+    .catchall {:try_start_2 .. :try_end_37} :catchall_4d
+    const/4 v2, 0x0
+    :try_start_38
+    invoke-virtual {p0, p1, v2}, Landroid/content/Context;->createContextAsUser(Landroid/os/UserHandle;I)Landroid/content/Context;
+    move-result-object p1
+    :try_end_3c
+    .catchall {:try_start_38 .. :try_end_3c} :catchall_3d
+    goto :goto_46
+    :catchall_3d
+    move-exception p1
+    :try_start_3e
+    const-string v2, "ClonedProfileHelper"
+    const-string v3, "getPackageManagerForUser() error="
+    invoke-static {v2, v3, p1}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    move-object p1, p0
+    :goto_46
+    if-eqz p1, :cond_49
+    move-object p0, p1
+    :cond_49
+    invoke-virtual {p0, v1}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+    :try_end_4c
+    .catchall {:try_start_3e .. :try_end_4c} :catchall_4d
+    goto :goto_53
+    :catchall_4d
+    move-exception p0
+    const-string p1, "goHnAppGallery() error="
+    invoke-static {v0, p1, p0}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    :goto_53
+    return-void
+.end method
+
+.method public static D0(Ljava/util/Collection;)I
+    .registers 1
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/Collection<",
+            "*>;)I"
+        }
+    .end annotation
+
+    if-nez p0, :cond_4
+    const/4 p0, -0x1
+    return p0
+    :cond_4
+    invoke-interface {p0}, Ljava/util/Collection;->size()I
+    move-result p0
+    return p0
+.end method
+
+.method public static E(Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;)V
+    .registers 5
+
+    const-string v0, "IntentUtils"
+    :try_start_2
+    invoke-static {p1, p2}, Lvt1;->I(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object p1
+    new-instance p2, Ljava/lang/StringBuilder;
+    invoke-direct {p2}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v1, "goHnAppGalleryOfTrackingParameter() str="
+    invoke-virtual {p2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p2
+    invoke-static {v0, p2}, Lyu1;->c(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {p1}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+    move-result-object p1
+    new-instance p2, Landroid/content/Intent;
+    const-string v1, "android.intent.action.VIEW"
+    invoke-direct {p2, v1, p1}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
+    const-string p1, "com.hihonor.appmarket"
+    invoke-virtual {p2, p1}, Landroid/content/Intent;->setPackage(Ljava/lang/String;)Landroid/content/Intent;
+    invoke-virtual {p0, p2}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+    :try_end_2d
+    .catchall {:try_start_2 .. :try_end_2d} :catchall_2e
+    goto :goto_34
+    :catchall_2e
+    move-exception p0
+    const-string p1, "goHnAppGallery() error="
+    invoke-static {v0, p1, p0}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    :goto_34
+    return-void
+.end method
+
+.method public static E0(Ljava/util/Map;)I
+    .registers 1
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/Map<",
+            "**>;)I"
+        }
+    .end annotation
+
+    if-nez p0, :cond_4
+    const/4 p0, -0x1
+    return p0
+    :cond_4
+    invoke-interface {p0}, Ljava/util/Map;->size()I
+    move-result p0
+    return p0
+.end method
+
+.method public static F(Lcom/hihonor/packageinstaller/rbi/RbiTempBean;Ljava/lang/String;Ljava/lang/String;IZ)V
+    .registers 15
+
+    sget-object v0, Lx81$a;->a:La91;
+    check-cast v0, Lx81;
+    invoke-virtual {v0, p1, p2}, Lx81;->c(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v1
+    iget-object v0, v0, Lx81;->b:Lm3;
+    invoke-virtual {v0, v1}, Lt3;->get(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Lcom/hihonor/cloudclient/xhttp/HttpRsp;
+    if-eqz v0, :cond_19
+    invoke-virtual {v0}, Lcom/hihonor/cloudclient/xhttp/HttpRsp;->getData()Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Lcom/hihonor/packageinstaller/entity/resp/AdRespV3;
+    goto :goto_1a
+    :cond_19
+    const/4 v0, 0x0
+    :goto_1a
+    if-eqz v0, :cond_5d
+    invoke-virtual {v0}, Lcom/hihonor/packageinstaller/entity/resp/AdRespV3;->getSource()I
+    move-result v4
+    invoke-virtual {v0}, Lcom/hihonor/packageinstaller/entity/resp/AdRespV3;->getRegion()Ljava/lang/String;
+    move-result-object v3
+    if-eqz p4, :cond_35
+    sget-object p4, Lwa1;->a:Lwa1;
+    invoke-virtual {p4, p1, p2}, Lwa1;->g(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object p1
+    iget-object p2, p4, Lwa1;->e:Lm3;
+    invoke-virtual {p2, p1}, Lt3;->get(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object p1
+    check-cast p1, Ljava/lang/String;
+    goto :goto_45
+    :cond_35
+    sget-object p4, Lx81$a;->a:La91;
+    check-cast p4, Lx81;
+    invoke-virtual {p4, p1, p2}, Lx81;->c(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object p1
+    iget-object p2, p4, Lx81;->d:Lm3;
+    invoke-virtual {p2, p1}, Lt3;->get(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object p1
+    check-cast p1, Ljava/lang/String;
+    :goto_45
+    move-object v2, p1
+    const-string v8, "1011"
+    invoke-static {v8}, Ltc1;->j0(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v9
+    const/4 v5, -0x1
+    invoke-virtual {v0}, Lcom/hihonor/packageinstaller/entity/resp/AdRespV3;->getAdAssemblyInfo()Lcom/hihonor/packageinstaller/entity/resp/AdAssemblyInfo;
+    move-result-object p1
+    invoke-static {p1}, Ltc1;->U(Lcom/hihonor/packageinstaller/entity/resp/AdAssemblyInfo;)Ljava/lang/String;
+    move-result-object v6
+    move-object v1, p0
+    move v7, p3
+    invoke-static/range {v1 .. v9}, Ltc1;->c(Lcom/hihonor/packageinstaller/rbi/RbiTempBean;Ljava/lang/String;Ljava/lang/String;IILjava/lang/String;ILjava/lang/String;Ljava/lang/String;)V
+    invoke-static {}, Ltc1;->W1()V
+    :cond_5d
+    return-void
+.end method
+
+.method public static F0([Ljava/lang/Object;)I
+    .registers 1
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "<T:",
+            "Ljava/lang/Object;",
+            ">([TT;)I"
+        }
+    .end annotation
+
+    if-nez p0, :cond_4
+    const/4 p0, -0x1
+    return p0
+    :cond_4
+    array-length p0, p0
+    return p0
+.end method
+
+.method public static G(Landroid/content/Context;)Z
+    .registers 3
+
+    const/4 v0, 0x0
+    if-nez p0, :cond_4
+    return v0
+    :cond_4
+    invoke-static {}, Lvt1;->K()Z
+    move-result v1
+    if-eqz v1, :cond_10
+    invoke-static {}, Ldu1;->a()Ldu1;
+    move-result-object p0
+    iget-object p0, p0, Ldu1;->c:Landroid/content/Context;
+    :cond_10
+    const-string v1, "keyguard"
+    invoke-virtual {p0, v1}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+    move-result-object p0
+    check-cast p0, Landroid/app/KeyguardManager;
+    if-eqz p0, :cond_21
+    invoke-virtual {p0}, Landroid/app/KeyguardManager;->isKeyguardSecure()Z
+    move-result p0
+    if-eqz p0, :cond_21
+    const/4 v0, 0x1
+    :cond_21
+    return v0
+.end method
+
+.method public static G0(Ljava/io/File;Ljava/lang/String;JLjava/lang/String;IJJLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JJLjava/lang/String;J)Z
+    .registers 48
+
+    move-object/from16 v0, p1
+    move/from16 v1, p5
+    move-wide/from16 v2, p6
+    move-wide/from16 v14, p21
+    const-string v4, "sliceAndUploadApk params: sourceFile="
+    invoke-static {v4}, Lhy;->M(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v4
+    invoke-virtual/range {p0 .. p0}, Ljava/io/File;->getAbsolutePath()Ljava/lang/String;
+    move-result-object v5
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v5, ", packageName="
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v5, ", packageVerCode="
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-wide/from16 v5, p2
+    invoke-virtual {v4, v5, v6}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    const-string v7, ", sliceTaskId="
+    invoke-virtual {v4, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-object/from16 v7, p4
+    invoke-virtual {v4, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v8, ", sliceSeq="
+    invoke-virtual {v4, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    const-string v8, ", singleFileSize="
+    invoke-virtual {v4, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, v2, v3}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    const-string v8, ", sliceFileSize="
+    const-string v9, ", fileSha256="
+    move-wide/from16 v10, p8
+    invoke-static {v4, v8, v10, v11, v9}, Lhy;->O0(Ljava/lang/StringBuilder;Ljava/lang/String;JLjava/lang/String;)V
+    const-string v8, ", region="
+    const-string v9, ", bucket="
+    move-object/from16 v12, p10
+    move-object/from16 v13, p11
+    invoke-static {v4, v12, v8, v13, v9}, Lhy;->U0(Ljava/lang/StringBuilder;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    const-string v8, ", secretId="
+    const-string v9, ", secretKey="
+    move-object/from16 v12, p12
+    move-object/from16 v13, p13
+    invoke-static {v4, v12, v8, v13, v9}, Lhy;->U0(Ljava/lang/StringBuilder;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    const-string v8, "[PROTECTED]"
+    const-string v9, "null"
+    if-eqz p14, :cond_68
+    move-object v5, v8
+    goto :goto_69
+    :cond_68
+    move-object v5, v9
+    :goto_69
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v5, ", sessionToken="
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    if-eqz p15, :cond_74
+    goto :goto_75
+    :cond_74
+    move-object v8, v9
+    :goto_75
+    invoke-virtual {v4, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v5, ", startTime="
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-wide/from16 v8, p16
+    invoke-virtual {v4, v8, v9}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    const-string v5, ", endTime="
+    const-string v6, ", cosPath="
+    move-wide/from16 v12, p18
+    invoke-static {v4, v5, v12, v13, v6}, Lhy;->O0(Ljava/lang/StringBuilder;Ljava/lang/String;JLjava/lang/String;)V
+    move-object/from16 v5, p20
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v6, ", duration="
+    invoke-virtual {v4, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, v14, v15}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v4
+    const-string v6, "AppMarketInteractionUtil"
+    invoke-static {v6, v4}, Lyu1;->c(Ljava/lang/String;Ljava/lang/String;)V
+    const/16 v23, 0x0
+    invoke-virtual/range {p0 .. p0}, Ljava/io/File;->exists()Z
+    move-result v4
+    if-nez v4, :cond_af
+    const-string v0, "sliceAndUploadApk: sourceFile is null or not exist"
+    invoke-static {v6, v0}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    return v23
+    :cond_af
+    invoke-static/range {p1 .. p1}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result v4
+    if-eqz v4, :cond_bb
+    const-string v0, "sliceAndUploadApk: packageName cannot be empty"
+    invoke-static {v6, v0}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    return v23
+    :cond_bb
+    if-gez v1, :cond_c3
+    const-string v0, "sliceAndUploadApk: sliceSeq must >= 0"
+    invoke-static {v6, v0}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    return v23
+    :cond_c3
+    const-wide/16 v16, 0x0
+    cmp-long v4, v2, v16
+    if-gtz v4, :cond_cf
+    const-string v0, "sliceAndUploadApk: singleFileSize must > 0"
+    invoke-static {v6, v0}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    return v23
+    :cond_cf
+    invoke-static/range {p12 .. p12}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result v4
+    if-eqz v4, :cond_db
+    const-string v0, "sliceAndUploadApk: bucket cannot be empty"
+    invoke-static {v6, v0}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    return v23
+    :cond_db
+    invoke-static/range {p13 .. p13}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result v4
+    if-eqz v4, :cond_e7
+    const-string v0, "sliceAndUploadApk: secretId cannot be empty"
+    invoke-static {v6, v0}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    return v23
+    :cond_e7
+    invoke-static/range {p14 .. p14}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result v4
+    if-eqz v4, :cond_f3
+    const-string v0, "sliceAndUploadApk: secretKey cannot be empty"
+    invoke-static {v6, v0}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    return v23
+    :cond_f3
+    invoke-static/range {p20 .. p20}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result v4
+    if-eqz v4, :cond_ff
+    const-string v0, "sliceAndUploadApk: cosPath cannot be empty"
+    invoke-static {v6, v0}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    return v23
+    :cond_ff
+    cmp-long v4, v14, v16
+    if-gez v4, :cond_109
+    const-string v0, "sliceAndUploadApk: duration must >= 0"
+    invoke-static {v6, v0}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    return v23
+    :cond_109
+    move-object/from16 v4, p0
+    :try_start_10b
+    invoke-static {v4, v1, v2, v3, v0}, Lvt1;->y(Ljava/io/File;IJLjava/lang/String;)Lxt1;
+    move-result-object v2
+    if-eqz v2, :cond_150
+    iget-object v3, v2, Lxt1;->a:Ljava/io/File;
+    if-eqz v3, :cond_150
+    iget-object v3, v2, Lxt1;->b:Ljava/lang/String;
+    if-nez v3, :cond_11a
+    goto :goto_150
+    :cond_11a
+    invoke-static/range {p5 .. p5}, Ljava/lang/String;->valueOf(I)Ljava/lang/String;
+    move-result-object v16
+    iget-object v1, v2, Lxt1;->a:Ljava/io/File;
+    invoke-virtual {v1}, Ljava/io/File;->getCanonicalPath()Ljava/lang/String;
+    move-result-object v17
+    iget-object v4, v2, Lxt1;->b:Ljava/lang/String;
+    :try_end_126
+    .catchall {:try_start_10b .. :try_end_126} :catchall_160
+    move-object/from16 v1, p4
+    move-wide/from16 v2, p8
+    move-object v10, v4
+    move-object/from16 v4, p1
+    move-object v11, v6
+    move-wide/from16 v5, p2
+    move-object/from16 v7, v16
+    move-object/from16 v8, v17
+    move-object v9, v10
+    move-object/from16 v10, p10
+    move-object/from16 v24, v11
+    move-object/from16 v11, p11
+    move-object/from16 v12, p12
+    move-object/from16 v13, p13
+    move-object/from16 v14, p14
+    move-object/from16 v15, p15
+    move-wide/from16 v16, p16
+    move-wide/from16 v18, p18
+    move-object/from16 v20, p20
+    move-wide/from16 v21, p21
+    :try_start_14b
+    invoke-static/range {v1 .. v22}, Lvt1;->L0(Ljava/lang/String;JLjava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JJLjava/lang/String;J)Z
+    const/4 v0, 0x1
+    return v0
+    :cond_150
+    :goto_150
+    move-object/from16 v24, v6
+    const-string v0, "sliceAndUploadApk: get slice file failed"
+    :try_end_154
+    .catchall {:try_start_14b .. :try_end_154} :catchall_15c
+    move-object/from16 v1, v24
+    :try_start_156
+    invoke-static {v1, v0}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_159
+    .catchall {:try_start_156 .. :try_end_159} :catchall_15a
+    return v23
+    :catchall_15a
+    move-exception v0
+    goto :goto_162
+    :catchall_15c
+    move-exception v0
+    move-object/from16 v1, v24
+    goto :goto_162
+    :catchall_160
+    move-exception v0
+    move-object v1, v6
+    :goto_162
+    const-string v2, "sliceAndUploadApk error: "
+    invoke-static {v2}, Lhy;->M(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v2
+    invoke-static {v0, v2, v1}, Lhy;->b1(Ljava/lang/Throwable;Ljava/lang/StringBuilder;Ljava/lang/String;)V
+    return v23
+.end method
+
+.method public static H(Landroid/view/Window;)V
+    .registers 2
+
+    if-eqz p0, :cond_13
+    invoke-virtual {p0}, Landroid/view/Window;->getDecorView()Landroid/view/View;
+    move-result-object p0
+    if-eqz p0, :cond_13
+    invoke-virtual {p0}, Landroid/view/View;->getSystemUiVisibility()I
+    move-result v0
+    or-int/lit8 v0, v0, 0x2
+    or-int/lit16 v0, v0, 0x1000
+    invoke-virtual {p0, v0}, Landroid/view/View;->setSystemUiVisibility(I)V
+    :cond_13
+    return-void
+.end method
+
+.method public static H0(Landroid/content/Context;Ljava/lang/String;)V
+    .registers 4
+
+    :try_start_0
+    new-instance v0, Landroid/content/Intent;
+    const-string v1, "android.intent.action.VIEW"
+    invoke-static {p1}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+    move-result-object p1
+    invoke-direct {v0, v1, p1}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
+    const-string p1, "android.intent.category.BROWSABLE"
+    invoke-virtual {v0, p1}, Landroid/content/Intent;->addCategory(Ljava/lang/String;)Landroid/content/Intent;
+    invoke-virtual {p0, v0}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+    :try_end_13
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_13} :catch_14
+    goto :goto_20
+    :catch_14
+    move-exception p0
+    const-string p1, "startBrowserActivity Exception:"
+    invoke-static {p1}, Lhy;->M(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object p1
+    const-string v0, "AMLog"
+    invoke-static {p0, p1, v0}, Lhy;->n0(Ljava/lang/Exception;Ljava/lang/StringBuilder;Ljava/lang/String;)V
+    :goto_20
+    return-void
+.end method
+
+.method public static I(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    .registers 5
+
+    invoke-static {p1}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result v0
+    if-nez v0, :cond_22
+    invoke-static {}, Lp91;->a()Ljava/lang/String;
+    move-result-object v0
+    const-string v1, "-"
+    const-string v2, ""
+    invoke-virtual {v0, v1, v2}, Ljava/lang/String;->replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    const-string v1, "__IMPID__"
+    invoke-static {p1, v1, v0}, Lvt1;->g0(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object p1
+    invoke-static {p1}, Landroid/net/Uri;->encode(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object p1
+    const-string v0, "&channelInfo="
+    invoke-static {p0, v0, p1}, Lhy;->v(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object p0
+    :cond_22
+    return-object p0
+.end method
+
+.method public static I0()Z
+    .registers 8
+
+    const-string v0, "query"
+    const-string v1, "SystemManagerUtil"
+    const-string v2, "DeleteInstalledApkFile"
+    invoke-static {v2}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result v3
+    const/4 v4, 0x0
+    if-eqz v3, :cond_f
+    goto/16 :goto_89
+    :cond_f
+    const/4 v3, 0x0
+    :try_start_10
+    new-instance v5, Ljava/lang/StringBuilder;
+    invoke-direct {v5}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v6, "querySystemManagerAbility: "
+    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v5, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v5
+    invoke-static {v1, v5}, Lyu1;->c(Ljava/lang/String;Ljava/lang/String;)V
+    sget-object v5, Lf91;->a:Landroid/content/Context;
+    invoke-virtual {v5}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+    move-result-object v5
+    const-string v6, "content://com.hihonor.systemmanager.EnterpriseAbilityProvider"
+    invoke-static {v6}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+    move-result-object v6
+    invoke-virtual {v5, v6}, Landroid/content/ContentResolver;->acquireUnstableContentProviderClient(Landroid/net/Uri;)Landroid/content/ContentProviderClient;
+    move-result-object v5
+    :try_end_34
+    .catchall {:try_start_10 .. :try_end_34} :catchall_66
+    if-nez v5, :cond_41
+    :try_start_36
+    const-string v0, "querySystemManagerAbility: acquireUnstableContentProviderClient returned null"
+    invoke-static {v1, v0}, Lyu1;->k(Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_3b
+    .catchall {:try_start_36 .. :try_end_3b} :catchall_63
+    if-eqz v5, :cond_89
+    :try_start_3d
+    invoke-virtual {v5}, Landroid/content/ContentProviderClient;->close()V
+    :try_end_40
+    .catchall {:try_start_3d .. :try_end_40} :catchall_89
+    goto :goto_89
+    :cond_41
+    :try_start_41
+    new-instance v6, Landroid/os/Bundle;
+    invoke-direct {v6}, Landroid/os/Bundle;-><init>()V
+    filled-new-array {v2}, [Ljava/lang/String;
+    move-result-object v7
+    invoke-virtual {v6, v0, v7}, Landroid/os/Bundle;->putStringArray(Ljava/lang/String;[Ljava/lang/String;)V
+    const-string v7, "QuerySystemManagerAbility"
+    invoke-virtual {v5, v7, v3, v6}, Landroid/content/ContentProviderClient;->call(Ljava/lang/String;Ljava/lang/String;Landroid/os/Bundle;)Landroid/os/Bundle;
+    move-result-object v3
+    if-eqz v3, :cond_5f
+    invoke-virtual {v3, v0}, Landroid/os/Bundle;->getBundle(Ljava/lang/String;)Landroid/os/Bundle;
+    move-result-object v0
+    if-eqz v0, :cond_5f
+    invoke-virtual {v0, v2, v4}, Landroid/os/Bundle;->getBoolean(Ljava/lang/String;Z)Z
+    move-result v4
+    :try_end_5f
+    .catchall {:try_start_41 .. :try_end_5f} :catchall_63
+    :cond_5f
+    :try_start_5f
+    invoke-virtual {v5}, Landroid/content/ContentProviderClient;->close()V
+    :try_end_62
+    .catchall {:try_start_5f .. :try_end_62} :catchall_84
+    goto :goto_84
+    :catchall_63
+    move-exception v0
+    move-object v3, v5
+    goto :goto_67
+    :catchall_66
+    move-exception v0
+    :goto_67
+    :try_start_67
+    new-instance v2, Ljava/lang/StringBuilder;
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v5, "querySystemManagerAbility error: "
+    invoke-virtual {v2, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
+    move-result-object v0
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    invoke-static {v1, v0}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_7f
+    .catchall {:try_start_67 .. :try_end_7f} :catchall_8a
+    if-eqz v3, :cond_84
+    :try_start_81
+    invoke-virtual {v3}, Landroid/content/ContentProviderClient;->close()V
+    :try_end_84
+    .catchall {:try_start_81 .. :try_end_84} :catchall_84
+    :catchall_84
+    :cond_84
+    :goto_84
+    const-string v0, "querySystemManagerAbility isSupport: "
+    invoke-static {v0, v4, v1}, Lhy;->C0(Ljava/lang/String;ZLjava/lang/String;)V
+    :catchall_89
+    :cond_89
+    :goto_89
+    return v4
+    :catchall_8a
+    move-exception v0
+    if-eqz v3, :cond_90
+    :try_start_8d
+    invoke-virtual {v3}, Landroid/content/ContentProviderClient;->close()V
+    :try_end_90
+    .catchall {:try_start_8d .. :try_end_90} :catchall_90
+    :catchall_90
+    :cond_90
+    throw v0
+.end method
+
+.method public static J(Landroid/content/Context;)Z
+    .registers 2
+
+    if-nez p0, :cond_4
+    const/4 p0, 0x0
+    return p0
+    :cond_4
+    invoke-static {}, Lvt1;->K()Z
+    move-result v0
+    if-eqz v0, :cond_10
+    invoke-static {}, Ldu1;->a()Ldu1;
+    move-result-object p0
+    iget-object p0, p0, Ldu1;->c:Landroid/content/Context;
+    :cond_10
+    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+    move-result-object p0
+    const-string v0, "appUninstallCheck"
+    invoke-static {p0, v0}, Landroid/provider/Settings$Secure;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object p0
+    const-string v0, "1"
+    invoke-static {v0, p0}, Landroid/text/TextUtils;->equals(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Z
+    move-result p0
+    return p0
+.end method
+
+.method public static J0(Ljava/util/List;)Ljava/lang/String;
+    .registers 5
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/List<",
+            "Lxc1;",
+            ">;)",
+            "Ljava/lang/String;"
+        }
+    .end annotation
+
+    new-instance v0, Ljava/lang/StringBuilder;
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+    const/4 v1, 0x0
+    :goto_6
+    invoke-interface {p0}, Ljava/util/List;->size()I
+    move-result v2
+    if-ge v1, v2, :cond_31
+    invoke-interface {p0, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
+    move-result-object v2
+    check-cast v2, Lxc1;
+    iget v3, v2, Lxc1;->a:I
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    const-string v3, "-"
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    iget v2, v2, Lxc1;->b:I
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-interface {p0}, Ljava/util/List;->size()I
+    move-result v2
+    add-int/lit8 v2, v2, -0x1
+    if-eq v1, v2, :cond_2e
+    const-string v2, ","
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    :cond_2e
+    add-int/lit8 v1, v1, 0x1
+    goto :goto_6
+    :cond_31
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p0
+    return-object p0
+.end method
+
+.method public static K()Z
+    .registers 1
+
+    invoke-static {}, Ldu1;->a()Ldu1;
+    move-result-object v0
+    invoke-virtual {v0}, Ldu1;->d()Z
+    move-result v0
+    return v0
+.end method
+
+.method public static K0(Ljava/lang/Object;)Ljava/lang/String;
+    .registers 3
+
+    :try_start_0
+    invoke-static {}, Lvt1;->u()Lcom/google/gson/Gson;
+    move-result-object v0
+    invoke-virtual {v0, p0}, Lcom/google/gson/Gson;->k(Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p0
+    :try_end_8
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_8} :catch_9
+    return-object p0
+    :catch_9
+    move-exception p0
+    const-string v0, "JsonUtils"
+    const-string v1, "toPrettyJson() error="
+    invoke-static {v0, v1, p0}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    const/4 p0, 0x0
+    return-object p0
+.end method
+
+.method public static L(Ljava/util/Collection;)Z
+    .registers 1
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/Collection<",
+            "*>;)Z"
+        }
+    .end annotation
+
+    if-eqz p0, :cond_b
+    invoke-interface {p0}, Ljava/util/Collection;->isEmpty()Z
+    move-result p0
+    if-eqz p0, :cond_9
+    goto :goto_b
+    :cond_9
+    const/4 p0, 0x0
+    goto :goto_c
+    :cond_b
+    :goto_b
+    const/4 p0, 0x1
+    :goto_c
+    return p0
+.end method
+
+.method public static L0(Ljava/lang/String;JLjava/lang/String;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JJLjava/lang/String;J)Z
+    .registers 38
+
+    move-object/from16 v0, p0
+    move-object/from16 v1, p3
+    move-object/from16 v2, p6
+    move-object/from16 v3, p7
+    move-object/from16 v4, p8
+    move-object/from16 v5, p9
+    move-object/from16 v6, p10
+    move-object/from16 v7, p11
+    move-object/from16 v8, p19
+    const/16 v9, 0xa
+    new-array v9, v9, [Ljava/lang/Object;
+    const/4 v10, 0x0
+    aput-object v1, v9, v10
+    const/4 v11, 0x1
+    aput-object v0, v9, v11
+    invoke-static/range {p1 .. p2}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+    move-result-object v12
+    const/4 v13, 0x2
+    aput-object v12, v9, v13
+    const/4 v12, 0x3
+    aput-object v2, v9, v12
+    const/4 v12, 0x4
+    aput-object v3, v9, v12
+    const/4 v12, 0x5
+    aput-object v4, v9, v12
+    const/4 v12, 0x6
+    aput-object v5, v9, v12
+    const/4 v12, 0x7
+    aput-object v6, v9, v12
+    const/16 v12, 0x8
+    aput-object v7, v9, v12
+    const/16 v12, 0x9
+    aput-object v8, v9, v12
+    const-string v12, "uploadApkSlice() packageName=%s, sliceTaskId=%s, sliceFileSize=%d, sliceSeq=%s, filePath=%s, sliceFileSha256=%s, fileSha256=%s, region=%s, bucket=%s, cosPath=%s"
+    invoke-static {v12, v9}, Ljava/lang/String;->format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object v9
+    const-string v12, "AppMarketInteractionUtil"
+    invoke-static {v12, v9}, Lyu1;->c(Ljava/lang/String;Ljava/lang/String;)V
+    sget-object v9, Lf91;->a:Landroid/content/Context;
+    const/4 v13, 0x0
+    :try_start_48
+    invoke-virtual {v9}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+    move-result-object v9
+    const-string v14, "content://com.hihonor.appmarket.common.third"
+    invoke-static {v14}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+    move-result-object v14
+    invoke-virtual {v9, v14}, Landroid/content/ContentResolver;->acquireUnstableContentProviderClient(Landroid/net/Uri;)Landroid/content/ContentProviderClient;
+    move-result-object v13
+    new-instance v9, Landroid/os/Bundle;
+    invoke-direct {v9}, Landroid/os/Bundle;-><init>()V
+    const-string v14, "sliceTaskId"
+    invoke-virtual {v9, v14, v0}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+    const-string v0, "sliceFileSize"
+    move-wide/from16 v14, p1
+    invoke-virtual {v9, v0, v14, v15}, Landroid/os/Bundle;->putLong(Ljava/lang/String;J)V
+    const-string v0, "packageName"
+    invoke-virtual {v9, v0, v1}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+    const-string v0, "versionCode"
+    move-wide/from16 v14, p4
+    invoke-virtual {v9, v0, v14, v15}, Landroid/os/Bundle;->putLong(Ljava/lang/String;J)V
+    const-string v0, "sliceSeq"
+    invoke-virtual {v9, v0, v2}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+    const-string v0, "sliceFilePath"
+    invoke-virtual {v9, v0, v3}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+    const-string v0, "sliceFileSha256"
+    invoke-virtual {v9, v0, v4}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+    const-string v0, "fileSha256"
+    invoke-virtual {v9, v0, v5}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+    const-string v0, "region"
+    invoke-virtual {v9, v0, v6}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+    const-string v0, "bucket"
+    invoke-virtual {v9, v0, v7}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+    const-string v0, "secretId"
+    move-object/from16 v1, p12
+    invoke-virtual {v9, v0, v1}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+    const-string v0, "secretKey"
+    move-object/from16 v1, p13
+    invoke-virtual {v9, v0, v1}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+    const-string v0, "sessionToken"
+    move-object/from16 v1, p14
+    invoke-virtual {v9, v0, v1}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+    const-string v0, "startTime"
+    move-wide/from16 v1, p15
+    invoke-virtual {v9, v0, v1, v2}, Landroid/os/Bundle;->putLong(Ljava/lang/String;J)V
+    const-string v0, "endTime"
+    move-wide/from16 v1, p17
+    invoke-virtual {v9, v0, v1, v2}, Landroid/os/Bundle;->putLong(Ljava/lang/String;J)V
+    const-string v0, "cosPath"
+    invoke-virtual {v9, v0, v8}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
+    const-string v0, "duration"
+    move-wide/from16 v1, p20
+    invoke-virtual {v9, v0, v1, v2}, Landroid/os/Bundle;->putLong(Ljava/lang/String;J)V
+    const-string v0, "uploadApkSlice"
+    const-string v1, ""
+    invoke-virtual {v13, v0, v1, v9}, Landroid/content/ContentProviderClient;->call(Ljava/lang/String;Ljava/lang/String;Landroid/os/Bundle;)Landroid/os/Bundle;
+    move-result-object v0
+    if-eqz v0, :cond_d3
+    const-string v1, "result"
+    invoke-virtual {v0, v1, v10}, Landroid/os/Bundle;->getBoolean(Ljava/lang/String;Z)Z
+    move-result v0
+    if-eqz v0, :cond_d3
+    move v10, v11
+    :cond_d3
+    new-instance v0, Ljava/lang/StringBuilder;
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v1, "uploadApkSlice() result="
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, v10}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    invoke-static {v12, v0}, Lyu1;->c(Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_e7
+    .catchall {:try_start_48 .. :try_end_e7} :catchall_eb
+    :goto_e7
+    invoke-virtual {v13}, Landroid/content/ContentProviderClient;->close()V
+    goto :goto_f4
+    :catchall_eb
+    move-exception v0
+    :try_start_ec
+    const-string v1, "uploadApkSlice() encountered an exception"
+    invoke-static {v12, v1, v0}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    :try_end_f1
+    .catchall {:try_start_ec .. :try_end_f1} :catchall_f5
+    if-eqz v13, :cond_f4
+    goto :goto_e7
+    :cond_f4
+    :goto_f4
+    return v10
+    :catchall_f5
+    move-exception v0
+    if-eqz v13, :cond_fb
+    invoke-virtual {v13}, Landroid/content/ContentProviderClient;->close()V
+    :cond_fb
+    throw v0
+.end method
+
+.method public static M(Ljava/util/Map;)Z
+    .registers 1
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/Map<",
+            "**>;)Z"
+        }
+    .end annotation
+
+    if-eqz p0, :cond_b
+    invoke-interface {p0}, Ljava/util/Map;->isEmpty()Z
+    move-result p0
+    if-eqz p0, :cond_9
+    goto :goto_b
+    :cond_9
+    const/4 p0, 0x0
+    goto :goto_c
+    :cond_b
+    :goto_b
+    const/4 p0, 0x1
+    :goto_c
+    return p0
+.end method
+
+.method public static M0(Ljava/util/concurrent/Callable;)V
+    .registers 2
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "<Result:",
+            "Ljava/lang/Object;",
+            ">(",
+            "Ljava/util/concurrent/Callable<",
+            "TResult;>;)V"
+        }
+    .end annotation
+
+    new-instance v0, Lrt1;
+    invoke-direct {v0, p0}, Lrt1;-><init>(Ljava/util/concurrent/Callable;)V
+    invoke-static {v0}, Lio/reactivex/Observable;->create(Lio/reactivex/ObservableOnSubscribe;)Lio/reactivex/Observable;
+    move-result-object p0
+    invoke-static {}, Lio/reactivex/schedulers/Schedulers;->io()Lio/reactivex/Scheduler;
+    move-result-object v0
+    invoke-virtual {p0, v0}, Lio/reactivex/Observable;->subscribeOn(Lio/reactivex/Scheduler;)Lio/reactivex/Observable;
+    move-result-object p0
+    invoke-virtual {p0}, Lio/reactivex/Observable;->subscribe()Lio/reactivex/disposables/Disposable;
+    return-void
+.end method
+
+.method public static N([Ljava/lang/Object;)Z
+    .registers 1
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "<T:",
+            "Ljava/lang/Object;",
+            ">([TT;)Z"
+        }
+    .end annotation
+
+    if-eqz p0, :cond_8
+    array-length p0, p0
+    if-nez p0, :cond_6
+    goto :goto_8
+    :cond_6
+    const/4 p0, 0x0
+    goto :goto_9
+    :cond_8
+    :goto_8
+    const/4 p0, 0x1
+    :goto_9
+    return p0
+.end method
+
+.method public static N0(Ljava/util/concurrent/Callable;Lg91;)V
+    .registers 3
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "<Result:",
+            "Ljava/lang/Object;",
+            ">(",
+            "Ljava/util/concurrent/Callable<",
+            "TResult;>;",
+            "Lg91<",
+            "TResult;>;)V"
+        }
+    .end annotation
+
+    new-instance v0, Lqt1;
+    invoke-direct {v0, p0}, Lqt1;-><init>(Ljava/util/concurrent/Callable;)V
+    invoke-static {v0}, Lio/reactivex/Observable;->create(Lio/reactivex/ObservableOnSubscribe;)Lio/reactivex/Observable;
+    move-result-object p0
+    invoke-static {}, Lio/reactivex/schedulers/Schedulers;->io()Lio/reactivex/Scheduler;
+    move-result-object v0
+    invoke-virtual {p0, v0}, Lio/reactivex/Observable;->subscribeOn(Lio/reactivex/Scheduler;)Lio/reactivex/Observable;
+    move-result-object p0
+    invoke-static {}, Lio/reactivex/android/schedulers/AndroidSchedulers;->mainThread()Lio/reactivex/Scheduler;
+    move-result-object v0
+    invoke-virtual {p0, v0}, Lio/reactivex/Observable;->observeOn(Lio/reactivex/Scheduler;)Lio/reactivex/Observable;
+    move-result-object p0
+    invoke-virtual {p0, p1}, Lio/reactivex/Observable;->subscribe(Lio/reactivex/Observer;)V
+    return-void
+.end method
+
+.method public static O(Landroid/content/Context;)Z
+    .registers 3
+
+    const/4 v0, 0x0
+    if-nez p0, :cond_4
+    return v0
+    :cond_4
+    invoke-static {}, Landroid/os/UserHandle;->myUserId()I
+    move-result p0
+    const/4 v1, 0x1
+    if-nez p0, :cond_d
+    move p0, v1
+    goto :goto_e
+    :cond_d
+    move p0, v0
+    :goto_e
+    if-nez p0, :cond_16
+    invoke-static {}, Lvt1;->K()Z
+    move-result p0
+    if-eqz p0, :cond_17
+    :cond_16
+    move v0, v1
+    :cond_17
+    return v0
+.end method
+
+.method public static O0(Ljava/util/concurrent/Callable;)Lio/reactivex/Observable;
+    .registers 2
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "<Result:",
+            "Ljava/lang/Object;",
+            ">(",
+            "Ljava/util/concurrent/Callable<",
+            "TResult;>;)",
+            "Lio/reactivex/Observable<",
+            "TResult;>;"
+        }
+    .end annotation
+
+    new-instance v0, Lpt1;
+    invoke-direct {v0, p0}, Lpt1;-><init>(Ljava/util/concurrent/Callable;)V
+    invoke-static {v0}, Lio/reactivex/Observable;->fromCallable(Ljava/util/concurrent/Callable;)Lio/reactivex/Observable;
+    move-result-object p0
+    invoke-static {}, Lio/reactivex/schedulers/Schedulers;->io()Lio/reactivex/Scheduler;
+    move-result-object v0
+    invoke-virtual {p0, v0}, Lio/reactivex/Observable;->subscribeOn(Lio/reactivex/Scheduler;)Lio/reactivex/Observable;
+    move-result-object p0
+    return-object p0
+.end method
+
+.method public static P(Landroid/content/Context;)Z
+    .registers 7
+
+    const-string v0, "StatusBarUtils"
+    const/4 v1, 0x0
+    const/4 v2, 0x1
+    :try_start_4
+    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+    move-result-object v3
+    const-string v4, "secure_gesture_navigation"
+    invoke-static {v3, v4, v1}, Landroid/provider/Settings$Secure;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+    move-result v3
+    new-instance v4, Ljava/lang/StringBuilder;
+    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v5, "isGestureNavigationEnabled() navigationMode="
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v4
+    invoke-static {v0, v4}, Lyu1;->i(Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_22
+    .catchall {:try_start_4 .. :try_end_22} :catchall_28
+    if-ne v3, v2, :cond_26
+    move v3, v2
+    goto :goto_2f
+    :cond_26
+    :goto_26
+    move v3, v1
+    goto :goto_2f
+    :catchall_28
+    move-exception v3
+    :try_start_29
+    const-string v4, "isGestureNavigationEnabled() error="
+    invoke-static {v0, v4, v3}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    goto :goto_26
+    :goto_2f
+    if-nez v3, :cond_32
+    return v1
+    :cond_32
+    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+    move-result-object p0
+    const-string v3, "display_indicator"
+    invoke-static {p0, v3, v1}, Landroid/provider/Settings$Secure;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+    move-result p0
+    if-ne p0, v2, :cond_3f
+    goto :goto_40
+    :cond_3f
+    move v2, v1
+    :goto_40
+    new-instance p0, Ljava/lang/StringBuilder;
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v3, "isGestureNavPromptBarShow() display ="
+    invoke-virtual {p0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p0, v2}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p0
+    invoke-static {v0, p0}, Lyu1;->i(Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_54
+    .catchall {:try_start_29 .. :try_end_54} :catchall_55
+    return v2
+    :catchall_55
+    move-exception p0
+    const-string v2, "isGestureNavPromptBarShow() error="
+    invoke-static {v0, v2, p0}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    return v1
+.end method
+
+.method public static Q()Z
+    .registers 3
+
+    const-string v0, "msc.aiassistant.gm_feature.type"
+    const/4 v1, 0x0
+    invoke-static {v0, v1}, Lci1;->b(Ljava/lang/String;I)I
+    move-result v0
+    const/4 v2, 0x1
+    if-ne v0, v2, :cond_b
+    move v1, v2
+    :cond_b
+    return v1
+.end method
+
+.method public static R(Landroid/content/Context;)Z
+    .registers 5
+
+    const-string v0, "StatusBarUtils"
+    const/4 v1, 0x0
+    :try_start_3
+    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+    move-result-object p0
+    const-string v2, "navigationbar_is_min"
+    invoke-static {p0, v2}, Landroid/provider/Settings$Global;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;)I
+    move-result p0
+    new-instance v2, Ljava/lang/StringBuilder;
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v3, "isHasNavigationBar() value="
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, p0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v2
+    invoke-static {v0, v2}, Lyu1;->i(Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_21
+    .catch Ljava/lang/Exception; {:try_start_3 .. :try_end_21} :catch_25
+    if-nez p0, :cond_24
+    const/4 v1, 0x1
+    :cond_24
+    return v1
+    :catch_25
+    move-exception p0
+    const-string v2, "isHasNavigationBar() error="
+    invoke-static {v0, v2, p0}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    return v1
+.end method
+
+.method public static final S(Landroid/content/Context;)Z
+    .registers 4
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Lew1;
+        }
+    .end annotation
+
+    const/4 p0, 0x0
+    const/4 v0, 0x0
+    :try_start_2
+    const-string v1, "http.proxyHost"
+    invoke-static {v1}, Ljava/lang/System;->getProperty(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object p0
+    const-string v1, "http.proxyPort"
+    invoke-static {v1}, Ljava/lang/System;->getProperty(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v1
+    if-eqz v1, :cond_11
+    goto :goto_13
+    :cond_11
+    const-string v1, "-1"
+    :goto_13
+    invoke-static {v1}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
+    move-result v1
+    :try_end_17
+    .catch Ljava/lang/SecurityException; {:try_start_2 .. :try_end_17} :catch_18
+    goto :goto_30
+    :catch_18
+    move-exception v1
+    const-string v2, "message : "
+    invoke-static {v2}, Lhy;->M(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v2
+    invoke-virtual {v1}, Ljava/lang/SecurityException;->getMessage()Ljava/lang/String;
+    move-result-object v1
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v1
+    const-string v2, "ProxyDetect"
+    invoke-static {v2, v1}, Lvt1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    move v1, v0
+    :goto_30
+    invoke-static {p0}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result p0
+    if-nez p0, :cond_3a
+    const/4 p0, -0x1
+    if-eq v1, p0, :cond_3a
+    const/4 v0, 0x1
+    :cond_3a
+    return v0
+.end method
+
+.method public static T()Z
+    .registers 3
+
+    sget-object v0, Lf91;->a:Landroid/content/Context;
+    invoke-virtual {v0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+    move-result-object v0
+    const-string v1, "minors_mode"
+    const/4 v2, 0x0
+    invoke-static {v0, v1, v2}, Landroid/provider/Settings$Secure;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+    move-result v0
+    const/4 v1, 0x1
+    if-ne v0, v1, :cond_11
+    move v2, v1
+    :cond_11
+    return v2
+.end method
+
+.method public static U(Landroid/content/pm/ApplicationInfo;)Z
+    .registers 7
+
+    const-string v0, "DeletePkgUtils"
+    const/4 v1, 0x0
+    if-nez p0, :cond_6
+    return v1
+    :cond_6
+    iget v2, p0, Landroid/content/pm/ApplicationInfo;->flags:I
+    const/4 v3, 0x1
+    and-int/2addr v2, v3
+    if-eqz v2, :cond_e
+    move v2, v3
+    goto :goto_f
+    :cond_e
+    move v2, v1
+    :goto_f
+    :try_start_f
+    new-instance v4, Lcom/hihonor/android/content/pm/ApplicationInfoEx;
+    invoke-direct {v4, p0}, Lcom/hihonor/android/content/pm/ApplicationInfoEx;-><init>(Landroid/content/pm/ApplicationInfo;)V
+    invoke-virtual {v4}, Lcom/hihonor/android/content/pm/ApplicationInfoEx;->getHwFlags()I
+    move-result p0
+    :try_end_18
+    .catch Ljava/lang/Exception; {:try_start_f .. :try_end_18} :catch_20
+    const/high16 v4, 0x6000000
+    and-int/2addr p0, v4
+    if-nez p0, :cond_1e
+    goto :goto_25
+    :cond_1e
+    move p0, v1
+    goto :goto_26
+    :catch_20
+    const-string p0, "Error happened when checking removablity"
+    invoke-static {v0, p0}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    :goto_25
+    move p0, v3
+    :goto_26
+    const-string v4, "isSystemAndUnRemovable "
+    invoke-static {v4}, Lhy;->M(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v4
+    if-eqz v2, :cond_32
+    if-eqz p0, :cond_32
+    move v5, v3
+    goto :goto_33
+    :cond_32
+    move v5, v1
+    :goto_33
+    invoke-static {v4, v5, v0}, Lhy;->V0(Ljava/lang/StringBuilder;ZLjava/lang/String;)V
+    if-eqz v2, :cond_3b
+    if-eqz p0, :cond_3b
+    move v1, v3
+    :cond_3b
+    return v1
+.end method
+
+.method public static V(Landroid/content/Context;)Z
+    .registers 3
+
+    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+    move-result-object p0
+    const-string v0, "taskbar_effective_status"
+    const/4 v1, 0x0
+    invoke-static {p0, v0, v1}, Landroid/provider/Settings$Secure;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+    move-result p0
+    const/4 v0, 0x2
+    if-ne p0, v0, :cond_f
+    const/4 v1, 0x1
+    :cond_f
+    return v1
+.end method
+
+.method public static W(Landroid/content/Context;)Z
+    .registers 5
+
+    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+    move-result-object v0
+    const-string v1, "is_taskbar_switch_open"
+    const/4 v2, 0x1
+    invoke-static {v0, v1, v2}, Landroid/provider/Settings$Secure;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+    move-result v0
+    const/4 v1, 0x0
+    if-eqz v0, :cond_10
+    move v0, v2
+    goto :goto_11
+    :cond_10
+    move v0, v1
+    :goto_11
+    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+    move-result-object p0
+    const-string v3, "is_taskbar_pinned"
+    invoke-static {p0, v3, v1}, Landroid/provider/Settings$Secure;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+    move-result p0
+    if-ne p0, v2, :cond_1f
+    move p0, v2
+    goto :goto_20
+    :cond_1f
+    move p0, v1
+    :goto_20
+    if-eqz v0, :cond_25
+    if-eqz p0, :cond_25
+    goto :goto_26
+    :cond_25
+    move v2, v1
+    :goto_26
+    return v2
+.end method
+
+.method public static X(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+    .registers 9
+
+    const-string v0, "InstalledPkgDiversionUtils"
+    if-nez p0, :cond_5
+    return-void
+    :cond_5
+    const/4 v1, 0x0
+    :try_start_6
+    invoke-static {p0, p1, v1}, Lxv0;->G(Landroid/content/Context;Ljava/lang/String;I)Landroid/content/pm/PackageInfo;
+    move-result-object v2
+    if-eqz v2, :cond_d
+    const/4 v1, 0x1
+    :cond_d
+    if-eqz v1, :cond_10
+    goto :goto_11
+    :cond_10
+    move-object p1, p2
+    :goto_11
+    invoke-virtual {p0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+    move-result-object v1
+    invoke-virtual {v1, p1}, Landroid/content/pm/PackageManager;->getLaunchIntentForPackage(Ljava/lang/String;)Landroid/content/Intent;
+    move-result-object v1
+    const/high16 v2, 0x10000000
+    if-eqz v1, :cond_38
+    invoke-virtual {v1, v2}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
+    invoke-virtual {p0, v1}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+    new-instance p0, Ljava/lang/StringBuilder;
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v1, "launchInstalledApp() launch via intent targetPackageName="
+    invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p0
+    invoke-static {v0, p0}, Lyu1;->i(Ljava/lang/String;Ljava/lang/String;)V
+    return-void
+    :cond_38
+    new-instance v1, Landroid/content/Intent;
+    const-string v3, "android.settings.APPLICATION_DETAILS_SETTINGS"
+    new-instance v4, Ljava/lang/StringBuilder;
+    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v5, "targetPackageName:"
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v4
+    invoke-static {v4}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+    move-result-object v4
+    invoke-direct {v1, v3, v4}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
+    invoke-virtual {v1, v2}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
+    invoke-virtual {p0, v1}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+    new-instance p0, Ljava/lang/StringBuilder;
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v1, "launchInstalledApp() launch via app details targetPackageName="
+    invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p0
+    invoke-static {v0, p0}, Lyu1;->i(Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_6e
+    .catch Ljava/lang/Exception; {:try_start_6 .. :try_end_6e} :catch_6f
+    goto :goto_84
+    :catch_6f
+    move-exception p0
+    new-instance p1, Ljava/lang/StringBuilder;
+    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v1, "launchInstalledApp() error targetPackageName="
+    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p1
+    invoke-static {v0, p1, p0}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    :goto_84
+    return-void
+.end method
+
+.method public static Y(Landroid/content/Context;Ljava/lang/String;Z)Z
+    .registers 5
+
+    invoke-static {}, Lbu1;->r()Z
+    move-result v0
+    const/4 v1, 0x0
+    if-nez v0, :cond_8
+    return v1
+    :cond_8
+    invoke-static {p0}, Lvt1;->O(Landroid/content/Context;)Z
+    move-result v0
+    if-nez v0, :cond_f
+    return v1
+    :cond_f
+    const/4 v0, 0x1
+    if-eqz p2, :cond_32
+    invoke-static {p1}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result p2
+    if-nez p2, :cond_32
+    if-nez p1, :cond_1b
+    goto :goto_2c
+    :cond_1b
+    const-string p2, "com.hihonor.android.launcher"
+    invoke-virtual {p2, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result p2
+    if-nez p2, :cond_2e
+    const-string p2, "com.hihonor.appmarket"
+    invoke-virtual {p2, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result p1
+    if-eqz p1, :cond_2c
+    goto :goto_2e
+    :cond_2c
+    :goto_2c
+    move p1, v1
+    goto :goto_2f
+    :cond_2e
+    :goto_2e
+    move p1, v0
+    :goto_2f
+    if-eqz p1, :cond_32
+    return v1
+    :cond_32
+    invoke-static {p0}, Lvt1;->J(Landroid/content/Context;)Z
+    move-result p1
+    if-nez p1, :cond_39
+    return v1
+    :cond_39
+    invoke-static {p0}, Lvt1;->G(Landroid/content/Context;)Z
+    move-result p0
+    if-nez p0, :cond_40
+    return v1
+    :cond_40
+    return v0
+.end method
+
+.method public static Z(Landroid/content/pm/PackageInfo;Ljava/lang/String;Landroid/content/pm/ApplicationInfo;Ljava/lang/String;ILcu1;)V
+    .registers 13
+
+    invoke-static {p3}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result v0
+    if-eqz v0, :cond_a
+    invoke-static {p0}, Ltc1;->G0(Landroid/content/pm/PackageInfo;)Ljava/lang/String;
+    move-result-object p3
+    :cond_a
+    move-object v1, p3
+    sget-object p0, Lf91;->a:Landroid/content/Context;
+    invoke-static {p0, v1}, Lxv0;->w0(Landroid/content/Context;Ljava/lang/String;)I
+    move-result v3
+    const/4 p0, 0x0
+    const/4 p3, 0x1
+    if-nez p2, :cond_17
+    move v5, p0
+    goto :goto_18
+    :cond_17
+    move v5, p3
+    :goto_18
+    invoke-static {v1}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result p2
+    const-string v0, "CancelDrainageLinkUtils"
+    if-eqz p2, :cond_26
+    const-string p0, "notifyAppMarketUserCancel() installAppPkg is null"
+    invoke-static {v0, p0}, Lyu1;->k(Ljava/lang/String;Ljava/lang/String;)V
+    return-void
+    :cond_26
+    invoke-static {p1}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result p2
+    if-eqz p2, :cond_32
+    const-string p0, "notifyAppMarketUserCancel() installAppName is null"
+    invoke-static {v0, p0}, Lyu1;->k(Ljava/lang/String;Ljava/lang/String;)V
+    return-void
+    :cond_32
+    if-eqz p4, :cond_36
+    if-ne p4, p3, :cond_37
+    :cond_36
+    move p0, p3
+    :cond_37
+    if-nez p0, :cond_4e
+    new-instance p0, Ljava/lang/StringBuilder;
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
+    const-string p1, "notifyAppMarketUserCancel() appStatus is invalid, value is "
+    invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p0, p4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p0
+    invoke-static {v0, p0}, Lyu1;->k(Ljava/lang/String;Ljava/lang/String;)V
+    return-void
+    :cond_4e
+    new-instance p0, Lus1;
+    move-object v0, p0
+    move-object v2, p1
+    move v4, p4
+    move-object v6, p5
+    invoke-direct/range {v0 .. v6}, Lus1;-><init>(Ljava/lang/String;Ljava/lang/String;IIILcu1;)V
+    invoke-static {p0}, Lvt1;->M0(Ljava/util/concurrent/Callable;)V
+    return-void
+.end method
+
+.method public static a(Landroid/content/Context;Landroid/graphics/Bitmap;IZ)Landroid/graphics/Bitmap;
+    .registers 8
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Landroid/renderscript/RSRuntimeException;
+        }
+    .end annotation
+
+    const/4 v0, 0x1
+    const/4 v1, 0x0
+    if-eqz p3, :cond_5
+    goto :goto_d
+    :cond_5
+    :try_start_5
+    invoke-virtual {p1}, Landroid/graphics/Bitmap;->getConfig()Landroid/graphics/Bitmap$Config;
+    move-result-object p3
+    invoke-virtual {p1, p3, v0}, Landroid/graphics/Bitmap;->copy(Landroid/graphics/Bitmap$Config;Z)Landroid/graphics/Bitmap;
+    move-result-object p1
+    :goto_d
+    invoke-static {p0}, Landroid/renderscript/RenderScript;->create(Landroid/content/Context;)Landroid/renderscript/RenderScript;
+    move-result-object p0
+    :try_end_11
+    .catchall {:try_start_5 .. :try_end_11} :catchall_57
+    :try_start_11
+    new-instance p3, Landroid/renderscript/RenderScript$RSMessageHandler;
+    invoke-direct {p3}, Landroid/renderscript/RenderScript$RSMessageHandler;-><init>()V
+    invoke-virtual {p0, p3}, Landroid/renderscript/RenderScript;->setMessageHandler(Landroid/renderscript/RenderScript$RSMessageHandler;)V
+    sget-object p3, Landroid/renderscript/Allocation$MipmapControl;->MIPMAP_NONE:Landroid/renderscript/Allocation$MipmapControl;
+    invoke-static {p0, p1, p3, v0}, Landroid/renderscript/Allocation;->createFromBitmap(Landroid/renderscript/RenderScript;Landroid/graphics/Bitmap;Landroid/renderscript/Allocation$MipmapControl;I)Landroid/renderscript/Allocation;
+    move-result-object p3
+    :try_end_1f
+    .catchall {:try_start_11 .. :try_end_1f} :catchall_51
+    :try_start_1f
+    invoke-virtual {p3}, Landroid/renderscript/Allocation;->getType()Landroid/renderscript/Type;
+    move-result-object v0
+    invoke-static {p0, v0}, Landroid/renderscript/Allocation;->createTyped(Landroid/renderscript/RenderScript;Landroid/renderscript/Type;)Landroid/renderscript/Allocation;
+    move-result-object v0
+    :try_end_27
+    .catchall {:try_start_1f .. :try_end_27} :catchall_4e
+    :try_start_27
+    invoke-static {p0}, Landroid/renderscript/Element;->U8_4(Landroid/renderscript/RenderScript;)Landroid/renderscript/Element;
+    move-result-object v2
+    invoke-static {p0, v2}, Landroid/renderscript/ScriptIntrinsicBlur;->create(Landroid/renderscript/RenderScript;Landroid/renderscript/Element;)Landroid/renderscript/ScriptIntrinsicBlur;
+    move-result-object v1
+    invoke-virtual {v1, p3}, Landroid/renderscript/ScriptIntrinsicBlur;->setInput(Landroid/renderscript/Allocation;)V
+    int-to-float p2, p2
+    invoke-virtual {v1, p2}, Landroid/renderscript/ScriptIntrinsicBlur;->setRadius(F)V
+    invoke-virtual {v1, v0}, Landroid/renderscript/ScriptIntrinsicBlur;->forEach(Landroid/renderscript/Allocation;)V
+    invoke-virtual {v0, p1}, Landroid/renderscript/Allocation;->copyTo(Landroid/graphics/Bitmap;)V
+    :try_end_3c
+    .catchall {:try_start_27 .. :try_end_3c} :catchall_49
+    invoke-static {}, Landroid/renderscript/RenderScript;->releaseAllContexts()V
+    invoke-virtual {p3}, Landroid/renderscript/Allocation;->destroy()V
+    invoke-virtual {v0}, Landroid/renderscript/Allocation;->destroy()V
+    invoke-virtual {v1}, Landroid/renderscript/ScriptIntrinsicBlur;->destroy()V
+    return-object p1
+    :catchall_49
+    move-exception p1
+    move-object v3, v1
+    move-object v1, p0
+    move-object p0, v3
+    goto :goto_5b
+    :catchall_4e
+    move-exception p1
+    move-object v0, v1
+    goto :goto_54
+    :catchall_51
+    move-exception p1
+    move-object p3, v1
+    move-object v0, p3
+    :goto_54
+    move-object v1, p0
+    move-object p0, v0
+    goto :goto_5b
+    :catchall_57
+    move-exception p1
+    move-object p0, v1
+    move-object p3, p0
+    move-object v0, p3
+    :goto_5b
+    if-eqz v1, :cond_60
+    invoke-static {}, Landroid/renderscript/RenderScript;->releaseAllContexts()V
+    :cond_60
+    if-eqz p3, :cond_65
+    invoke-virtual {p3}, Landroid/renderscript/Allocation;->destroy()V
+    :cond_65
+    if-eqz v0, :cond_6a
+    invoke-virtual {v0}, Landroid/renderscript/Allocation;->destroy()V
+    :cond_6a
+    if-eqz p0, :cond_6f
+    invoke-virtual {p0}, Landroid/renderscript/ScriptIntrinsicBlur;->destroy()V
+    :cond_6f
+    throw p1
+.end method
+
+.method public static a0(Landroid/content/Context;Lcom/hihonor/packageinstaller/intent/SafeIntent;Ljava/lang/String;)V
+    .registers 5
+
+    if-eqz p1, :cond_9
+    const-string v0, "extra_apk_file_hash"
+    invoke-virtual {p1, v0}, Lcom/hihonor/packageinstaller/intent/SafeIntent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object p1
+    goto :goto_a
+    :cond_9
+    const/4 p1, 0x0
+    :goto_a
+    new-instance v0, Landroid/content/Intent;
+    const-string v1, "com.android.packageinstaller.ACTION_DELETE_STAGED_FILE"
+    invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+    const-string v1, "return_install_source_pkg"
+    invoke-virtual {v0, v1, p2}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+    const-string p2, "return_apk_file_hash"
+    invoke-virtual {v0, p2, p1}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+    invoke-static {p0}, Lrf;->a(Landroid/content/Context;)Lrf;
+    move-result-object p0
+    invoke-virtual {p0, v0}, Lrf;->c(Landroid/content/Intent;)Z
+    return-void
+.end method
+
+.method public static b(Landroid/content/Context;I)Z
+    .registers 6
+
+    invoke-static {}, Lbu1;->d()Ljava/lang/String;
+    move-result-object v0
+    invoke-static {v0}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result v1
+    const/4 v2, 0x0
+    if-eqz v1, :cond_c
+    return v2
+    :cond_c
+    new-instance v1, Ljava/lang/StringBuilder;
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v3, "checkIsStringAddSpaces() language="
+    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v1
+    const-string v3, "ResourcesUtils"
+    invoke-static {v3, v1}, Lyu1;->c(Ljava/lang/String;Ljava/lang/String;)V
+    const-string v1, "zh"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+    move-result v1
+    if-nez v1, :cond_7d
+    const-string v1, "bo"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+    move-result v1
+    if-eqz v1, :cond_33
+    goto :goto_7d
+    :cond_33
+    const-string v1, "ug"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+    move-result v1
+    if-nez v1, :cond_7b
+    const-string v1, "en"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+    move-result v0
+    if-eqz v0, :cond_44
+    goto :goto_7b
+    :cond_44
+    new-instance v0, Landroid/content/res/Configuration;
+    invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+    move-result-object v1
+    invoke-virtual {v1}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
+    move-result-object v1
+    invoke-direct {v0, v1}, Landroid/content/res/Configuration;-><init>(Landroid/content/res/Configuration;)V
+    sget-object v1, Ljava/util/Locale;->ENGLISH:Ljava/util/Locale;
+    invoke-virtual {v0, v1}, Landroid/content/res/Configuration;->setLocale(Ljava/util/Locale;)V
+    invoke-virtual {p0, v0}, Landroid/content/Context;->createConfigurationContext(Landroid/content/res/Configuration;)Landroid/content/Context;
+    move-result-object v0
+    invoke-virtual {v0, p1}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+    move-result-object v0
+    new-instance v1, Ljava/lang/StringBuilder;
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v2, "checkIsStringAddSpaces() defText="
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v1
+    invoke-static {v3, v1}, Lyu1;->c(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual {p0, p1}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+    move-result-object p0
+    invoke-static {v0, p0}, Landroid/text/TextUtils;->equals(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Z
+    move-result p0
+    return p0
+    :cond_7b
+    :goto_7b
+    const/4 p0, 0x1
+    return p0
+    :cond_7d
+    :goto_7d
+    return v2
+.end method
+
+.method public static b0(Ljava/lang/Float;)Ljava/lang/String;
+    .registers 7
+
+    const-string v0, "%.1f"
+    const/4 v1, 0x0
+    const/4 v2, 0x1
+    if-nez p0, :cond_19
+    invoke-static {}, Lvt1;->A()Ljava/util/Locale;
+    move-result-object p0
+    new-array v2, v2, [Ljava/lang/Object;
+    const-wide/16 v3, 0x0
+    invoke-static {v3, v4}, Ljava/lang/Double;->valueOf(D)Ljava/lang/Double;
+    move-result-object v3
+    aput-object v3, v2, v1
+    invoke-static {p0, v0, v2}, Ljava/lang/String;->format(Ljava/util/Locale;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p0
+    return-object p0
+    :cond_19
+    :try_start_19
+    invoke-virtual {p0}, Ljava/lang/Float;->floatValue()F
+    move-result v3
+    const/high16 v4, 0x42c80000  # 100.0f
+    cmpl-float v3, v3, v4
+    if-ltz v3, :cond_38
+    invoke-static {}, Lvt1;->A()Ljava/util/Locale;
+    move-result-object p0
+    const-string v0, "%d"
+    new-array v2, v2, [Ljava/lang/Object;
+    const/16 v3, 0x64
+    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v3
+    aput-object v3, v2, v1
+    invoke-static {p0, v0, v2}, Ljava/lang/String;->format(Ljava/util/Locale;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p0
+    return-object p0
+    :cond_38
+    invoke-virtual {p0}, Ljava/lang/Float;->doubleValue()D
+    move-result-wide v3
+    invoke-static {v3, v4}, Ljava/math/BigDecimal;->valueOf(D)Ljava/math/BigDecimal;
+    move-result-object p0
+    sget-object v3, Ljava/math/RoundingMode;->DOWN:Ljava/math/RoundingMode;
+    invoke-virtual {p0, v2, v3}, Ljava/math/BigDecimal;->setScale(ILjava/math/RoundingMode;)Ljava/math/BigDecimal;
+    move-result-object p0
+    invoke-static {}, Lvt1;->A()Ljava/util/Locale;
+    move-result-object v3
+    new-array v2, v2, [Ljava/lang/Object;
+    invoke-virtual {p0}, Ljava/math/BigDecimal;->doubleValue()D
+    move-result-wide v4
+    invoke-static {v4, v5}, Ljava/lang/Double;->valueOf(D)Ljava/lang/Double;
+    move-result-object p0
+    aput-object p0, v2, v1
+    invoke-static {v3, v0, v2}, Ljava/lang/String;->format(Ljava/util/Locale;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p0
+    :try_end_5a
+    .catch Ljava/lang/Exception; {:try_start_19 .. :try_end_5a} :catch_5b
+    return-object p0
+    :catch_5b
+    move-exception p0
+    const-string v0, "numberRoundingDown error."
+    invoke-static {v0}, Lhy;->M(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v0
+    const-string v1, "LanguageUtil"
+    invoke-static {p0, v0, v1}, Lhy;->n0(Ljava/lang/Exception;Ljava/lang/StringBuilder;Ljava/lang/String;)V
+    const-string p0, ""
+    return-object p0
+.end method
+
+.method public static c(Ljava/io/File;)Z
+    .registers 5
+
+    const/4 v0, 0x0
+    if-nez p0, :cond_4
+    return v0
+    :cond_4
+    :try_start_4
+    invoke-virtual {p0}, Ljava/io/File;->exists()Z
+    move-result v1
+    const/4 v2, 0x1
+    if-eqz v1, :cond_c
+    return v2
+    :cond_c
+    invoke-virtual {p0}, Ljava/io/File;->getParentFile()Ljava/io/File;
+    move-result-object v1
+    if-eqz v1, :cond_1f
+    invoke-virtual {v1}, Ljava/io/File;->exists()Z
+    move-result v3
+    if-nez v3, :cond_1f
+    invoke-static {v1}, Lvt1;->c(Ljava/io/File;)Z
+    move-result v1
+    if-nez v1, :cond_1f
+    return v0
+    :cond_1f
+    invoke-virtual {p0}, Ljava/io/File;->mkdir()Z
+    move-result v1
+    if-eqz v1, :cond_38
+    invoke-virtual {p0, v2, v0}, Ljava/io/File;->setReadable(ZZ)Z
+    move-result v1
+    if-eqz v1, :cond_38
+    invoke-virtual {p0, v2, v0}, Ljava/io/File;->setWritable(ZZ)Z
+    move-result v1
+    if-eqz v1, :cond_38
+    invoke-virtual {p0, v2, v0}, Ljava/io/File;->setExecutable(ZZ)Z
+    move-result p0
+    :try_end_35
+    .catch Ljava/lang/SecurityException; {:try_start_4 .. :try_end_35} :catch_39
+    if-eqz p0, :cond_38
+    move v0, v2
+    :cond_38
+    return v0
+    :catch_39
+    move-exception p0
+    const-string v1, "SecurityException when creating directory: "
+    invoke-static {v1}, Lhy;->M(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v1
+    invoke-virtual {p0}, Ljava/lang/SecurityException;->getMessage()Ljava/lang/String;
+    move-result-object p0
+    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p0
+    const-string v1, "AppMarketInteractionUtil"
+    invoke-static {v1, p0}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    return v0
+.end method
+
+.method public static c0(ILjava/lang/String;Lcom/hihonor/packageinstaller/rbi/RbiTempBean;)V
+    .registers 5
+
+    new-instance v0, Ljava/lang/StringBuilder;
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v1, "prepareClearAppRestriction() clearRestriction="
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    const-string v1, " packageName="
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    const-string v1, "AppClearRestrictionUtils"
+    invoke-static {v1, v0}, Lyu1;->c(Ljava/lang/String;Ljava/lang/String;)V
+    const/4 v0, 0x1
+    if-ne p0, v0, :cond_35
+    invoke-static {}, Lbu1;->u()Z
+    move-result p0
+    if-nez p0, :cond_28
+    goto :goto_35
+    :cond_28
+    const-wide/16 v0, 0x7d0
+    new-instance p0, Lks1;
+    invoke-direct {p0, p1, p2}, Lks1;-><init>(Ljava/lang/String;Lcom/hihonor/packageinstaller/rbi/RbiTempBean;)V
+    sget-object p1, Lqv1;->a:Landroid/os/Handler;
+    invoke-virtual {p1, p0, v0, v1}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
+    return-void
+    :cond_35
+    :goto_35
+    const-string p0, "prepareClearAppRestriction() not support"
+    invoke-static {v1, p0}, Lyu1;->k(Ljava/lang/String;Ljava/lang/String;)V
+    return-void
+.end method
+
+.method public static d(Landroid/content/Context;F)F
+    .registers 2
+
+    invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+    move-result-object p0
+    invoke-virtual {p0}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
+    move-result-object p0
+    iget p0, p0, Landroid/util/DisplayMetrics;->density:F
+    mul-float/2addr p1, p0
+    return p1
+.end method
+
+.method public static d0(Ljava/lang/String;Ljava/lang/String;)V
+    .registers 6
+
+    const-string v0, "SettingUtils"
+    :try_start_2
+    sget-object v1, Lf91;->a:Landroid/content/Context;
+    const-string v2, "android.permission.WRITE_SECURE_SETTINGS"
+    invoke-static {v1, v2}, Lxv0;->e(Landroid/content/Context;Ljava/lang/String;)Z
+    move-result v1
+    if-nez v1, :cond_12
+    const-string p1, "no setting permission or enhanced service is off"
+    invoke-static {v0, p1}, Lyu1;->c(Ljava/lang/String;Ljava/lang/String;)V
+    return-void
+    :cond_12
+    sget-object v1, Lf91;->a:Landroid/content/Context;
+    invoke-virtual {v1}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+    move-result-object v1
+    invoke-static {v1, p0}, Landroid/provider/Settings$Global;->getString(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v1
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v2
+    invoke-static {v1, v2, v3}, Lvt1;->f(Ljava/lang/String;J)Ljava/lang/String;
+    move-result-object v1
+    invoke-static {v1}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result v2
+    if-nez v2, :cond_43
+    new-instance v2, Ljava/lang/StringBuilder;
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v1, ";"
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-static {p1}, Lvt1;->x(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object p1
+    invoke-virtual {v2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p1
+    goto :goto_47
+    :cond_43
+    invoke-static {p1}, Lvt1;->x(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object p1
+    :goto_47
+    new-instance v1, Ljava/lang/StringBuilder;
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v2, "newValue="
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v1
+    invoke-static {v0, v1}, Lyu1;->c(Ljava/lang/String;Ljava/lang/String;)V
+    sget-object v1, Lf91;->a:Landroid/content/Context;
+    invoke-virtual {v1}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+    move-result-object v1
+    invoke-static {v1, p0, p1}, Landroid/provider/Settings$Global;->putString(Landroid/content/ContentResolver;Ljava/lang/String;Ljava/lang/String;)Z
+    :try_end_64
+    .catchall {:try_start_2 .. :try_end_64} :catchall_65
+    goto :goto_7f
+    :catchall_65
+    move-exception p1
+    new-instance v1, Ljava/lang/StringBuilder;
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v2, "putSettingString() key="
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string p0, " error="
+    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p0
+    invoke-static {v0, p0, p1}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    :goto_7f
+    return-void
+.end method
+
+.method public static e(Ljava/lang/String;Ljava/lang/String;)V
+    .registers 4
+
+    new-instance v0, Ljava/lang/StringBuilder;
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v1, "SecurityComp10105302: "
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p0
+    invoke-static {p0, p1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
+    return-void
+.end method
+
+.method public static e0(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;
+    .registers 8
+
+    const-string v0, "readMember: "
+    const-string v1, "AppInfoUtils"
+    :try_start_4
+    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    move-result-object v2
+    const/4 v3, 0x0
+    new-array v4, v3, [Ljava/lang/Class;
+    invoke-virtual {v2, p1, v4}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+    move-result-object v2
+    new-array v3, v3, [Ljava/lang/Object;
+    invoke-virtual {v2, p0, v3}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object p0
+    :try_end_15
+    .catch Ljava/lang/NoSuchMethodException; {:try_start_4 .. :try_end_15} :catch_21
+    .catchall {:try_start_4 .. :try_end_15} :catchall_16
+    return-object p0
+    :catchall_16
+    move-exception v2
+    const-string v3, " invoke failed,error= "
+    invoke-static {v0, p1, v3}, Lhy;->U(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object p1
+    invoke-static {v2, p1, v1}, Lhy;->d(Ljava/lang/Throwable;Ljava/lang/StringBuilder;Ljava/lang/String;)V
+    goto :goto_38
+    :catch_21
+    new-instance v2, Ljava/lang/StringBuilder;
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string p1, " invoke failed NoSuchMethodException"
+    invoke-virtual {v2, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p1
+    invoke-static {v1, p1}, Lyu1;->k(Ljava/lang/String;Ljava/lang/String;)V
+    :goto_38
+    :try_start_38
+    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    move-result-object p1
+    invoke-virtual {p1, p2}, Ljava/lang/Class;->getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;
+    move-result-object p1
+    const/4 v0, 0x1
+    invoke-virtual {p1, v0}, Ljava/lang/reflect/Field;->setAccessible(Z)V
+    invoke-virtual {p1, p0}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object p0
+    :try_end_48
+    .catchall {:try_start_38 .. :try_end_48} :catchall_49
+    return-object p0
+    :catchall_49
+    move-exception p0
+    const-string p1, "readMember: field "
+    const-string v0, ",error= "
+    invoke-static {p1, p2, v0}, Lhy;->U(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object p1
+    invoke-static {p0, p1, v1}, Lhy;->d(Ljava/lang/Throwable;Ljava/lang/StringBuilder;Ljava/lang/String;)V
+    const/4 p0, 0x0
+    return-object p0
+.end method
+
+.method public static f(Ljava/lang/String;J)Ljava/lang/String;
+    .registers 12
+
+    invoke-static {p0}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result v0
+    const-string v1, ""
+    if-eqz v0, :cond_9
+    return-object v1
+    :cond_9
+    const-string v0, ";"
+    invoke-virtual {p0, v0}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
+    move-result-object p0
+    array-length v2, p0
+    if-nez v2, :cond_13
+    return-object v1
+    :cond_13
+    array-length v2, p0
+    const/4 v3, 0x0
+    :goto_15
+    if-ge v3, v2, :cond_66
+    aget-object v4, p0, v3
+    const-string v5, ","
+    invoke-virtual {v4, v5}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
+    move-result-object v5
+    array-length v6, v5
+    const/4 v7, 0x2
+    if-ne v6, v7, :cond_63
+    const/4 v6, 0x1
+    :try_start_24
+    aget-object v5, v5, v6
+    invoke-static {v5}, Ljava/lang/Long;->parseLong(Ljava/lang/String;)J
+    move-result-wide v5
+    sub-long v5, p1, v5
+    const-wide/32 v7, 0xea60
+    cmp-long v5, v5, v7
+    if-gtz v5, :cond_63
+    invoke-static {v1}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result v5
+    if-eqz v5, :cond_49
+    new-instance v5, Ljava/lang/StringBuilder;
+    invoke-direct {v5}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-virtual {v5, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v5, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v1
+    goto :goto_63
+    :cond_49
+    new-instance v5, Ljava/lang/StringBuilder;
+    invoke-direct {v5}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-virtual {v5, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v5, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v5, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v1
+    :try_end_5b
+    .catch Ljava/lang/NumberFormatException; {:try_start_24 .. :try_end_5b} :catch_5c
+    goto :goto_63
+    :catch_5c
+    const-string v4, "SettingUtils"
+    const-string v5, "number error"
+    invoke-static {v4, v5}, Lyu1;->c(Ljava/lang/String;Ljava/lang/String;)V
+    :cond_63
+    :goto_63
+    add-int/lit8 v3, v3, 0x1
+    goto :goto_15
+    :cond_66
+    return-object v1
+.end method
+
+.method public static f0(Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    .registers 6
+
+    invoke-static {p0}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result v0
+    const-string v1, "TrackingParameterUtils"
+    if-eqz v0, :cond_e
+    const-string p1, "replaceTrackingParameter() trackingParameter is null"
+    invoke-static {v1, p1}, Lyu1;->i(Ljava/lang/String;Ljava/lang/String;)V
+    return-object p0
+    :cond_e
+    :try_start_e
+    const-string v0, "__PG__"
+    invoke-static {p1}, Ljava/lang/String;->valueOf(I)Ljava/lang/String;
+    move-result-object p1
+    invoke-static {p0, v0, p1}, Lvt1;->g0(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object p1
+    const-string v0, "__SSD__"
+    invoke-static {p1, v0, p2}, Lvt1;->g0(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object p1
+    const-string p2, "__POS__"
+    invoke-static {p1, p2, p3}, Lvt1;->g0(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object p0
+    :try_end_24
+    .catchall {:try_start_e .. :try_end_24} :catchall_25
+    return-object p0
+    :catchall_25
+    move-exception p1
+    const-string p2, "replaceTrackingParameter() e = "
+    invoke-static {p2}, Lhy;->M(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object p2
+    invoke-static {p1, p2, v1}, Lhy;->b1(Ljava/lang/Throwable;Ljava/lang/StringBuilder;Ljava/lang/String;)V
+    return-object p0
+.end method
+
+.method public static g(Ljava/lang/String;Lcom/google/gson/reflect/TypeToken;)Ljava/lang/Object;
+    .registers 4
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "<T:",
+            "Ljava/lang/Object;",
+            ">(",
+            "Ljava/lang/String;",
+            "Lcom/google/gson/reflect/TypeToken<",
+            "TT;>;)TT;"
+        }
+    .end annotation
+
+    invoke-static {p0}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result v0
+    const/4 v1, 0x0
+    if-eqz v0, :cond_8
+    return-object v1
+    :cond_8
+    :try_start_8
+    invoke-static {}, Lvt1;->u()Lcom/google/gson/Gson;
+    move-result-object v0
+    invoke-virtual {p1}, Lcom/google/gson/reflect/TypeToken;->getType()Ljava/lang/reflect/Type;
+    move-result-object p1
+    invoke-virtual {v0, p0, p1}, Lcom/google/gson/Gson;->e(Ljava/lang/String;Ljava/lang/reflect/Type;)Ljava/lang/Object;
+    move-result-object p0
+    :try_end_14
+    .catch Ljava/lang/Exception; {:try_start_8 .. :try_end_14} :catch_15
+    return-object p0
+    :catch_15
+    move-exception p0
+    const-string p1, "JsonUtils"
+    const-string v0, "fromJson() error="
+    invoke-static {p1, v0, p0}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    return-object v1
+.end method
+
+.method public static g0(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    .registers 4
+
+    invoke-static {p0}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result v0
+    if-eqz v0, :cond_e
+    const-string p1, "TrackingParameterUtils"
+    const-string p2, "replaceTrackingParameter() trackingParameter is null"
+    invoke-static {p1, p2}, Lyu1;->i(Ljava/lang/String;Ljava/lang/String;)V
+    return-object p0
+    :cond_e
+    invoke-virtual {p0, p1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    move-result v0
+    if-eqz v0, :cond_1e
+    invoke-static {p2}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result v0
+    if-nez v0, :cond_1e
+    invoke-virtual {p0, p1, p2}, Ljava/lang/String;->replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
+    move-result-object p0
+    :cond_1e
+    return-object p0
+.end method
+
+.method public static h(Ljava/lang/String;Ljava/lang/Class;)Ljava/lang/Object;
+    .registers 4
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "<T:",
+            "Ljava/lang/Object;",
+            ">(",
+            "Ljava/lang/String;",
+            "Ljava/lang/Class<",
+            "TT;>;)TT;"
+        }
+    .end annotation
+
+    invoke-static {p0}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result v0
+    const/4 v1, 0x0
+    if-eqz v0, :cond_8
+    return-object v1
+    :cond_8
+    :try_start_8
+    invoke-static {}, Lvt1;->u()Lcom/google/gson/Gson;
+    move-result-object v0
+    invoke-virtual {v0, p0, p1}, Lcom/google/gson/Gson;->d(Ljava/lang/String;Ljava/lang/Class;)Ljava/lang/Object;
+    move-result-object p0
+    :try_end_10
+    .catch Ljava/lang/Exception; {:try_start_8 .. :try_end_10} :catch_11
+    return-object p0
+    :catch_11
+    move-exception p0
+    const-string p1, "JsonUtils"
+    const-string v0, "fromJson() error="
+    invoke-static {p1, v0, p0}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    return-object v1
+.end method
+
+.method public static h0(Landroid/app/Activity;IZLjava/lang/String;)V
+    .registers 45
+
+    move-object/from16 v0, p0
+    move/from16 v1, p1
+    if-gtz v1, :cond_7
+    return-void
+    :cond_7
+    instance-of v2, v0, Lcom/android/packageinstaller/PackageInstallerActivity;
+    if-eqz v2, :cond_22b
+    check-cast v0, Lcom/android/packageinstaller/PackageInstallerActivity;
+    iget-object v7, v0, Lcom/android/packageinstaller/PackageInstallerActivity;->a0:Ljava/lang/String;
+    iget-object v15, v0, Lcom/android/packageinstaller/PackageInstallerActivity;->c0:Ljava/lang/String;
+    iget-object v13, v0, Lcom/android/packageinstaller/PackageInstallerActivity;->b0:Ljava/lang/String;
+    iget-object v14, v0, Lcom/android/packageinstaller/PackageInstallerActivity;->P:Landroid/content/pm/PackageInfo;
+    invoke-virtual {v0}, Lcom/android/packageinstaller/PackageInstallerActivity;->c0()Ljava/lang/String;
+    move-result-object v11
+    iget-object v12, v0, Lcom/android/packageinstaller/PackageInstallerActivity;->V:Landroid/content/pm/ApplicationInfo;
+    iget-object v8, v0, Lcom/android/packageinstaller/PackageInstallerActivity;->T0:Lcom/hihonor/packageinstaller/rbi/RbiTempBean;
+    iget-wide v9, v0, Lcom/android/packageinstaller/PackageInstallerActivity;->O0:J
+    iget-object v6, v0, Lcom/android/packageinstaller/PackageInstallerActivity;->E0:Ljava/lang/String;
+    iget v2, v0, Lcom/android/packageinstaller/PackageInstallerActivity;->N0:I
+    invoke-virtual {v0}, Lcom/android/packageinstaller/PackageInstallerActivity;->d0()I
+    move-result v26
+    iget-object v3, v0, Lcom/android/packageinstaller/PackageInstallerActivity;->g1:Lte1;
+    iget-object v5, v0, Lcom/android/packageinstaller/PackageInstallerActivity;->J0:Lld1;
+    iget-object v4, v0, Lcom/android/packageinstaller/PackageInstallerActivity;->e1:Lrp1;
+    if-nez v4, :cond_36
+    new-instance v4, Lrp1;
+    invoke-direct {v4}, Lrp1;-><init>()V
+    iput-object v4, v0, Lcom/android/packageinstaller/PackageInstallerActivity;->e1:Lrp1;
+    :cond_36
+    iget-object v4, v0, Lcom/android/packageinstaller/PackageInstallerActivity;->e1:Lrp1;
+    invoke-static {v5, v2}, Ltc1;->N0(Lld1;I)I
+    move-result v21
+    invoke-static {v5}, Ltc1;->T0(Lld1;)I
+    move-result v22
+    invoke-static {v3}, Ltc1;->a0(Lte1;)I
+    move-result v20
+    invoke-virtual {v0}, Lcom/android/packageinstaller/PackageInstallerActivity;->t0()Z
+    move-result v27
+    invoke-virtual {v0}, Lcom/android/packageinstaller/PackageInstallerActivity;->s0()Z
+    move-result v28
+    invoke-static {v3}, Ltc1;->D0(Lte1;)I
+    move-result v30
+    const/4 v2, 0x3
+    move-object/from16 v16, v5
+    const/4 v5, 0x1
+    if-ne v1, v2, :cond_182
+    if-eqz p2, :cond_182
+    invoke-static {v4, v5}, Ltc1;->k0(Lrp1;I)J
+    move-result-wide v23
+    move-wide/from16 v17, v23
+    invoke-static {v14}, Ltc1;->G0(Landroid/content/pm/PackageInfo;)Ljava/lang/String;
+    move-result-object v5
+    invoke-static {v14}, Ltc1;->b1(Landroid/content/pm/PackageInfo;)Ljava/lang/String;
+    move-result-object v4
+    invoke-static {v14}, Lxv0;->z0(Landroid/content/pm/PackageInfo;)Ljava/lang/String;
+    move-result-object v33
+    invoke-static {v7}, Ltc1;->A0(Ljava/lang/String;)I
+    move-result v34
+    invoke-static {v15, v14, v12}, Ltc1;->t0(Ljava/lang/String;Landroid/content/pm/PackageInfo;Landroid/content/pm/ApplicationInfo;)I
+    move-result v36
+    sget-boolean v1, Lop1;->a:Z
+    const/4 v2, 0x0
+    const-string v3, "random_id"
+    const-string v1, "src"
+    move-object/from16 p0, v1
+    move-object v1, v7
+    move-object/from16 v38, v4
+    move-object v4, v7
+    move-object/from16 v40, v5
+    move-object/from16 v39, v16
+    move-object/from16 v5, p0
+    move-object/from16 v19, v6
+    move-object v6, v15
+    invoke-static/range {v1 .. v6}, Lhy;->c0(Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/util/LinkedHashMap;
+    move-result-object v1
+    const-string v2, "src_app_name"
+    invoke-virtual {v1, v2, v13}, Ljava/util/LinkedHashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    const-string v3, "package"
+    move-object/from16 v4, v40
+    invoke-virtual {v1, v3, v4}, Ljava/util/LinkedHashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    const-string v4, "host_app_name"
+    invoke-virtual {v1, v4, v11}, Ljava/util/LinkedHashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    const-string v4, "app_version"
+    move-object/from16 v5, v38
+    invoke-virtual {v1, v4, v5}, Ljava/util/LinkedHashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    const-string v32, "app_version_name"
+    const-string v5, "mode"
+    const-string v6, "install_type"
+    move-object/from16 v31, v1
+    move-object/from16 v35, v5
+    move-object/from16 v37, v6
+    invoke-static/range {v31 .. v37}, Lhy;->f(Ljava/util/LinkedHashMap;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;ILjava/lang/String;)V
+    move-object/from16 v31, v11
+    invoke-static {v9, v10}, Ljava/lang/String;->valueOf(J)Ljava/lang/String;
+    move-result-object v11
+    move-wide/from16 v32, v9
+    const-string v9, "apk_size"
+    invoke-virtual {v1, v9, v11}, Ljava/util/LinkedHashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    const/4 v9, 0x1
+    invoke-static {v9}, Ljava/lang/String;->valueOf(I)Ljava/lang/String;
+    move-result-object v9
+    const-string v10, "click_type"
+    invoke-virtual {v1, v10, v9}, Ljava/util/LinkedHashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-static/range {v23 .. v24}, Ljava/lang/String;->valueOf(J)Ljava/lang/String;
+    move-result-object v9
+    const-string v11, "stay_time"
+    invoke-virtual {v1, v11, v9}, Ljava/util/LinkedHashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    const-string v9, "8820010003"
+    invoke-static {v9, v1, v9, v1}, Lhy;->B0(Ljava/lang/String;Ljava/util/LinkedHashMap;Ljava/lang/String;Ljava/util/LinkedHashMap;)V
+    sget-object v1, Lf91;->a:Landroid/content/Context;
+    invoke-static {v14}, Ltc1;->G0(Landroid/content/pm/PackageInfo;)Ljava/lang/String;
+    move-result-object v9
+    invoke-static {v14}, Ltc1;->b1(Landroid/content/pm/PackageInfo;)Ljava/lang/String;
+    move-result-object v11
+    const-string v16, ""
+    move-object/from16 v34, v7
+    invoke-static/range {v16 .. v16}, Ltc1;->A0(Ljava/lang/String;)I
+    move-result v7
+    move-object/from16 v25, v0
+    invoke-static {v15, v14, v12}, Ltc1;->t0(Ljava/lang/String;Landroid/content/pm/PackageInfo;Landroid/content/pm/ApplicationInfo;)I
+    move-result v0
+    invoke-static {v1}, Ltc1;->B0(Landroid/content/Context;)I
+    move-result v1
+    move-object/from16 v23, v12
+    const v12, 0x3b2e7b85
+    move-object/from16 v35, v14
+    move-object/from16 v14, p0
+    invoke-static {v12, v14, v15, v2, v13}, Lhy;->G0(ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/hihonor/android/app/HiEvent;
+    move-result-object v2
+    invoke-virtual {v2, v3, v9}, Lcom/hihonor/android/app/HiEvent;->putString(Ljava/lang/String;Ljava/lang/String;)Lcom/hihonor/android/app/HiEvent;
+    invoke-virtual {v2, v4, v11}, Lcom/hihonor/android/app/HiEvent;->putString(Ljava/lang/String;Ljava/lang/String;)Lcom/hihonor/android/app/HiEvent;
+    invoke-virtual {v2, v5, v7}, Lcom/hihonor/android/app/HiEvent;->putInt(Ljava/lang/String;I)Lcom/hihonor/android/app/HiEvent;
+    invoke-virtual {v2, v6, v0}, Lcom/hihonor/android/app/HiEvent;->putInt(Ljava/lang/String;I)Lcom/hihonor/android/app/HiEvent;
+    const-string v3, "network"
+    invoke-virtual {v2, v3, v1}, Lcom/hihonor/android/app/HiEvent;->putInt(Ljava/lang/String;I)Lcom/hihonor/android/app/HiEvent;
+    const/4 v3, 0x1
+    invoke-virtual {v2, v10, v3}, Lcom/hihonor/android/app/HiEvent;->putInt(Ljava/lang/String;I)Lcom/hihonor/android/app/HiEvent;
+    sget-object v3, Lf91;->a:Landroid/content/Context;
+    const-string v4, "eventId=992902021 src="
+    const-string v5, " srcAppName="
+    invoke-static {v2, v3, v4, v15, v5}, Lhy;->L(Lcom/hihonor/android/app/HiEvent;Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object v3
+    const-string v4, " installPkg="
+    const-string v5, " appVersion="
+    invoke-static {v3, v13, v4, v9, v5}, Lhy;->U0(Ljava/lang/StringBuilder;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    const-string v4, " mode="
+    const-string v5, " installType="
+    invoke-static {v3, v11, v4, v7, v5}, Lhy;->T0(Ljava/lang/StringBuilder;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;)V
+    const-string v4, " network="
+    const-string v5, " clickType="
+    invoke-static {v3, v0, v4, v1, v5}, Lhy;->L0(Ljava/lang/StringBuilder;ILjava/lang/String;ILjava/lang/String;)V
+    const/4 v0, 0x1
+    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    invoke-static {v0}, Ltc1;->T1(Ljava/lang/String;)V
+    invoke-static {v2}, Lcom/hihonor/android/app/HiView;->report(Lcom/hihonor/android/app/HiEvent;)V
+    const/4 v6, 0x2
+    invoke-static {v8}, Ltc1;->c0(Lcom/hihonor/packageinstaller/rbi/RbiTempBean;)Ljava/lang/String;
+    move-result-object v24
+    move-object/from16 v0, v25
+    iget v0, v0, Lcom/android/packageinstaller/PackageInstallerActivity;->h2:I
+    move/from16 v29, v0
+    const/16 v16, 0x2
+    const-string v25, ""
+    move-object/from16 v7, v34
+    move-object v8, v15
+    move-object v9, v13
+    move-object/from16 v10, v35
+    move-object/from16 v11, v31
+    move-object/from16 v36, v23
+    move-object/from16 v12, v36
+    move-object/from16 v37, v35
+    move-object/from16 v35, v13
+    move-wide/from16 v13, v32
+    move-object/from16 v38, v15
+    move-object/from16 v15, v39
+    move/from16 v23, v26
+    move/from16 v26, v27
+    move/from16 v27, v28
+    move/from16 v28, v30
+    invoke-static/range {v7 .. v29}, Ltc1;->j1(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroid/content/pm/PackageInfo;Ljava/lang/String;Landroid/content/pm/ApplicationInfo;JLld1;IJLjava/lang/String;IIIILjava/lang/String;Ljava/lang/String;ZZII)V
+    move-object/from16 v1, v38
+    move-object/from16 v2, v35
+    move-object/from16 v3, v37
+    move-object/from16 v4, v36
+    move-object/from16 v5, v39
+    invoke-static/range {v1 .. v6}, Lqp1;->k(Ljava/lang/String;Ljava/lang/String;Landroid/content/pm/PackageInfo;Landroid/content/pm/ApplicationInfo;Lld1;I)V
+    goto/16 :goto_22b
+    :cond_182
+    move-object/from16 v19, v6
+    move-object/from16 v34, v7
+    move-wide/from16 v32, v9
+    move-object/from16 v31, v11
+    move-object/from16 v36, v12
+    move-object/from16 v35, v13
+    move-object/from16 v37, v14
+    move-object/from16 v38, v15
+    move-object/from16 v39, v16
+    const/4 v5, -0x1
+    const-wide/16 v6, 0x0
+    const/4 v9, 0x2
+    const/4 v10, 0x1
+    if-eq v1, v10, :cond_1ce
+    const/4 v10, 0x4
+    if-eq v1, v9, :cond_1be
+    if-eq v1, v2, :cond_1b7
+    if-eq v1, v10, :cond_1af
+    const/4 v3, 0x5
+    if-eq v1, v3, :cond_1a8
+    move v15, v5
+    move-wide v11, v6
+    goto :goto_1e5
+    :cond_1a8
+    const/16 v1, 0x12
+    invoke-static {v4, v2}, Ltc1;->k0(Lrp1;I)J
+    move-result-wide v2
+    goto :goto_1b5
+    :cond_1af
+    const/16 v1, 0x65
+    invoke-static {v4, v9}, Ltc1;->k0(Lrp1;I)J
+    move-result-wide v2
+    :goto_1b5
+    move v5, v1
+    goto :goto_1e3
+    :cond_1b7
+    const/4 v1, 0x1
+    invoke-static {v4, v1}, Ltc1;->k0(Lrp1;I)J
+    move-result-wide v2
+    move v5, v9
+    goto :goto_1e3
+    :cond_1be
+    if-eqz v3, :cond_1c9
+    iget-object v1, v3, Lte1;->d:Lse1;
+    if-eqz v1, :cond_1c9
+    iget v1, v1, Lse1;->a:I
+    if-ne v1, v2, :cond_1c9
+    move v10, v2
+    :cond_1c9
+    invoke-static {v4, v2}, Ltc1;->k0(Lrp1;I)J
+    move-result-wide v2
+    goto :goto_1e2
+    :cond_1ce
+    if-eqz v39, :cond_1de
+    invoke-virtual/range {v39 .. v39}, Lld1;->i()I
+    move-result v1
+    if-nez v1, :cond_1de
+    const/16 v1, 0x8
+    const/4 v2, 0x6
+    invoke-static {v4, v2}, Ltc1;->k0(Lrp1;I)J
+    move-result-wide v2
+    goto :goto_1b5
+    :cond_1de
+    invoke-static {v4, v9}, Ltc1;->k0(Lrp1;I)J
+    move-result-wide v2
+    :goto_1e2
+    move v5, v10
+    :goto_1e3
+    move-wide v11, v2
+    move v15, v5
+    :goto_1e5
+    if-lez v15, :cond_22b
+    invoke-static {v8}, Ltc1;->c0(Lcom/hihonor/packageinstaller/rbi/RbiTempBean;)Ljava/lang/String;
+    move-result-object v18
+    iget v1, v0, Lcom/android/packageinstaller/PackageInstallerActivity;->h2:I
+    move/from16 v23, v1
+    move-object/from16 v1, v34
+    move-object/from16 v2, v38
+    move-object/from16 v3, v35
+    move-object/from16 v4, v37
+    move-object/from16 v5, v31
+    move-object/from16 v6, v36
+    move-wide/from16 v7, v32
+    move-object/from16 v9, v39
+    move v10, v15
+    move-object/from16 v13, v19
+    move/from16 v14, v20
+    move/from16 p0, v15
+    move/from16 v15, v21
+    move/from16 v16, v22
+    move/from16 v17, v26
+    move-object/from16 v19, p3
+    move/from16 v20, v27
+    move/from16 v21, v28
+    move/from16 v22, v30
+    invoke-static/range {v1 .. v23}, Ltc1;->j1(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroid/content/pm/PackageInfo;Ljava/lang/String;Landroid/content/pm/ApplicationInfo;JLld1;IJLjava/lang/String;IIIILjava/lang/String;Ljava/lang/String;ZZII)V
+    move-object/from16 v1, v38
+    move-object/from16 v2, v35
+    move-object/from16 v3, v37
+    move-object/from16 v4, v36
+    move-object/from16 v5, v39
+    move/from16 v6, p0
+    invoke-static/range {v1 .. v6}, Lqp1;->k(Ljava/lang/String;Ljava/lang/String;Landroid/content/pm/PackageInfo;Landroid/content/pm/ApplicationInfo;Lld1;I)V
+    move/from16 v5, p0
+    invoke-static {v0, v5}, Lvt1;->i0(Lcom/android/packageinstaller/PackageInstallerActivity;I)V
+    :cond_22b
+    :goto_22b
+    return-void
+.end method
+
+.method public static i(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    .registers 4
+
+    const-string v0, "SystemPropertiesUtils"
+    :try_start_2
+    invoke-static {p0, p1}, Landroid/os/SystemProperties;->get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object p1
+    new-instance p0, Ljava/lang/StringBuilder;
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v1, "result="
+    invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p0
+    invoke-static {v0, p0}, Lyu1;->c(Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_1a
+    .catchall {:try_start_2 .. :try_end_1a} :catchall_1b
+    goto :goto_21
+    :catchall_1b
+    move-exception p0
+    const-string v1, "SystemProperties get() error"
+    invoke-static {v0, v1, p0}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    :goto_21
+    return-object p1
+.end method
+
+.method public static i0(Lcom/android/packageinstaller/PackageInstallerActivity;I)V
+    .registers 10
+
+    const-string v0, " code="
+    const-string v1, "reportSystemManager() clickType="
+    const-string v2, "CheckInstallReportEventUtils"
+    iget-object v3, p0, Lcom/android/packageinstaller/PackageInstallerActivity;->J0:Lld1;
+    iget-object v4, p0, Lcom/android/packageinstaller/PackageInstallerActivity;->c0:Ljava/lang/String;
+    iget-object v5, p0, Lcom/android/packageinstaller/PackageInstallerActivity;->P:Landroid/content/pm/PackageInfo;
+    invoke-static {v5}, Ltc1;->G0(Landroid/content/pm/PackageInfo;)Ljava/lang/String;
+    move-result-object v5
+    invoke-static {v3}, Lut1;->i(Lld1;)Ljava/lang/String;
+    move-result-object v3
+    const/4 v6, 0x1
+    if-le p1, v6, :cond_91
+    invoke-static {v3}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result v6
+    if-nez v6, :cond_91
+    invoke-static {v3}, Landroid/text/TextUtils;->isDigitsOnly(Ljava/lang/CharSequence;)Z
+    move-result v6
+    if-eqz v6, :cond_91
+    const/4 v6, 0x0
+    :try_start_24
+    invoke-static {v3}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
+    move-result v6
+    :try_end_28
+    .catch Ljava/lang/Exception; {:try_start_24 .. :try_end_28} :catch_29
+    goto :goto_31
+    :catch_29
+    move-exception v7
+    invoke-static {v1, p1, v0, v3}, Lhy;->p(Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v3
+    invoke-static {v2, v3, v7}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    :goto_31
+    if-lez v6, :cond_8c
+    const/4 v3, 0x5
+    if-le v6, v3, :cond_37
+    goto :goto_8c
+    :cond_37
+    new-instance v3, Landroid/content/Intent;
+    const-string v7, "com.android.packageinstaller.intent.action.SEND_SCAN_RESULT"
+    invoke-direct {v3, v7}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+    const-string v7, "sourcePackageName"
+    invoke-virtual {v3, v7, v4}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+    const-string v7, "packageName"
+    invoke-virtual {v3, v7, v5}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+    const-string v7, "code"
+    invoke-virtual {v3, v7, v6}, Landroid/content/Intent;->putExtra(Ljava/lang/String;I)Landroid/content/Intent;
+    const-string v7, "clickType"
+    invoke-virtual {v3, v7, p1}, Landroid/content/Intent;->putExtra(Ljava/lang/String;I)Landroid/content/Intent;
+    const-string v7, "com.android.packageinstaller.permission.CANCEL_INSTALL_PACKAGE"
+    invoke-virtual {p0, v3, v7}, Landroid/app/Activity;->sendBroadcast(Landroid/content/Intent;Ljava/lang/String;)V
+    new-instance p0, Ljava/lang/StringBuilder;
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v3, "reportSystemManager() sourcePackageName="
+    invoke-virtual {p0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v3, " packageName="
+    invoke-virtual {p0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p0, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p0, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p0, v6}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p0
+    invoke-static {v2, p0}, Lyu1;->i(Ljava/lang/String;Ljava/lang/String;)V
+    new-instance p0, Ljava/lang/StringBuilder;
+    invoke-direct {p0}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-virtual {p0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p0, p1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {p0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p0
+    invoke-static {v2, p0}, Lyu1;->i(Ljava/lang/String;Ljava/lang/String;)V
+    goto :goto_91
+    :cond_8c
+    :goto_8c
+    const-string p0, "reportSystemManager() code="
+    invoke-static {p0, v6, v2}, Lhy;->q0(Ljava/lang/String;ILjava/lang/String;)V
+    :cond_91
+    :goto_91
+    return-void
+.end method
+
+.method public static j(II)I
+    .registers 3
+
+    if-ltz p1, :cond_15
+    const/16 v0, 0x64
+    if-gt p1, v0, :cond_15
+    const v0, 0xffffff
+    and-int/2addr p0, v0
+    int-to-float p1, p1
+    const/high16 v0, 0x42c80000  # 100.0f
+    div-float/2addr p1, v0
+    const/high16 v0, 0x437f0000  # 255.0f
+    mul-float/2addr p1, v0
+    float-to-int p1, p1
+    shl-int/lit8 p1, p1, 0x18
+    or-int/2addr p0, p1
+    :cond_15
+    return p0
+.end method
+
+.method public static j0(Landroid/content/Context;Landroid/content/Intent;)Z
+    .registers 4
+
+    const/4 v0, 0x0
+    const-string v1, "IntentUtils"
+    if-nez p0, :cond_b
+    const-string p0, "safeStartActivity context == null"
+    invoke-static {v1, p0}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    return v0
+    :cond_b
+    :try_start_b
+    invoke-virtual {p0, p1}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+    :try_end_e
+    .catch Landroid/content/ActivityNotFoundException; {:try_start_b .. :try_end_e} :catch_17
+    .catch Ljava/lang/Exception; {:try_start_b .. :try_end_e} :catch_10
+    const/4 p0, 0x1
+    return p0
+    :catch_10
+    move-exception p0
+    const-string p1, "safeStartActivity Exception "
+    invoke-static {v1, p1, p0}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    return v0
+    :catch_17
+    move-exception p0
+    const-string p1, "safeStartActivity ActivityNotFoundException"
+    invoke-static {v1, p1, p0}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    return v0
+.end method
+
+.method public static k(Landroid/content/Context;)Ljava/lang/String;
+    .registers 5
+
+    const-string v0, "SystemManagerUtil"
+    :try_start_2
+    invoke-virtual {p0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+    move-result-object v1
+    const-string v2, "com.hihonor.systemmanager"
+    const/4 v3, 0x0
+    invoke-virtual {v1, v2, v3}, Landroid/content/pm/PackageManager;->getApplicationInfo(Ljava/lang/String;I)Landroid/content/pm/ApplicationInfo;
+    move-result-object v2
+    invoke-virtual {v2, v1}, Landroid/content/pm/ApplicationInfo;->loadLabel(Landroid/content/pm/PackageManager;)Ljava/lang/CharSequence;
+    move-result-object v1
+    invoke-interface {v1}, Ljava/lang/CharSequence;->toString()Ljava/lang/String;
+    move-result-object p0
+    :try_end_15
+    .catch Landroid/content/pm/PackageManager$NameNotFoundException; {:try_start_2 .. :try_end_15} :catch_1d
+    .catch Ljava/lang/Exception; {:try_start_2 .. :try_end_15} :catch_16
+    return-object p0
+    :catch_16
+    move-exception v1
+    const-string v2, "Exception e"
+    invoke-static {v0, v2, v1}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    goto :goto_23
+    :catch_1d
+    move-exception v1
+    const-string v2, "can not get system manager name"
+    invoke-static {v0, v2, v1}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    :goto_23
+    const v0, 0x7f110374
+    invoke-virtual {p0, v0}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+    move-result-object p0
+    return-object p0
+.end method
+
+.method public static k0(Landroid/app/Activity;Landroid/content/Intent;I)Z
+    .registers 5
+
+    const/4 v0, 0x0
+    const-string v1, "IntentUtils"
+    if-nez p0, :cond_b
+    const-string p0, "safeStartActivityForResult activity == null"
+    invoke-static {v1, p0}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    return v0
+    :cond_b
+    :try_start_b
+    invoke-virtual {p0, p1, p2}, Landroid/app/Activity;->startActivityForResult(Landroid/content/Intent;I)V
+    :try_end_e
+    .catch Landroid/content/ActivityNotFoundException; {:try_start_b .. :try_end_e} :catch_17
+    .catch Ljava/lang/Exception; {:try_start_b .. :try_end_e} :catch_10
+    const/4 p0, 0x1
+    return p0
+    :catch_10
+    move-exception p0
+    const-string p1, "safeStartActivityForResult Exception"
+    invoke-static {v1, p1, p0}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    return v0
+    :catch_17
+    move-exception p0
+    const-string p1, "safeStartActivityForResult ActivityNotFoundException"
+    invoke-static {v1, p1, p0}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    return v0
+.end method
+
+.method public static l(Landroid/content/Context;Ljava/lang/String;)Z
+    .registers 5
+
+    const-string v0, "MetaDataUtil"
+    :try_start_2
+    invoke-virtual {p0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+    move-result-object v1
+    invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+    move-result-object p0
+    const/16 v2, 0x80
+    invoke-virtual {v1, p0, v2}, Landroid/content/pm/PackageManager;->getApplicationInfo(Ljava/lang/String;I)Landroid/content/pm/ApplicationInfo;
+    move-result-object p0
+    iget-object p0, p0, Landroid/content/pm/ApplicationInfo;->metaData:Landroid/os/Bundle;
+    invoke-virtual {p0, p1}, Landroid/os/Bundle;->getBoolean(Ljava/lang/String;)Z
+    move-result p0
+    new-instance v1, Ljava/lang/StringBuilder;
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v2, "getBooleanData() key="
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string p1, " result="
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p1
+    invoke-static {v0, p1}, Lyu1;->c(Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_32
+    .catchall {:try_start_2 .. :try_end_32} :catchall_33
+    return p0
+    :catchall_33
+    move-exception p0
+    const-string p1, "getBooleanData() error="
+    invoke-static {v0, p1, p0}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    const/4 p0, 0x0
+    return p0
+.end method
+
+.method public static l0(Landroid/view/View;Z)V
+    .registers 3
+
+    if-eqz p0, :cond_d
+    if-eqz p1, :cond_6
+    const/4 v0, 0x1
+    goto :goto_7
+    :cond_6
+    const/4 v0, 0x2
+    :goto_7
+    invoke-virtual {p0, v0}, Landroid/view/View;->setImportantForAccessibility(I)V
+    invoke-virtual {p0, p1}, Landroid/view/View;->setFocusable(Z)V
+    :cond_d
+    return-void
+.end method
+
+.method public static m(Landroid/widget/TextView;I)I
+    .registers 8
+
+    invoke-virtual {p0}, Landroid/widget/TextView;->getLayout()Landroid/text/Layout;
+    move-result-object p0
+    const/4 v0, -0x1
+    if-nez p0, :cond_8
+    return v0
+    :cond_8
+    invoke-virtual {p0}, Landroid/text/Layout;->getLineCount()I
+    move-result v1
+    if-nez v1, :cond_f
+    return v0
+    :cond_f
+    const/4 v2, 0x1
+    if-eq v1, v2, :cond_29
+    const/4 v3, 0x2
+    if-eq v1, v3, :cond_1e
+    invoke-virtual {p0, v2}, Landroid/text/Layout;->getEllipsisCount(I)I
+    move-result v3
+    invoke-virtual {p0, v2}, Landroid/text/Layout;->getLineEnd(I)I
+    move-result v2
+    goto :goto_34
+    :cond_1e
+    invoke-virtual {p0, v2}, Landroid/text/Layout;->getEllipsisCount(I)I
+    move-result v3
+    invoke-virtual {p0, v2}, Landroid/text/Layout;->getLineEnd(I)I
+    move-result v2
+    if-lez v3, :cond_3a
+    goto :goto_34
+    :cond_29
+    const/4 v2, 0x0
+    invoke-virtual {p0, v2}, Landroid/text/Layout;->getEllipsisCount(I)I
+    move-result v3
+    if-lez v3, :cond_36
+    invoke-virtual {p0, v2}, Landroid/text/Layout;->getLineEnd(I)I
+    move-result v2
+    :goto_34
+    sub-int/2addr v2, v3
+    goto :goto_3a
+    :cond_36
+    invoke-virtual {p0, v2}, Landroid/text/Layout;->getLineEnd(I)I
+    move-result v2
+    :cond_3a
+    :goto_3a
+    const-string v3, "getCharLine() x="
+    const-string v4, " limitIndex="
+    const-string v5, "AssNameHighLightUtils"
+    invoke-static {v3, p1, v4, v2, v5}, Lhy;->r0(Ljava/lang/String;ILjava/lang/String;ILjava/lang/String;)V
+    if-ltz p1, :cond_54
+    if-lt p1, v2, :cond_48
+    goto :goto_54
+    :cond_48
+    invoke-virtual {p0, p1}, Landroid/text/Layout;->getLineForOffset(I)I
+    move-result p0
+    const-string p1, "getCharLine() lineCount="
+    const-string v0, " charLinde="
+    invoke-static {p1, v1, v0, p0, v5}, Lhy;->r0(Ljava/lang/String;ILjava/lang/String;ILjava/lang/String;)V
+    return p0
+    :cond_54
+    :goto_54
+    return v0
+.end method
+
+.method public static m0(Landroid/view/View;I)V
+    .registers 3
+
+    if-nez p0, :cond_3
+    return-void
+    :cond_3
+    :try_start_3
+    invoke-virtual {p0, p1}, Landroid/view/View;->setAccessibilityTraversalBefore(I)V
+    :try_end_6
+    .catchall {:try_start_3 .. :try_end_6} :catchall_7
+    goto :goto_13
+    :catchall_7
+    move-exception p0
+    const-string p1, "setAccessibilityTraversalBefore error = "
+    invoke-static {p1}, Lhy;->M(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object p1
+    const-string v0, "InstallAccessibilityUtils"
+    invoke-static {p0, p1, v0}, Lhy;->b1(Ljava/lang/Throwable;Ljava/lang/StringBuilder;Ljava/lang/String;)V
+    :goto_13
+    return-void
+.end method
+
+.method public static n()Ljava/lang/String;
+    .registers 4
+
+    sget-object v0, Lvt1;->d:Ljava/lang/String;
+    if-nez v0, :cond_2f
+    const-string v0, "msc.sys.country"
+    const-string v1, ""
+    invoke-static {v0, v1}, Landroid/os/SystemProperties;->get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    const-string v2, "ZT"
+    invoke-virtual {v2, v0}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+    move-result v2
+    if-eqz v2, :cond_21
+    const-string v2, "hbc.region"
+    invoke-static {v2, v1}, Landroid/os/SystemProperties;->get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v2
+    invoke-virtual {v2}, Ljava/lang/String;->isEmpty()Z
+    move-result v3
+    if-nez v3, :cond_21
+    move-object v0, v2
+    :cond_21
+    invoke-static {v0}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    move-result v2
+    if-eqz v2, :cond_2d
+    const-string v0, "ro.hw.country"
+    invoke-static {v0, v1}, Landroid/os/SystemProperties;->get(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    :cond_2d
+    sput-object v0, Lvt1;->d:Ljava/lang/String;
+    :cond_2f
+    sget-object v0, Lvt1;->d:Ljava/lang/String;
+    return-object v0
+.end method
+
+.method public static n0(Landroid/content/Context;Z)V
+    .registers 3
+
+    if-nez p0, :cond_3
+    return-void
+    :cond_3
+    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+    move-result-object p0
+    if-eqz p1, :cond_c
+    const-string p1, "1"
+    goto :goto_e
+    :cond_c
+    const-string p1, "0"
+    :goto_e
+    const-string v0, "appUninstallCheck"
+    invoke-static {p0, v0, p1}, Landroid/provider/Settings$Secure;->putString(Landroid/content/ContentResolver;Ljava/lang/String;Ljava/lang/String;)Z
+    return-void
+.end method
+
+.method public static o()Ljava/lang/String;
+    .registers 9
+    .annotation build Landroid/annotation/SuppressLint;
+        value = {
+            "DefaultLocale"
+        }
+    .end annotation
+
+    :try_start_0
+    invoke-static {}, Ljava/util/Calendar;->getInstance()Ljava/util/Calendar;
+    move-result-object v0
+    const/4 v1, 0x6
+    invoke-virtual {v0, v1}, Ljava/util/Calendar;->get(I)I
+    move-result v2
+    invoke-virtual {v0, v1, v2}, Ljava/util/Calendar;->set(II)V
+    const/4 v1, 0x1
+    invoke-virtual {v0, v1}, Ljava/util/Calendar;->get(I)I
+    move-result v2
+    const/4 v3, 0x2
+    invoke-virtual {v0, v3}, Ljava/util/Calendar;->get(I)I
+    move-result v4
+    add-int/2addr v4, v1
+    const/4 v5, 0x5
+    invoke-virtual {v0, v5}, Ljava/util/Calendar;->get(I)I
+    move-result v5
+    const/16 v6, 0xb
+    invoke-virtual {v0, v6}, Ljava/util/Calendar;->get(I)I
+    move-result v0
+    const-string v6, "%04d%02d%02d%02d"
+    const/4 v7, 0x4
+    new-array v7, v7, [Ljava/lang/Object;
+    const/4 v8, 0x0
+    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v2
+    aput-object v2, v7, v8
+    invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v2
+    aput-object v2, v7, v1
+    invoke-static {v5}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v1
+    aput-object v1, v7, v3
+    const/4 v1, 0x3
+    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v0
+    aput-object v0, v7, v1
+    invoke-static {v6, v7}, Ljava/lang/String;->format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object v0
+    :try_end_45
+    .catchall {:try_start_0 .. :try_end_45} :catchall_46
+    return-object v0
+    :catchall_46
+    move-exception v0
+    const-string v1, "CollectTimeUtils"
+    const-string v2, "getCurrentHourTimes() error="
+    invoke-static {v1, v2, v0}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    const-string v0, ""
+    return-object v0
+.end method
+
+.method public static o0(Landroid/view/Window;Landroid/view/View;II)V
+    .registers 9
+
+    const-string v0, "InstallBlurViewUtils"
+    if-nez p0, :cond_5
+    return-void
+    :cond_5
+    :try_start_5
+    invoke-static {}, Lcom/hihonor/android/view/WindowManagerEx;->getBlurFeatureEnabled()Z
+    move-result v1
+    new-instance v2, Ljava/lang/StringBuilder;
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v3, "setDialogBlurView enableBlur ="
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v2
+    invoke-static {v0, v2}, Lyu1;->i(Ljava/lang/String;Ljava/lang/String;)V
+    if-eqz v1, :cond_33
+    invoke-virtual {p0}, Landroid/view/Window;->getAttributes()Landroid/view/WindowManager$LayoutParams;
+    move-result-object v2
+    new-instance v3, Lcom/hihonor/android/view/WindowManagerEx$LayoutParamsEx;
+    invoke-direct {v3, v2}, Lcom/hihonor/android/view/WindowManagerEx$LayoutParamsEx;-><init>(Landroid/view/WindowManager$LayoutParams;)V
+    const/high16 v4, 0x4000000
+    invoke-virtual {v3, v4}, Lcom/hihonor/android/view/WindowManagerEx$LayoutParamsEx;->addHwFlags(I)V
+    invoke-virtual {v3, p3}, Lcom/hihonor/android/view/WindowManagerEx$LayoutParamsEx;->setBlurStyle(I)V
+    invoke-virtual {p0, v2}, Landroid/view/Window;->setAttributes(Landroid/view/WindowManager$LayoutParams;)V
+    :cond_33
+    if-eqz v1, :cond_49
+    if-eqz p1, :cond_49
+    invoke-virtual {p1, p2}, Landroid/view/View;->setBackgroundResource(I)V
+    const/4 p0, 0x1
+    invoke-static {p1, p0}, Lcom/hihonor/android/view/ViewEx;->setBlurEnabled(Landroid/view/View;Z)V
+    :try_end_3e
+    .catchall {:try_start_5 .. :try_end_3e} :catchall_3f
+    goto :goto_49
+    :catchall_3f
+    move-exception p0
+    const-string p1, "setCustomViewBlur error ="
+    invoke-static {p1}, Lhy;->M(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    move-result-object p1
+    invoke-static {p0, p1, v0}, Lhy;->b1(Ljava/lang/Throwable;Ljava/lang/StringBuilder;Ljava/lang/String;)V
+    :cond_49
+    :goto_49
+    return-void
+.end method
+
+.method public static p()Ljava/lang/String;
+    .registers 8
+    .annotation build Landroid/annotation/SuppressLint;
+        value = {
+            "DefaultLocale"
+        }
+    .end annotation
+
+    :try_start_0
+    invoke-static {}, Ljava/util/Calendar;->getInstance()Ljava/util/Calendar;
+    move-result-object v0
+    const/4 v1, 0x6
+    invoke-virtual {v0, v1}, Ljava/util/Calendar;->get(I)I
+    move-result v2
+    invoke-virtual {v0, v1, v2}, Ljava/util/Calendar;->set(II)V
+    const/4 v1, 0x1
+    invoke-virtual {v0, v1}, Ljava/util/Calendar;->get(I)I
+    move-result v2
+    const/4 v3, 0x2
+    invoke-virtual {v0, v3}, Ljava/util/Calendar;->get(I)I
+    move-result v4
+    add-int/2addr v4, v1
+    const/4 v5, 0x5
+    invoke-virtual {v0, v5}, Ljava/util/Calendar;->get(I)I
+    move-result v0
+    const-string v5, "%04d%02d%02d"
+    const/4 v6, 0x3
+    new-array v6, v6, [Ljava/lang/Object;
+    const/4 v7, 0x0
+    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v2
+    aput-object v2, v6, v7
+    invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v2
+    aput-object v2, v6, v1
+    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v0
+    aput-object v0, v6, v3
+    invoke-static {v5, v6}, Ljava/lang/String;->format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object v0
+    :try_end_38
+    .catchall {:try_start_0 .. :try_end_38} :catchall_39
+    return-object v0
+    :catchall_39
+    move-exception v0
+    const-string v1, "CollectTimeUtils"
+    const-string v2, "getCurrentTimes() error="
+    invoke-static {v1, v2, v0}, Lyu1;->f(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+    const-string v0, ""
+    return-object v0
+.end method
+
+.method public static p0(Landroid/app/Activity;I)V
+    .registers 4
+
+    invoke-virtual {p0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
+    move-result-object v0
+    invoke-virtual {p0, p1}, Landroid/app/Activity;->getColor(I)I
+    move-result v1
+    invoke-virtual {v0, v1}, Landroid/view/Window;->setStatusBarColor(I)V
+    invoke-virtual {p0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
+    move-result-object v0
+    invoke-virtual {p0, p1}, Landroid/app/Activity;->getColor(I)I
+    move-result v1
+    invoke-virtual {v0, v1}, Landroid/view/Window;->setNavigationBarColor(I)V
+    invoke-virtual {p0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
+    move-result-object v0
+    invoke-virtual {v0}, Landroid/view/Window;->getDecorView()Landroid/view/View;
+    move-result-object v0
+    invoke-virtual {p0, p1}, Landroid/app/Activity;->getColor(I)I
+    move-result p0
+    invoke-virtual {v0, p0}, Landroid/view/View;->setBackgroundColor(I)V
+    return-void
+.end method
+
+.method public static q(Landroid/content/Context;)I
+    .registers 3
+
+    new-instance v0, Ljava/lang/StringBuilder;
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+    move-result-object v1
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v1, "_preferences"
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    const/4 v1, 0x0
+    invoke-virtual {p0, v0, v1}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+    move-result-object p0
+    const-string v0, "theme"
+    const-string v1, ""
+    invoke-interface {p0, v0, v1}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object p0
+    const-string v0, "AppThemeMagicDark"
+    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result p0
+    if-eqz p0, :cond_2e
+    const p0, 0x20601b2
+    return p0
+    :cond_2e
+    const p0, 0x20601ae
+    return p0
+.end method
+
+.method public static q0(Landroid/app/Activity;Z)V
+    .registers 5
+
+    invoke-virtual {p0}, Landroid/app/Activity;->isInMultiWindowMode()Z
+    move-result v0
+    new-instance v1, Ljava/lang/StringBuilder;
+    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v2, "setStatusNavigationBarVisible() isInMultiWindowMode="
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+    const-string v2, ",isFullScreen="
+    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1, p1}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v1
+    const-string v2, "StatusBarUtils"
+    invoke-static {v2, v1}, Lyu1;->i(Ljava/lang/String;Ljava/lang/String;)V
+    if-eqz v0, :cond_25
+    return-void
+    :cond_25
+    invoke-virtual {p0}, Landroid/app/Activity;->getResources()Landroid/content/res/Resources;
+    move-result-object v0
+    invoke-virtual {v0}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
+    move-result-object v0
+    iget v0, v0, Landroid/content/res/Configuration;->orientation:I
+    const/16 v1, 0x400
+    if-eqz p1, :cond_3e
+    const/4 p1, 0x2
+    if-ne v0, p1, :cond_3e
+    invoke-virtual {p0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
+    move-result-object p0
+    invoke-virtual {p0, v1}, Landroid/view/Window;->addFlags(I)V
+    goto :goto_45
+    :cond_3e
+    invoke-virtual {p0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
+    move-result-object p0
+    invoke-virtual {p0, v1}, Landroid/view/Window;->clearFlags(I)V
+    :goto_45
+    return-void
+.end method
+
+.method public static r(JZ)Ljava/lang/String;
+    .registers 6
+
+    new-instance v0, Ljava/lang/StringBuilder;
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v1, "getDownNumFormattedStr() count="
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, p0, p1}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    const-string v1, " isAddBlank="
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, p2}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    const-string v1, "TAG"
+    invoke-static {v1, v0}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {}, Ljava/util/Locale;->getDefault()Ljava/util/Locale;
+    move-result-object v0
+    sget-object v2, Landroid/icu/text/CompactDecimalFormat$CompactStyle;->SHORT:Landroid/icu/text/CompactDecimalFormat$CompactStyle;
+    invoke-static {v0, v2}, Landroid/icu/text/CompactDecimalFormat;->getInstance(Ljava/util/Locale;Landroid/icu/text/CompactDecimalFormat$CompactStyle;)Landroid/icu/text/CompactDecimalFormat;
+    move-result-object v0
+    invoke-virtual {v0, p0, p1}, Landroid/icu/text/CompactDecimalFormat;->format(J)Ljava/lang/String;
+    move-result-object p0
+    if-nez p2, :cond_2f
+    return-object p0
+    :cond_2f
+    new-instance p1, Ljava/lang/StringBuilder;
+    invoke-direct {p1}, Ljava/lang/StringBuilder;-><init>()V
+    const-string p2, "getDownNumFormattedStr() numFormattedStr="
+    invoke-virtual {p1, p2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p1
+    invoke-static {v1, p1}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    const-string p1, "(?<=[A-Za-z])(?=[0-9])|(?<=[0-9])(?=[A-Za-z])"
+    const-string p2, " "
+    invoke-virtual {p0, p1, p2}, Ljava/lang/String;->replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object p0
+    return-object p0
+.end method
+
+.method public static r0(Landroid/app/Activity;)V
+    .registers 4
+
+    invoke-static {}, Lbu1;->B()Z
+    move-result v0
+    if-nez v0, :cond_39
+    invoke-static {}, Lbu1;->l()Z
+    move-result v0
+    if-eqz v0, :cond_d
+    goto :goto_39
+    :cond_d
+    invoke-virtual {p0}, Landroid/app/Activity;->isInMultiWindowMode()Z
+    move-result v0
+    const-string v1, "setStatusNavigationBarVisible() isInMultiWindowMode="
+    const-string v2, "StatusBarUtils"
+    invoke-static {v1, v0, v2}, Lhy;->D0(Ljava/lang/String;ZLjava/lang/String;)V
+    if-eqz v0, :cond_1b
+    goto :goto_39
+    :cond_1b
+    invoke-virtual {p0}, Landroid/app/Activity;->getResources()Landroid/content/res/Resources;
+    move-result-object v0
+    invoke-virtual {v0}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
+    move-result-object v0
+    iget v0, v0, Landroid/content/res/Configuration;->orientation:I
+    const/4 v1, 0x2
+    const/16 v2, 0x400
+    if-ne v0, v1, :cond_32
+    invoke-virtual {p0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
+    move-result-object p0
+    invoke-virtual {p0, v2}, Landroid/view/Window;->addFlags(I)V
+    goto :goto_39
+    :cond_32
+    invoke-virtual {p0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
+    move-result-object p0
+    invoke-virtual {p0, v2}, Landroid/view/Window;->clearFlags(I)V
+    :cond_39
+    :goto_39
+    return-void
+.end method
+
+.method public static s(Landroid/content/Context;J)Ljava/lang/String;
+    .registers 13
+
+    new-instance v0, Ljava/lang/StringBuilder;
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v1, "getDownloadSize()  count="
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0, p1, p2}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    const-string v1, "DisplayUtils"
+    invoke-static {v1, v0}, Lyu1;->c(Ljava/lang/String;Ljava/lang/String;)V
+    new-instance v0, Landroid/text/SpannableStringBuilder;
+    invoke-direct {v0}, Landroid/text/SpannableStringBuilder;-><init>()V
+    invoke-static {}, Lbu1;->d()Ljava/lang/String;
+    move-result-object v1
+    const-string v2, "zh"
+    invoke-virtual {v2, v1}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+    move-result v1
+    const-string v2, "<"
+    const-wide/16 v3, 0x2710
+    const/4 v5, 0x1
+    if-eqz v1, :cond_a3
+    cmp-long v1, p1, v3
+    const v3, 0x7f110033
+    const/16 v4, 0x21
+    const-string v6, ""
+    const/4 v7, 0x0
+    if-gez v1, :cond_51
+    invoke-virtual {v0, v2}, Landroid/text/SpannableStringBuilder;->append(Ljava/lang/CharSequence;)Landroid/text/SpannableStringBuilder;
+    move-result-object p1
+    invoke-static {v5}, Ljava/lang/String;->valueOf(I)Ljava/lang/String;
+    move-result-object p2
+    invoke-virtual {p1, p2}, Landroid/text/SpannableStringBuilder;->append(Ljava/lang/CharSequence;)Landroid/text/SpannableStringBuilder;
+    move-result-object p1
+    invoke-virtual {p1, v6}, Landroid/text/SpannableStringBuilder;->append(Ljava/lang/CharSequence;)Landroid/text/SpannableStringBuilder;
+    move-result-object p1
+    invoke-virtual {p0, v3}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+    move-result-object p0
+    invoke-virtual {p1, p0, v7, v4}, Landroid/text/SpannableStringBuilder;->append(Ljava/lang/CharSequence;Ljava/lang/Object;I)Landroid/text/SpannableStringBuilder;
+    goto/16 :goto_c9
+    :cond_51
+    const-wide/32 v1, 0x5f5e100
+    cmp-long v1, p1, v1
+    const/4 v2, 0x4
+    const/4 v5, 0x0
+    if-gez v1, :cond_7d
+    long-to-float p1, p1
+    const p2, 0x461c4000  # 10000.0f
+    div-float/2addr p1, p2
+    new-instance p2, Ljava/math/BigDecimal;
+    float-to-double v8, p1
+    invoke-direct {p2, v8, v9}, Ljava/math/BigDecimal;-><init>(D)V
+    invoke-virtual {p2, v5, v2}, Ljava/math/BigDecimal;->setScale(II)Ljava/math/BigDecimal;
+    move-result-object p1
+    invoke-static {p1}, Lbu1;->D(Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p1
+    invoke-virtual {v0, p1}, Landroid/text/SpannableStringBuilder;->append(Ljava/lang/CharSequence;)Landroid/text/SpannableStringBuilder;
+    move-result-object p1
+    invoke-virtual {p1, v6}, Landroid/text/SpannableStringBuilder;->append(Ljava/lang/CharSequence;)Landroid/text/SpannableStringBuilder;
+    move-result-object p1
+    invoke-virtual {p0, v3}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+    move-result-object p0
+    invoke-virtual {p1, p0, v7, v4}, Landroid/text/SpannableStringBuilder;->append(Ljava/lang/CharSequence;Ljava/lang/Object;I)Landroid/text/SpannableStringBuilder;
+    goto :goto_c9
+    :cond_7d
+    long-to-float p1, p1
+    const p2, 0x4cbebc20  # 1.0E8f
+    div-float/2addr p1, p2
+    new-instance p2, Ljava/math/BigDecimal;
+    float-to-double v8, p1
+    invoke-direct {p2, v8, v9}, Ljava/math/BigDecimal;-><init>(D)V
+    invoke-virtual {p2, v5, v2}, Ljava/math/BigDecimal;->setScale(II)Ljava/math/BigDecimal;
+    move-result-object p1
+    invoke-static {p1}, Lbu1;->D(Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p1
+    invoke-virtual {v0, p1}, Landroid/text/SpannableStringBuilder;->append(Ljava/lang/CharSequence;)Landroid/text/SpannableStringBuilder;
+    move-result-object p1
+    invoke-virtual {p1, v6}, Landroid/text/SpannableStringBuilder;->append(Ljava/lang/CharSequence;)Landroid/text/SpannableStringBuilder;
+    move-result-object p1
+    const p2, 0x7f110034
+    invoke-virtual {p0, p2}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+    move-result-object p0
+    invoke-virtual {p1, p0, v7, v4}, Landroid/text/SpannableStringBuilder;->append(Ljava/lang/CharSequence;Ljava/lang/Object;I)Landroid/text/SpannableStringBuilder;
+    goto :goto_c9
+    :cond_a3
+    const-wide/32 v6, 0xf4240
+    cmp-long p0, p1, v6
+    if-gez p0, :cond_c2
+    cmp-long p0, p1, v3
+    if-gez p0, :cond_ba
+    invoke-virtual {v0, v2}, Landroid/text/SpannableStringBuilder;->append(Ljava/lang/CharSequence;)Landroid/text/SpannableStringBuilder;
+    move-result-object p0
+    invoke-static {v3, v4, v5}, Lvt1;->r(JZ)Ljava/lang/String;
+    move-result-object p1
+    invoke-virtual {p0, p1}, Landroid/text/SpannableStringBuilder;->append(Ljava/lang/CharSequence;)Landroid/text/SpannableStringBuilder;
+    goto :goto_c9
+    :cond_ba
+    invoke-static {p1, p2, v5}, Lvt1;->r(JZ)Ljava/lang/String;
+    move-result-object p0
+    invoke-virtual {v0, p0}, Landroid/text/SpannableStringBuilder;->append(Ljava/lang/CharSequence;)Landroid/text/SpannableStringBuilder;
+    goto :goto_c9
+    :cond_c2
+    invoke-static {p1, p2, v5}, Lvt1;->r(JZ)Ljava/lang/String;
+    move-result-object p0
+    invoke-virtual {v0, p0}, Landroid/text/SpannableStringBuilder;->append(Ljava/lang/CharSequence;)Landroid/text/SpannableStringBuilder;
+    :goto_c9
+    invoke-virtual {v0}, Landroid/text/SpannableStringBuilder;->toString()Ljava/lang/String;
+    move-result-object p0
+    return-object p0
+.end method
+
+.method public static s0(Lcom/hihonor/packageinstaller/hncust/widget/expandable/ExpandableDescribeLayout;Lcom/hihonor/packageinstaller/hncust/widget/expandable/ExpandableTextView;Ljava/lang/CharSequence;Lxn1;)V
+    .registers 7
+
+    const/4 v0, 0x0
+    invoke-virtual {p1, v0}, Landroid/widget/TextView;->setTextDirection(I)V
+    new-instance v0, Lvv1;
+    invoke-direct {v0}, Lvv1;-><init>()V
+    const/4 v1, 0x0
+    const/4 v2, -0x1
+    invoke-virtual {p1, p2, v1, v2, v0}, Lcom/hihonor/packageinstaller/hncust/widget/expandable/ExpandableTextView;->i(Ljava/lang/CharSequence;Landroid/util/SparseBooleanArray;ILandroid/animation/AnimatorListenerAdapter;)V
+    new-instance p1, Lwv1;
+    invoke-direct {p1, p3}, Lwv1;-><init>(Lxn1;)V
+    invoke-virtual {p0, p1}, Lcom/hihonor/packageinstaller/hncust/widget/expandable/ExpandableDescribeLayout;->setExpandableListener(Ldj1;)V
+    return-void
+.end method
+
+.method public static t(Landroid/content/Context;)Ljava/lang/String;
+    .registers 6
+
+    :try_start_0
+    invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+    move-result-object p0
+    new-instance v0, Lorg/json/JSONObject;
+    invoke-direct {v0}, Lorg/json/JSONObject;-><init>()V
+    const-string v1, "titleType"
+    const-string v2, "customTemplate"
+    invoke-virtual {v0, v1, v2}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    new-instance v1, Lorg/json/JSONObject;
+    invoke-direct {v1}, Lorg/json/JSONObject;-><init>()V
+    const-string v2, "passwordTitle"
+    const v3, 0x7f110233
+    invoke-virtual {p0, v3}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
+    move-result-object v4
+    invoke-virtual {v1, v2, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const-string v2, "patternTitle"
+    invoke-virtual {p0, v3}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
+    move-result-object v4
+    invoke-virtual {v1, v2, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const-string v2, "pinTitle"
+    invoke-virtual {p0, v3}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
+    move-result-object v4
+    invoke-virtual {v1, v2, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const-string v2, "faceTitle"
+    invoke-virtual {p0, v3}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
+    move-result-object v4
+    invoke-virtual {v1, v2, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const-string v2, "fingerTitle"
+    const v4, 0x7f110232
+    invoke-virtual {p0, v4}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
+    move-result-object v4
+    invoke-virtual {v1, v2, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const-string v2, "facefingerTitle"
+    invoke-virtual {p0, v3}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
+    move-result-object p0
+    invoke-virtual {v1, v2, p0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const-string p0, "template"
+    invoke-virtual {v0, p0, v1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    invoke-virtual {v0}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
+    move-result-object p0
+    :try_end_5a
+    .catch Lorg/json/JSONException; {:try_start_0 .. :try_end_5a} :catch_5b
+    return-object p0
+    :catch_5b
+    const-string p0, "PwdControlUtil"
+    const-string v0, "Json exception"
+    invoke-static {p0, v0}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    const-string p0, ""
+    return-object p0
+.end method
+
+.method public static t0(Landroid/content/Context;Z)V
+    .registers 7
+
+    invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+    move-result-object v0
+    invoke-virtual {v0}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
+    move-result-object v0
+    check-cast p0, Landroid/app/Activity;
+    invoke-virtual {p0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
+    move-result-object p0
+    invoke-virtual {p0}, Landroid/view/Window;->getDecorView()Landroid/view/View;
+    move-result-object v1
+    iget v2, v0, Landroid/content/res/Configuration;->orientation:I
+    const/4 v3, 0x1
+    if-ne v2, v3, :cond_18
+    goto :goto_19
+    :cond_18
+    const/4 v3, 0x0
+    :goto_19
+    iget v0, v0, Landroid/content/res/Configuration;->uiMode:I
+    and-int/lit8 v0, v0, 0x30
+    const/16 v2, 0x20
+    const/16 v4, 0x400
+    if-eqz p1, :cond_37
+    if-eqz v3, :cond_26
+    goto :goto_37
+    :cond_26
+    if-ne v0, v2, :cond_2e
+    const/16 p1, 0x704
+    invoke-virtual {v1, p1}, Landroid/view/View;->setSystemUiVisibility(I)V
+    goto :goto_33
+    :cond_2e
+    const/16 p1, 0x2704
+    invoke-virtual {v1, p1}, Landroid/view/View;->setSystemUiVisibility(I)V
+    :goto_33
+    invoke-virtual {p0, v4, v4}, Landroid/view/Window;->setFlags(II)V
+    goto :goto_47
+    :cond_37
+    :goto_37
+    if-ne v0, v2, :cond_3f
+    const/16 p1, 0x700
+    invoke-virtual {v1, p1}, Landroid/view/View;->setSystemUiVisibility(I)V
+    goto :goto_44
+    :cond_3f
+    const/16 p1, 0x2700
+    invoke-virtual {v1, p1}, Landroid/view/View;->setSystemUiVisibility(I)V
+    :goto_44
+    invoke-virtual {p0, v4}, Landroid/view/Window;->clearFlags(I)V
+    :goto_47
+    return-void
+.end method
+
+.method public static u()Lcom/google/gson/Gson;
+    .registers 2
+
+    new-instance v0, Lkd0;
+    invoke-direct {v0}, Lkd0;-><init>()V
+    const/4 v1, 0x0
+    iput-boolean v1, v0, Lkd0;->m:Z
+    invoke-virtual {v0}, Lkd0;->a()Lcom/google/gson/Gson;
+    move-result-object v0
+    return-object v0
+.end method
+
+.method public static u0(Landroid/view/View;Ljava/lang/String;)V
+    .registers 3
+
+    new-instance v0, Lpu1;
+    invoke-direct {v0, p1}, Lpu1;-><init>(Ljava/lang/String;)V
+    invoke-virtual {p0, v0}, Landroid/view/View;->setAccessibilityDelegate(Landroid/view/View$AccessibilityDelegate;)V
+    return-void
+.end method
+
+.method public static v(Ljava/lang/String;Ljava/util/List;)Ljv1;
+    .registers 7
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/lang/String;",
+            "Ljava/util/List<",
+            "Lxc1;",
+            ">;)",
+            "Ljv1<",
+            "Ljava/lang/StringBuilder;",
+            "Ljava/util/List<",
+            "Lxc1;",
+            ">;>;"
+        }
+    .end annotation
+
+    new-instance v0, Ljava/lang/StringBuilder;
+    invoke-direct {v0, p0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    new-instance p0, Ljava/util/ArrayList;
+    invoke-direct {p0}, Ljava/util/ArrayList;-><init>()V
+    invoke-interface {p1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+    move-result-object p1
+    const/4 v1, 0x0
+    :goto_f
+    invoke-interface {p1}, Ljava/util/Iterator;->hasNext()Z
+    move-result v2
+    if-eqz v2, :cond_40
+    invoke-interface {p1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    move-result-object v2
+    check-cast v2, Lxc1;
+    iget v3, v2, Lxc1;->a:I
+    add-int/2addr v3, v1
+    iget v2, v2, Lxc1;->b:I
+    add-int/2addr v2, v1
+    const-string v4, "“"
+    invoke-virtual {v0, v3, v4}, Ljava/lang/StringBuilder;->insert(ILjava/lang/String;)Ljava/lang/StringBuilder;
+    add-int/lit8 v1, v1, 0x1
+    add-int/lit8 v2, v2, 0x1
+    const-string v4, "”"
+    invoke-virtual {v0, v2, v4}, Ljava/lang/StringBuilder;->insert(ILjava/lang/String;)Ljava/lang/StringBuilder;
+    add-int/lit8 v1, v1, 0x1
+    new-instance v4, Lxc1;
+    invoke-direct {v4}, Lxc1;-><init>()V
+    iput v3, v4, Lxc1;->a:I
+    add-int/lit8 v2, v2, 0x1
+    iput v2, v4, Lxc1;->b:I
+    invoke-virtual {p0, v4}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    goto :goto_f
+    :cond_40
+    new-instance p1, Ljv1;
+    invoke-direct {p1, v0, p0}, Ljv1;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
+    return-object p1
+.end method
+
+.method public static v0(Landroid/content/Context;I)V
+    .registers 2
+
+    if-nez p0, :cond_3
+    return-void
+    :cond_3
+    invoke-virtual {p0, p1}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+    move-result-object p1
+    invoke-static {p0, p1}, Lvt1;->w0(Landroid/content/Context;Ljava/lang/String;)V
+    return-void
+.end method
+
+.method public static w(Landroid/content/Context;Z)I
+    .registers 5
+
+    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+    move-result-object p0
+    const-string v0, "app_market_service_mode"
+    const/4 v1, 0x1
+    invoke-static {p0, v0, v1}, Landroid/provider/Settings$Global;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
+    move-result p0
+    const-string v0, "getAppMarketServiceMode() serviceMode="
+    const-string v2, "AppMarketInteractionUtil"
+    invoke-static {v0, p0, v2}, Lhy;->q0(Ljava/lang/String;ILjava/lang/String;)V
+    const/4 v0, 0x2
+    if-ne p0, v0, :cond_16
+    return v0
+    :cond_16
+    if-eqz p1, :cond_1a
+    const/4 p0, 0x3
+    return p0
+    :cond_1a
+    return v1
+.end method
+
+.method public static w0(Landroid/content/Context;Ljava/lang/String;)V
+    .registers 3
+
+    if-nez p0, :cond_3
+    return-void
+    :cond_3
+    const/4 v0, 0x0
+    invoke-static {p0, p1, v0}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+    move-result-object p0
+    invoke-static {}, Lbu1;->q()Z
+    move-result p1
+    if-eqz p1, :cond_12
+    invoke-static {p0}, Lvt1;->B0(Landroid/widget/Toast;)V
+    goto :goto_15
+    :cond_12
+    invoke-static {p0}, Lvt1;->A0(Landroid/widget/Toast;)V
+    :goto_15
+    return-void
+.end method
+
+.method public static x(Ljava/lang/String;)Ljava/lang/String;
+    .registers 4
+
+    new-instance v0, Ljava/lang/StringBuilder;
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-static {p0}, Lxv0;->o0(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object p0
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string p0, ","
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v1
+    invoke-virtual {v0, v1, v2}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    const-string p0, ";"
+    invoke-virtual {v0, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object p0
+    const-string v0, "SettingUtils"
+    invoke-static {v0, p0}, Lyu1;->c(Ljava/lang/String;Ljava/lang/String;)V
+    return-object p0
+.end method
+
+.method public static x0(Landroid/content/Context;Lnv1;)V
+    .registers 9
+
+    move-object v0, p1
+    check-cast v0, Lmv1;
+    invoke-virtual {v0}, Lmv1;->b()V
+    new-instance v0, Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;
+    invoke-direct {v0, p0}, Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;-><init>(Landroid/content/Context;)V
+    new-instance v1, Ljava/util/ArrayList;
+    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
+    sget-object v2, Lcom/hihonor/android/coauth/fusion/FusionAuthType;->FINGERPRINT:Lcom/hihonor/android/coauth/fusion/FusionAuthType;
+    invoke-virtual {v1, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    sget-object v2, Lcom/hihonor/android/coauth/fusion/FusionAuthType;->PIN:Lcom/hihonor/android/coauth/fusion/FusionAuthType;
+    invoke-virtual {v1, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    invoke-virtual {v0, v1}, Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;->setAuthType(Ljava/util/List;)Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;
+    new-instance v1, Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;
+    invoke-direct {v1}, Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;-><init>()V
+    :try_start_22
+    invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+    move-result-object p0
+    new-instance v2, Lorg/json/JSONObject;
+    invoke-direct {v2}, Lorg/json/JSONObject;-><init>()V
+    const-string v3, "titleType"
+    const-string v4, "customTemplate"
+    invoke-virtual {v2, v3, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    new-instance v3, Lorg/json/JSONObject;
+    invoke-direct {v3}, Lorg/json/JSONObject;-><init>()V
+    const-string v4, "passwordTitle"
+    const v5, 0x7f1101ba
+    invoke-virtual {p0, v5}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
+    move-result-object v6
+    invoke-virtual {v3, v4, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const-string v4, "patternTitle"
+    invoke-virtual {p0, v5}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
+    move-result-object v6
+    invoke-virtual {v3, v4, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const-string v4, "pinTitle"
+    invoke-virtual {p0, v5}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
+    move-result-object v6
+    invoke-virtual {v3, v4, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const-string v4, "faceTitle"
+    invoke-virtual {p0, v5}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
+    move-result-object v6
+    invoke-virtual {v3, v4, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const-string v4, "fingerTitle"
+    const v6, 0x7f1101bb
+    invoke-virtual {p0, v6}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
+    move-result-object v6
+    invoke-virtual {v3, v4, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const-string v4, "facefingerTitle"
+    invoke-virtual {p0, v5}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
+    move-result-object p0
+    invoke-virtual {v3, v4, p0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const-string p0, "template"
+    invoke-virtual {v2, p0, v3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    invoke-virtual {v2}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
+    move-result-object p0
+    :try_end_7c
+    .catch Lorg/json/JSONException; {:try_start_22 .. :try_end_7c} :catch_7d
+    goto :goto_86
+    :catch_7d
+    const-string p0, "PwdControlUtil"
+    const-string v2, "Json exception"
+    invoke-static {p0, v2}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    const-string p0, ""
+    :goto_86
+    invoke-virtual {v1, p0}, Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;->setTitle(Ljava/lang/String;)Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;
+    move-result-object p0
+    invoke-virtual {p0}, Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;->setEnableGaussianBlur()Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;
+    move-result-object p0
+    invoke-virtual {p0}, Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;->build()Lcom/hihonor/android/coauth/fusion/UiConfig;
+    move-result-object p0
+    invoke-virtual {v0, p0}, Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;->setUiConfig(Lcom/hihonor/android/coauth/fusion/UiConfig;)Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;
+    invoke-static {}, Lcom/hihonor/android/coauth/fusion/FusionAuth;->getInstance()Lcom/hihonor/android/coauth/fusion/FusionAuth;
+    move-result-object p0
+    invoke-virtual {v0}, Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;->build()Lcom/hihonor/android/coauth/fusion/FusionAuthContext;
+    move-result-object v0
+    new-instance v1, Lmt1;
+    invoke-direct {v1, p1}, Lmt1;-><init>(Lnv1;)V
+    invoke-virtual {p0, v0, v1}, Lcom/hihonor/android/coauth/fusion/FusionAuth;->fusionAuth(Lcom/hihonor/android/coauth/fusion/FusionAuthContext;Lcom/hihonor/android/coauth/fusion/FusionAuth$FusionAuthCallback;)V
+    return-void
+.end method
+
+.method public static y(Ljava/io/File;IJLjava/lang/String;)Lxt1;
+    .registers 21
+
+    move/from16 v0, p1
+    move-wide/from16 v1, p2
+    move-object/from16 v3, p4
+    invoke-virtual/range {p0 .. p0}, Ljava/io/File;->length()J
+    move-result-wide v4
+    add-long v6, v4, v1
+    const-wide/16 v8, 0x1
+    sub-long/2addr v6, v8
+    div-long/2addr v6, v1
+    long-to-int v6, v6
+    new-instance v7, Ljava/lang/StringBuilder;
+    invoke-direct {v7}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v8, "getSliceFile: packageName is "
+    invoke-virtual {v7, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v7, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v8, ", fileSize:"
+    invoke-virtual {v7, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v7, v4, v5}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    const-string v8, ", singleFileSize is "
+    const-string v9, ", sliceSeq:"
+    invoke-static {v7, v8, v1, v2, v9}, Lhy;->O0(Ljava/lang/StringBuilder;Ljava/lang/String;JLjava/lang/String;)V
+    invoke-virtual {v7, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    const-string v8, ", totalChunks is "
+    invoke-virtual {v7, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v7, v6}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v7}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v7
+    const-string v8, "AppMarketInteractionUtil"
+    invoke-static {v8, v7}, Lyu1;->i(Ljava/lang/String;Ljava/lang/String;)V
+    const/4 v7, 0x0
+    move v9, v7
+    :goto_43
+    if-ge v9, v6, :cond_1b9
+    int-to-long v10, v9
+    mul-long/2addr v10, v1
+    add-long v12, v10, v1
+    invoke-static {v4, v5, v12, v13}, Ljava/lang/Math;->min(JJ)J
+    move-result-wide v12
+    if-ne v9, v0, :cond_1b3
+    const-string v1, "writeFile: packageName is "
+    const/4 v2, 0x1
+    :try_start_52
+    new-instance v4, Ljava/lang/StringBuilder;
+    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-virtual {v4, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v5, ", start is "
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, v10, v11}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    const-string v5, ", end is "
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, v12, v13}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v4
+    invoke-static {v8, v4}, Lyu1;->i(Ljava/lang/String;Ljava/lang/String;)V
+    const-string v4, "SHA-256"
+    invoke-static {v4}, Ljava/security/MessageDigest;->getInstance(Ljava/lang/String;)Ljava/security/MessageDigest;
+    move-result-object v4
+    new-instance v5, Ljava/io/RandomAccessFile;
+    const-string v6, "r"
+    move-object/from16 v14, p0
+    invoke-direct {v5, v14, v6}, Ljava/io/RandomAccessFile;-><init>(Ljava/io/File;Ljava/lang/String;)V
+    :try_end_83
+    .catchall {:try_start_52 .. :try_end_83} :catchall_165
+    :try_start_83
+    new-instance v6, Ljava/lang/StringBuilder;
+    invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v9, "/data/misc/installer"
+    invoke-virtual {v6, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    sget-object v9, Ljava/io/File;->separator:Ljava/lang/String;
+    invoke-virtual {v6, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v14, "HnPackageInstaller"
+    invoke-virtual {v6, v14}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v6, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v9, "slice"
+    invoke-virtual {v6, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v6
+    new-instance v9, Ljava/io/File;
+    new-instance v14, Ljava/lang/StringBuilder;
+    invoke-direct {v14}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-virtual {v14, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v14, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v14}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    invoke-direct {v9, v6, v0}, Ljava/io/File;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_b7
+    .catchall {:try_start_83 .. :try_end_b7} :catchall_163
+    :try_start_b7
+    invoke-virtual {v9}, Ljava/io/File;->getParentFile()Ljava/io/File;
+    move-result-object v0
+    if-eqz v0, :cond_cc
+    invoke-virtual {v9}, Ljava/io/File;->getParentFile()Ljava/io/File;
+    move-result-object v0
+    invoke-static {v0}, Lvt1;->c(Ljava/io/File;)Z
+    move-result v0
+    if-nez v0, :cond_cc
+    const-string v0, "Failed to create directory with permissions"
+    invoke-static {v8, v0}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    :cond_cc
+    invoke-virtual {v9}, Ljava/io/File;->exists()Z
+    move-result v0
+    if-eqz v0, :cond_d5
+    invoke-virtual {v9}, Ljava/io/File;->delete()Z
+    :cond_d5
+    new-instance v6, Ljava/io/RandomAccessFile;
+    const-string v0, "rw"
+    invoke-direct {v6, v9, v0}, Ljava/io/RandomAccessFile;-><init>(Ljava/io/File;Ljava/lang/String;)V
+    :try_end_dc
+    .catchall {:try_start_b7 .. :try_end_dc} :catchall_160
+    const/16 v0, 0x400
+    :try_start_de
+    new-array v0, v0, [B
+    invoke-virtual {v5, v10, v11}, Ljava/io/RandomAccessFile;->seek(J)V
+    :goto_e3
+    invoke-virtual {v5, v0}, Ljava/io/RandomAccessFile;->read([B)I
+    move-result v10
+    const/4 v11, -0x1
+    if-eq v10, v11, :cond_f9
+    invoke-virtual {v5}, Ljava/io/RandomAccessFile;->getFilePointer()J
+    move-result-wide v14
+    cmp-long v11, v14, v12
+    if-gtz v11, :cond_f9
+    invoke-virtual {v6, v0, v7, v10}, Ljava/io/RandomAccessFile;->write([BII)V
+    invoke-virtual {v4, v0, v7, v10}, Ljava/security/MessageDigest;->update([BII)V
+    goto :goto_e3
+    :cond_f9
+    invoke-virtual {v5}, Ljava/io/RandomAccessFile;->getFilePointer()J
+    move-result-wide v10
+    invoke-virtual {v4}, Ljava/security/MessageDigest;->digest()[B
+    move-result-object v0
+    new-instance v4, Ljava/lang/StringBuilder;
+    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
+    array-length v12, v0
+    move v13, v7
+    :goto_108
+    if-ge v13, v12, :cond_120
+    aget-byte v14, v0, v13
+    new-array v15, v2, [Ljava/lang/Object;
+    invoke-static {v14}, Ljava/lang/Byte;->valueOf(B)Ljava/lang/Byte;
+    move-result-object v14
+    aput-object v14, v15, v7
+    const-string v14, "%02x"
+    invoke-static {v14, v15}, Ljava/lang/String;->format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object v14
+    invoke-virtual {v4, v14}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    add-int/lit8 v13, v13, 0x1
+    goto :goto_108
+    :cond_120
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    new-instance v4, Ljava/lang/StringBuilder;
+    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-virtual {v4, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v12, ", endPointer is "
+    invoke-virtual {v4, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, v10, v11}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    const-string v10, ", SHA256: "
+    invoke-virtual {v4, v10}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v4
+    invoke-static {v8, v4}, Lyu1;->i(Ljava/lang/String;Ljava/lang/String;)V
+    new-instance v4, Lxt1;
+    invoke-direct {v4, v9, v0}, Lxt1;-><init>(Ljava/io/File;Ljava/lang/String;)V
+    :try_end_14b
+    .catchall {:try_start_de .. :try_end_14b} :catchall_15e
+    invoke-static {v5}, Lxv0;->o(Ljava/io/Closeable;)V
+    invoke-static {v6}, Lxv0;->o(Ljava/io/Closeable;)V
+    invoke-virtual {v9}, Ljava/io/File;->exists()Z
+    move-result v0
+    if-eqz v0, :cond_19c
+    invoke-virtual {v9, v2, v7}, Ljava/io/File;->setReadable(ZZ)Z
+    invoke-virtual {v9, v2, v7}, Ljava/io/File;->setWritable(ZZ)Z
+    goto :goto_19c
+    :catchall_15e
+    move-exception v0
+    goto :goto_169
+    :catchall_160
+    move-exception v0
+    const/4 v6, 0x0
+    goto :goto_169
+    :catchall_163
+    move-exception v0
+    goto :goto_167
+    :catchall_165
+    move-exception v0
+    const/4 v5, 0x0
+    :goto_167
+    const/4 v6, 0x0
+    const/4 v9, 0x0
+    :goto_169
+    :try_start_169
+    new-instance v4, Ljava/lang/StringBuilder;
+    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-virtual {v4, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v1, ", e is "
+    invoke-virtual {v4, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
+    move-result-object v0
+    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    invoke-static {v8, v0}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    :try_end_187
+    .catchall {:try_start_169 .. :try_end_187} :catchall_19d
+    invoke-static {v5}, Lxv0;->o(Ljava/io/Closeable;)V
+    invoke-static {v6}, Lxv0;->o(Ljava/io/Closeable;)V
+    if-eqz v9, :cond_19b
+    invoke-virtual {v9}, Ljava/io/File;->exists()Z
+    move-result v0
+    if-eqz v0, :cond_19b
+    invoke-virtual {v9, v2, v7}, Ljava/io/File;->setReadable(ZZ)Z
+    invoke-virtual {v9, v2, v7}, Ljava/io/File;->setWritable(ZZ)Z
+    :cond_19b
+    const/4 v4, 0x0
+    :cond_19c
+    :goto_19c
+    return-object v4
+    :catchall_19d
+    move-exception v0
+    invoke-static {v5}, Lxv0;->o(Ljava/io/Closeable;)V
+    invoke-static {v6}, Lxv0;->o(Ljava/io/Closeable;)V
+    if-eqz v9, :cond_1b2
+    invoke-virtual {v9}, Ljava/io/File;->exists()Z
+    move-result v1
+    if-eqz v1, :cond_1b2
+    invoke-virtual {v9, v2, v7}, Ljava/io/File;->setReadable(ZZ)Z
+    invoke-virtual {v9, v2, v7}, Ljava/io/File;->setWritable(ZZ)Z
+    :cond_1b2
+    throw v0
+    :cond_1b3
+    move-object/from16 v14, p0
+    add-int/lit8 v9, v9, 0x1
+    goto/16 :goto_43
+    :cond_1b9
+    const/4 v0, 0x0
+    return-object v0
+.end method
+
+.method public static y0(Landroid/content/Context;Lnv1;Ljava/lang/String;)V
+    .registers 5
+
+    if-nez p0, :cond_3
+    return-void
+    :cond_3
+    if-eqz p1, :cond_8
+    invoke-interface {p1}, Lnv1;->b()V
+    :cond_8
+    if-nez p2, :cond_c
+    const-string p2, ""
+    :cond_c
+    new-instance v0, Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;
+    invoke-direct {v0, p0}, Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;-><init>(Landroid/content/Context;)V
+    new-instance p0, Ljava/util/ArrayList;
+    invoke-direct {p0}, Ljava/util/ArrayList;-><init>()V
+    sget-object v1, Lcom/hihonor/android/coauth/fusion/FusionAuthType;->FINGERPRINT:Lcom/hihonor/android/coauth/fusion/FusionAuthType;
+    invoke-virtual {p0, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    sget-object v1, Lcom/hihonor/android/coauth/fusion/FusionAuthType;->PIN:Lcom/hihonor/android/coauth/fusion/FusionAuthType;
+    invoke-virtual {p0, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    invoke-virtual {v0, p0}, Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;->setAuthType(Ljava/util/List;)Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;
+    new-instance p0, Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;
+    invoke-direct {p0}, Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;-><init>()V
+    invoke-virtual {p0, p2}, Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;->setTitle(Ljava/lang/String;)Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;
+    move-result-object p0
+    invoke-virtual {p0}, Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;->setEnableGaussianBlur()Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;
+    move-result-object p0
+    invoke-virtual {p0}, Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;->build()Lcom/hihonor/android/coauth/fusion/UiConfig;
+    move-result-object p0
+    invoke-virtual {v0, p0}, Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;->setUiConfig(Lcom/hihonor/android/coauth/fusion/UiConfig;)Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;
+    invoke-static {}, Lcom/hihonor/android/coauth/fusion/FusionAuth;->getInstance()Lcom/hihonor/android/coauth/fusion/FusionAuth;
+    move-result-object p0
+    invoke-virtual {v0}, Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;->build()Lcom/hihonor/android/coauth/fusion/FusionAuthContext;
+    move-result-object p2
+    new-instance v0, Lnt1;
+    invoke-direct {v0, p1}, Lnt1;-><init>(Lnv1;)V
+    invoke-virtual {p0, p2, v0}, Lcom/hihonor/android/coauth/fusion/FusionAuth;->fusionAuth(Lcom/hihonor/android/coauth/fusion/FusionAuthContext;Lcom/hihonor/android/coauth/fusion/FusionAuth$FusionAuthCallback;)V
+    return-void
+.end method
+
+.method public static z(Landroid/content/Context;I)Ljava/lang/String;
+    .registers 2
+
+    :try_start_0
+    invoke-virtual {p0, p1}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+    move-result-object p0
+    :try_end_4
+    .catch Landroid/content/res/Resources$NotFoundException; {:try_start_0 .. :try_end_4} :catch_5
+    return-object p0
+    :catch_5
+    const-string p0, "ResourcesUtils"
+    const-string p1, "getStringByRes NotFoundException."
+    invoke-static {p0, p1}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    const-string p0, ""
+    return-object p0
+.end method
+
+.method public static z0(Landroid/content/Context;ZLyt1;)V
+    .registers 16
+
+    invoke-interface {p2}, Lyt1;->b()V
+    new-instance v0, Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;
+    invoke-direct {v0, p0}, Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;-><init>(Landroid/content/Context;)V
+    new-instance v1, Ljava/util/ArrayList;
+    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
+    sget-object v2, Lcom/hihonor/android/coauth/fusion/FusionAuthType;->FINGERPRINT:Lcom/hihonor/android/coauth/fusion/FusionAuthType;
+    invoke-virtual {v1, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    sget-object v2, Lcom/hihonor/android/coauth/fusion/FusionAuthType;->PIN:Lcom/hihonor/android/coauth/fusion/FusionAuthType;
+    invoke-virtual {v1, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    sget-object v2, Lcom/hihonor/android/coauth/fusion/FusionAuthType;->FACE:Lcom/hihonor/android/coauth/fusion/FusionAuthType;
+    invoke-virtual {v1, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    invoke-virtual {v0, v1}, Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;->setAuthType(Ljava/util/List;)Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;
+    const v1, 0x7f110133
+    :try_start_22
+    invoke-virtual {p0, v1}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+    move-result-object v1
+    new-instance v2, Lorg/json/JSONObject;
+    invoke-direct {v2}, Lorg/json/JSONObject;-><init>()V
+    const-string v3, "titleType"
+    const-string v4, "customTemplate"
+    invoke-virtual {v2, v3, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    new-instance v3, Lorg/json/JSONObject;
+    invoke-direct {v3}, Lorg/json/JSONObject;-><init>()V
+    :try_end_37
+    .catch Lorg/json/JSONException; {:try_start_22 .. :try_end_37} :catch_fa
+    const-string v4, "facefingerTitle"
+    const-string v5, "fingerTitle"
+    const-string v6, "faceTitle"
+    const-string v7, "pinTitle"
+    const-string v8, "patternTitle"
+    const-string v9, "passwordTitle"
+    const/4 v10, 0x0
+    const/4 v11, 0x1
+    if-eqz p1, :cond_9c
+    const p1, 0x7f11017a
+    :try_start_4a
+    new-array v12, v11, [Ljava/lang/Object;
+    aput-object v1, v12, v10
+    invoke-virtual {p0, p1, v12}, Landroid/content/Context;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p1
+    invoke-virtual {v3, v9, p1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const p1, 0x7f11017c
+    new-array v9, v11, [Ljava/lang/Object;
+    aput-object v1, v9, v10
+    invoke-virtual {p0, p1, v9}, Landroid/content/Context;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p1
+    invoke-virtual {v3, v8, p1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const p1, 0x7f11017e
+    new-array v8, v11, [Ljava/lang/Object;
+    aput-object v1, v8, v10
+    invoke-virtual {p0, p1, v8}, Landroid/content/Context;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p1
+    invoke-virtual {v3, v7, p1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const p1, 0x7f110174
+    new-array v7, v11, [Ljava/lang/Object;
+    aput-object v1, v7, v10
+    invoke-virtual {p0, p1, v7}, Landroid/content/Context;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p1
+    invoke-virtual {v3, v6, p1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const p1, 0x7f110178
+    new-array v6, v11, [Ljava/lang/Object;
+    aput-object v1, v6, v10
+    invoke-virtual {p0, p1, v6}, Landroid/content/Context;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p1
+    invoke-virtual {v3, v5, p1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const p1, 0x7f110176
+    new-array v5, v11, [Ljava/lang/Object;
+    aput-object v1, v5, v10
+    invoke-virtual {p0, p1, v5}, Landroid/content/Context;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p0
+    invoke-virtual {v3, v4, p0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    goto :goto_f0
+    :cond_9c
+    const p1, 0x7f110179
+    new-array v12, v11, [Ljava/lang/Object;
+    aput-object v1, v12, v10
+    invoke-virtual {p0, p1, v12}, Landroid/content/Context;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p1
+    invoke-virtual {v3, v9, p1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const p1, 0x7f11017b
+    new-array v9, v11, [Ljava/lang/Object;
+    aput-object v1, v9, v10
+    invoke-virtual {p0, p1, v9}, Landroid/content/Context;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p1
+    invoke-virtual {v3, v8, p1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const p1, 0x7f11017d
+    new-array v8, v11, [Ljava/lang/Object;
+    aput-object v1, v8, v10
+    invoke-virtual {p0, p1, v8}, Landroid/content/Context;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p1
+    invoke-virtual {v3, v7, p1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const p1, 0x7f110173
+    new-array v7, v11, [Ljava/lang/Object;
+    aput-object v1, v7, v10
+    invoke-virtual {p0, p1, v7}, Landroid/content/Context;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p1
+    invoke-virtual {v3, v6, p1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const p1, 0x7f110177
+    new-array v6, v11, [Ljava/lang/Object;
+    aput-object v1, v6, v10
+    invoke-virtual {p0, p1, v6}, Landroid/content/Context;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p1
+    invoke-virtual {v3, v5, p1}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const p1, 0x7f110175
+    new-array v5, v11, [Ljava/lang/Object;
+    aput-object v1, v5, v10
+    invoke-virtual {p0, p1, v5}, Landroid/content/Context;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
+    move-result-object p0
+    invoke-virtual {v3, v4, p0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    :goto_f0
+    const-string p0, "template"
+    invoke-virtual {v2, p0, v3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    invoke-virtual {v2}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
+    move-result-object p0
+    :try_end_f9
+    .catch Lorg/json/JSONException; {:try_start_4a .. :try_end_f9} :catch_fa
+    goto :goto_103
+    :catch_fa
+    const-string p0, "AppUninstallPwdAuthUtil"
+    const-string p1, "Json exception"
+    invoke-static {p0, p1}, Lyu1;->e(Ljava/lang/String;Ljava/lang/String;)V
+    const-string p0, ""
+    :goto_103
+    new-instance p1, Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;
+    invoke-direct {p1}, Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;-><init>()V
+    invoke-virtual {p1, p0}, Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;->setTitle(Ljava/lang/String;)Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;
+    move-result-object p0
+    invoke-virtual {p0}, Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;->setEnableGaussianBlur()Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;
+    move-result-object p0
+    invoke-virtual {p0}, Lcom/hihonor/android/coauth/fusion/UiConfig$Builder;->build()Lcom/hihonor/android/coauth/fusion/UiConfig;
+    move-result-object p0
+    invoke-virtual {v0, p0}, Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;->setUiConfig(Lcom/hihonor/android/coauth/fusion/UiConfig;)Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;
+    invoke-static {}, Lcom/hihonor/android/coauth/fusion/FusionAuth;->getInstance()Lcom/hihonor/android/coauth/fusion/FusionAuth;
+    move-result-object p0
+    invoke-virtual {v0}, Lcom/hihonor/android/coauth/fusion/FusionAuthContext$Builder;->build()Lcom/hihonor/android/coauth/fusion/FusionAuthContext;
+    move-result-object p1
+    new-instance v0, Lns1;
+    invoke-direct {v0, p2}, Lns1;-><init>(Lyt1;)V
+    invoke-virtual {p0, p1, v0}, Lcom/hihonor/android/coauth/fusion/FusionAuth;->fusionAuth(Lcom/hihonor/android/coauth/fusion/FusionAuthContext;Lcom/hihonor/android/coauth/fusion/FusionAuth$FusionAuthCallback;)V
+    return-void
+.end method

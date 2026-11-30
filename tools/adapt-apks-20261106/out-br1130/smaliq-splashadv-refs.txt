@@ -1,0 +1,5 @@
+dex_class:Lcom/honor/browser/BaseLauncherActivity;
+dex_class:Lcom/honor/browser/BrowserMainActivity;
+dex_class:Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$a;
+dex_class:Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$b;
+dex_class:Lcom/honor/browser/advertisement/activity/SplashAdvertisementActivity$c;

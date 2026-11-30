@@ -1,0 +1,501 @@
+source: r8-map-id-bff53baebc34c08914e34636e9186d8581751ad91126ca20b5af8ac2d16df1d5 | super: Lcom/honor/browser/Hilt_BrowserMainActivity;
+  <init> | public constructor | <init>()V
+  A3 | public static synthetic | A3(Lcom/honor/browser/BrowserMainActivity;Lg98;)V
+  A4 | public static synthetic | A4(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  A5 | public static synthetic | A5(Ljava/lang/Boolean;Lcom/honor/browser/viewmodel/UiChangeViewModel;)V
+  Ac | private | Ac(J)Z
+  B3 | public static synthetic | B3(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  B4 | public static synthetic | B4(Lcom/honor/browser/BrowserMainActivity;Ljava/util/List;)V
+  B5 | public static synthetic | B5(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  B6 | public static synthetic | B6(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  C3 | public static synthetic | C3(Landroidx/fragment/app/Fragment;)Landroidx/fragment/app/DialogFragment;
+  C4 | public static synthetic | C4(Lcom/honor/browser/BrowserMainActivity;Ld7;)V
+  C5 | public static synthetic | C5(Ljava/util/concurrent/atomic/AtomicInteger;)V
+  C6 | public static synthetic | C6(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  D3 | public static synthetic | D3(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  D4 | public static synthetic | D4(Lcom/honor/browser/BrowserMainActivity;)Lcom/honor/browser/viewmodel/MainViewModel;
+  D6 | public static synthetic | D6(Lcom/honor/browser/services/config/HonorBrowserConfigService;)Lcom/honor/browser/services/config/bean/SafeBrowsingValue;
+  E4 | public static synthetic | E4(Lcom/honor/browser/BrowserMainActivity;Lcom/honor/browser/services/tab/ITabComponentService;)V
+  E5 | public static synthetic | E5(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  E6 | public static synthetic | E6(Landroidx/fragment/app/Fragment;)Z
+  F3 | public static synthetic | F3(Lcom/honor/browser/main/databinding/StripLayoutBinding;Lcom/honor/browser/viewmodel/TabSwitcherViewModel;Ljava/util/ArrayList;)V
+  F4 | public static synthetic | F4(Lcom/honor/hncloud/sharebase/ShareEntity$ShareCallBack;Lwd10;Lcom/honor/hncloud/sharebase/ShareEntity$AppShared;)V
+  F6 | public static synthetic | F6(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  G3 | public static synthetic | G3(Lcom/honor/browser/BrowserMainActivity;ILjava/lang/Object;)V
+  G6 | public static synthetic | G6(Lcom/honor/browser/IHomePageDelegate;)V
+  H3 | public static synthetic | H3()V
+  H4 | public static synthetic | H4(Lcom/honor/browser/viewmodel/MainMenuViewModel;)Ljava/lang/Boolean;
+  H6 | public static synthetic | H6(Lcom/honor/browser/BrowserMainActivity;Ljava/util/List;)V
+  Ha | public static synthetic | Ha()V
+  I3 | public static synthetic | I3(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  I4 | public static synthetic | I4(Lcom/honor/browser/BrowserMainActivity;Z)V
+  I5 | public static synthetic | I5(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Float;)V
+  I6 | public static synthetic | I6(Lcom/honor/browser/BrowserMainActivity;Lcom/honor/hncloud/framework/utils/NotchManager$NotchPaddingParams;)V
+  J3 | public static synthetic | J3(Lcom/honor/browser/BrowserMainActivity;Z)V
+  J4 | public static synthetic | J4(Lcom/honor/browser/BrowserMainActivity;ZLd7;)V
+  J5 | public static synthetic | J5(Landroid/view/View;Lcom/honor/browser/services/feed/FeedComponentService;)Landroidx/lifecycle/LiveData;
+  J6 | public static bridge synthetic | J6(Lcom/honor/browser/BrowserMainActivity;)Ljava/util/concurrent/atomic/AtomicInteger;
+  K3 | public static synthetic | K3(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  K4 | public static synthetic | K4(Ld7;)V
+  K5 | public static synthetic | K5(Lcom/honor/browser/BrowserMainActivity;ZLl7;)V
+  K6 | public static bridge synthetic | K6(Lcom/honor/browser/BrowserMainActivity;)Landroid/os/Handler;
+  L4 | public static synthetic | L4(Lcom/honor/browser/BrowserMainActivity;Lvih;)V
+  L6 | public static bridge synthetic | L6(Lcom/honor/browser/BrowserMainActivity;I)V
+  M3 | public static synthetic | M3(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  M4 | public static synthetic | M4(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Integer;)V
+  M5 | public static synthetic | M5(Lcom/honor/browser/BrowserMainActivity;)V
+  M6 | public static bridge synthetic | M6(Lcom/honor/browser/BrowserMainActivity;I)V
+  N3 | public static synthetic | N3(Lcom/honor/browser/BrowserMainActivity;Lcom/honor/browser/viewmodel/MainViewModel;)V
+  N5 | public static synthetic | N5(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/String;)V
+  O4 | public static synthetic | O4(Lcom/honor/browser/BrowserMainActivity;ZLcom/honor/hncloud/concurrent/Promise$Result;)V
+  O5 | public static synthetic | O5(Lcom/honor/browser/BrowserMainActivity;Lcom/honor/browser/viewmodel/TabSwitcherViewModel;Ljava/lang/Boolean;)V
+  P3 | public static synthetic | P3(Lcom/honor/browser/main/databinding/StripLayoutBinding;Ljava/lang/Integer;)V
+  P5 | public static synthetic | P5(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Object;)V
+  Q3 | public static synthetic | Q3(Lcom/honor/browser/BrowserMainActivity;Landroid/view/View;)V
+  Q4 | public static synthetic | Q4(Lcom/honor/browser/BrowserMainActivity;Lcom/honor/browser/account/vm/AccountViewModel;)V
+  Q6 | public static bridge synthetic | Q6(Lcom/honor/browser/BrowserMainActivity;Z)V
+  R3 | public static synthetic | R3(Lcom/honor/browser/BrowserMainActivity;Lcom/honor/browser/main/databinding/MorningNewsDetailBinding;)Ljava/lang/Boolean;
+  R4 | public static synthetic | R4(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Integer;)V
+  R5 | public static synthetic | R5(Lcom/honor/browser/BrowserMainActivity;Lgqt;)V
+  R6 | public static bridge synthetic | R6(Lcom/honor/browser/BrowserMainActivity;Lg39;)Ly260$h;
+  S3 | public static synthetic | S3(Lcom/honor/browser/main/databinding/StripLayoutBinding;Ljava/lang/Boolean;)V
+  S5 | public static synthetic | S5(Lcom/honor/browser/BrowserMainActivity;Landroid/app/Activity;)V
+  Tb | private | Tb()V
+  U3 | public static synthetic | U3(Ljava/lang/Boolean;)Lja60;
+  U4 | public static synthetic | U4(Lcom/honor/browser/viewmodel/MainViewModel;)V
+  U5 | public static synthetic | U5()V
+  U6 | public static bridge synthetic | U6(Lcom/honor/browser/BrowserMainActivity;)V
+  Ub | private | Ub(Lwd10;)V
+  V3 | public static synthetic | V3(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  V4 | public static synthetic | V4(Lcom/honor/browser/viewmodel/MainMenuViewModel;)Ljava/lang/Boolean;
+  V5 | public static synthetic | V5(Lgqt;)V
+  W3 | public static synthetic | W3(Lcom/honor/browser/BrowserMainActivity;Lgqt;)V
+  W4 | public static synthetic | W4(Lcom/honor/browser/BrowserMainActivity;)V
+  W5 | public static synthetic | W5(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  X3 | public static synthetic | X3(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  X4 | public static synthetic | X4(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  Y3 | public static synthetic | Y3(Lcom/honor/browser/BrowserMainActivity;Landroidx/lifecycle/LiveData;)V
+  Y4 | public static synthetic | Y4(Lcom/honor/hncloud/sharebase/ShareEntity$AppShared;Lcom/honor/hncloud/sharebase/ShareEntity$ShareCallBack;)V
+  Y5 | public static synthetic | Y5(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  Z3 | public static synthetic | Z3(Ld7;)Lcom/honor/browser/main/databinding/MorningNewsDetailBinding;
+  Z4 | public static synthetic | Z4(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  Z5 | public static synthetic | Z5(Lcom/honor/browser/BrowserMainActivity;Lwf80;Landroid/content/Context;)V
+  Z8 | private | Z8()V
+  a4 | public static synthetic | a4(Landroid/content/Context;)V
+  a5 | public static synthetic | a5(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  a6 | public static synthetic | a6(Lcom/honor/browser/viewmodel/RecommendedSitesViewModel;)V
+  b6 | public static synthetic | b6(Lcom/honor/browser/BrowserMainActivity;Z)V
+  b7 | public static synthetic | b7(Lcom/honor/browser/BrowserMainActivity;)V
+  c4 | public static synthetic | c4(Lcom/honor/hncloud/sharebase/ShareEntity$AppShared;Lcom/honor/hncloud/sharebase/ShareEntity$ShareCallBack;)V
+  c5 | public static synthetic | c5(Lcom/honor/browser/BrowserMainActivity;Lcom/honor/browser/services/tab/ITabComponentService;Z)V
+  c7 | public static synthetic | c7(Lcom/honor/browser/BrowserMainActivity;)Lcom/honor/browser/viewmodel/UiChangeViewModel;
+  d4 | public static synthetic | d4(Lcom/honor/browser/BrowserMainActivity;)V
+  d6 | public static synthetic | d6(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  e4 | public static synthetic | e4(Lcom/honor/browser/BrowserMainActivity;Lcom/honor/browser/viewmodel/TabSwitcherViewModel;Ljava/lang/Boolean;)V
+  e5 | public static synthetic | e5(Lcom/honor/browser/BrowserMainActivity;)V
+  e6 | public static synthetic | e6(Lcom/honor/browser/viewmodel/RecommendedSitesViewModel;)V
+  e7 | public static synthetic | e7(Lcom/honor/browser/BrowserMainActivity;)Lcom/honor/browser/viewmodel/UiChangeViewModel;
+  f4 | public static synthetic | f4(Lcom/honor/browser/BrowserMainActivity;Landroid/view/View;)V
+  f5 | public static synthetic | f5(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/String;)V
+  g4 | public static synthetic | g4(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  g5 | public static synthetic | g5(Lcom/honor/browser/viewmodel/MainMenuViewModel;)Ljava/lang/Boolean;
+  g6 | public static synthetic | g6(Lcom/honor/browser/widget/snackbar/BrowserSnackBarManager;)V
+  h4 | public static synthetic | h4(Lcom/honor/browser/BrowserMainActivity;Z)V
+  h5 | public static synthetic | h5(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  h6 | public static synthetic | h6(Lcom/honor/browser/BrowserMainActivity;J)Z
+  i4 | public static synthetic | i4(Landroid/content/Context;)V
+  i5 | public static synthetic | i5()V
+  i6 | public static synthetic | i6(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  initData | private | initData()V
+  j4 | public static synthetic | j4(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Integer;)V
+  j5 | public static synthetic | j5(Lcom/honor/browser/widget/snackbar/BrowserSnackBarManager;)V
+  j6 | public static synthetic | j6(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  k6 | public static synthetic | k6(Lcom/honor/browser/BrowserMainActivity;)V
+  l4 | public static synthetic | l4(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  m4 | public static synthetic | m4(Lcom/honor/browser/viewmodel/RecommendedSitesViewModel;)V
+  m5 | public static synthetic | m5(Lcom/honor/browser/BrowserMainActivity;Z)V
+  m6 | public static synthetic | m6(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  n4 | public static synthetic | n4(Lcom/honor/browser/BrowserMainActivity;)V
+  n5 | public static synthetic | n5(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  n6 | public static synthetic | n6(Lcom/honor/browser/IHomePageDelegate;)V
+  o4 | public static synthetic | o4(Lcom/honor/browser/BrowserMainActivity;Lcom/honor/browser/services/tab/ITabComponentService;)V
+  o5 | public static synthetic | o5(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  p5 | public static synthetic | p5(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  p6 | public static synthetic | p6(Lcom/honor/browser/BrowserMainActivity;)Lcom/honor/browser/viewmodel/MainMenuViewModel;
+  q4 | public static synthetic | q4(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  q5 | public static synthetic | q5(Lcom/honor/browser/main/databinding/StripLayoutBinding;Ljava/lang/Integer;)V
+  r5 | public static synthetic | r5(Lcom/honor/browser/BrowserMainActivity;)V
+  s4 | public static synthetic | s4(Lcom/honor/browser/viewmodel/TabPageViewModel;)V
+  s5 | public static synthetic | s5(Lcom/honor/browser/BrowserMainActivity;)Lr540;
+  s6 | public static synthetic | s6(Lcom/honor/browser/BrowserMainActivity;Ljava/util/concurrent/atomic/AtomicInteger;Lcom/honor/hncloud/concurrent/Promise$Result;)V
+  t5 | public static synthetic | t5(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  t6 | public static synthetic | t6(Lcom/honor/browser/BrowserMainActivity;Lcom/honor/browser/viewmodel/MainMenuViewModel;Ljava/lang/Boolean;)V
+  u4 | public static synthetic | u4(Lcom/honor/browser/viewmodel/MainMenuViewModel;Lcom/honor/hncloud/sharebase/ShareEntity$AppShared;)V
+  v4 | public static synthetic | v4(Lcom/honor/browser/BrowserMainActivity;Lwd10;)V
+  v6 | public static synthetic | v6(Lcom/honor/browser/viewmodel/MainViewModel;)V
+  w4 | public static synthetic | w4(Lcom/honor/browser/BrowserMainActivity;Landroid/view/View;)V
+  w5 | public static synthetic | w5(Lcom/honor/browser/viewmodel/MainViewModel;)Ljava/lang/Boolean;
+  w6 | public static synthetic | w6(Lcom/honor/browser/BrowserMainActivity;)V
+  x4 | public static synthetic | x4(Lcom/honor/browser/BrowserMainActivity;Lcom/honor/hncloud/framework/utils/NotchManager$NotchPaddingParams;)V
+  x5 | public static synthetic | x5(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  xc | public static | xc(FF)Z
+  y3 | public static synthetic | y3(Lcom/honor/browser/viewmodel/MainViewModel;)V
+  y4 | public static synthetic | y4(Lcom/honor/browser/BrowserMainActivity;Lgqt;)V
+  y5 | public static synthetic | y5(Lcom/honor/browser/services/video/IVideoService;)V
+  y6 | public static synthetic | y6(Lcom/honor/browser/main/databinding/StripLayoutBinding;Ljava/lang/Boolean;)V
+  z3 | public static synthetic | z3(Lcom/honor/browser/BrowserMainActivity;Lcom/honor/browser/viewmodel/MainViewModel;)V
+  z5 | public static synthetic | z5(Lgqt;)V
+  z6 | public static synthetic | z6(Lcom/honor/browser/BrowserMainActivity;Ljava/lang/Boolean;)V
+  A7 | public final | A7(Lcom/honor/browser/viewmodel/TabSwitcherViewModel;)V
+  A8 | public final | A8()V
+  A9 | public final | A9()V
+  Aa | public final synthetic | Aa(Ljava/lang/Boolean;)V
+  Ab | public final synthetic | Ab(Ljava/lang/Object;)V
+  B0 | public | B0(Z)V
+  B7 | public | B7()Z
+  B8 | public | B8()Lcom/honor/browser/widget/snackbar/BrowserSnackBarContainer;
+  B9 | public | B9()V
+  Ba | public final synthetic | Ba(Ljava/lang/Boolean;)V
+  Bb | public final synthetic | Bb(ILjava/lang/Object;)V
+  Bc | public | Bc()V
+  C7 | public | C7()Z
+  C8 | public | C8()Lhk20;
+  C9 | public | C9()V
+  Ca | public final synthetic | Ca(Lcom/honor/browser/viewmodel/MainMenuViewModel;Ljava/lang/Boolean;)V
+  Cb | public final synthetic | Cb(Lcom/honor/browser/services/tab/ITabComponentService;Z)V
+  Cc | public final | Cc()Z
+  D1 | public | D1()V
+  D8 | public | D8()Lcom/honor/browser/viewmodel/SpeechRecognitionViewModel;
+  D9 | public final | D9()V
+  Da | public final synthetic | Da(Lcom/honor/browser/viewmodel/TabSwitcherViewModel;Ljava/lang/Boolean;)V
+  Db | public final synthetic | Db(Z)V
+  Dc | public final | Dc(Z)V
+  E7 | public | E7(Ljava/lang/Boolean;)V
+  E8 | public | E8()Lcom/honor/browser/tab/pager/TabItemViewPager;
+  E9 | public final | E9()V
+  Ea | public final synthetic | Ea(Lcom/honor/browser/viewmodel/TabSwitcherViewModel;Ljava/lang/Boolean;)V
+  Eb | public final synthetic | Eb(Z)V
+  Ec | public final | Ec(Lcom/honor/hncloud/concurrent/Action0;)V
+  F7 | public final | F7()V
+  F8 | public | F8()Lcom/honor/browser/viewmodel/TabPageViewModel;
+  F9 | public final | F9()V
+  Fa | public final synthetic | Fa(Ljava/lang/Boolean;)V
+  Fb | public final synthetic | Fb(Lcom/honor/browser/services/tab/ITabComponentService;)V
+  Fc | public final | Fc()V
+  G0 | public | G0()V
+  G7 | public final | G7(Lcom/honor/browser/viewmodel/MainMenuViewModel;Lcom/honor/browser/viewmodel/TabSwitcherViewModel;)V
+  G8 | public | G8()Lcom/honor/browser/viewmodel/TabSwitcherViewModel;
+  G9 | public | G9()V
+  Ga | public final synthetic | Ga(Lcom/honor/hncloud/framework/utils/NotchManager$NotchPaddingParams;)V
+  Gb | public final synthetic | Gb(Ljava/lang/Boolean;)V
+  Gc | public final | Gc()V
+  H1 | public | H1()V
+  H7 | public final | H7(Z)I
+  H8 | public | H8()Landroid/view/View;
+  H9 | public final | H9(Landroid/content/Intent;)Z
+  Hb | public final synthetic | Hb(Ljava/lang/Boolean;)V
+  Hc | public | Hc(Lcom/honor/browser/viewmodel/IMainAllViewModel;Lcom/honor/browser/IHomePageDelegate;Lcom/honor/browser/viewmodel/MainMenuViewModel;)V
+  I8 | public final | I8()Landroidx/fragment/app/Fragment;
+  I9 | public | I9()Z
+  Ia | public final synthetic | Ia(Ljava/util/List;)V
+  Ib | public final synthetic | Ib(Ljava/lang/Boolean;)V
+  Ic | public | Ic(Z)V
+  J8 | public | J8(ZZ)Landroid/graphics/Bitmap;
+  J9 | public | J9()Z
+  Ja | public final synthetic | Ja(Ljava/util/concurrent/atomic/AtomicInteger;Lcom/honor/hncloud/concurrent/Promise$Result;)V
+  Jb | public final synthetic | Jb(Ljava/lang/Integer;)V
+  Jc | public final | Jc(Z)V
+  K7 | public final | K7(Lg39;)Ly260$h;
+  K8 | public final | K8(IIZ)V
+  K9 | public | K9()Z
+  Ka | public final synthetic | Ka(ZLd7;)V
+  Kb | public final synthetic | Kb(Ljava/lang/String;)V
+  Kc | public final | Kc(F)V
+  L8 | public final | L8(Landroid/content/Intent;)V
+  L9 | public final | L9()Z
+  La | public final synthetic | La(Lg98;)V
+  Lb | public final synthetic | Lb(ZLl7;)V
+  Lc | public final | Lc()V
+  M8 | public final | M8(Lcom/hihonor/secure/android/common/intent/SafeIntent;Z)V
+  M9 | public final | M9()Z
+  Ma | public final synthetic | Ma(Z)V
+  Mb | public | Mb(Ljava/lang/String;)V
+  Mc | public | Mc()V
+  N0 | public | N0(Z)V
+  N7 | public final | N7()Z
+  N8 | public final | N8(Lcom/hihonor/secure/android/common/intent/SafeIntent;Z)V
+  N9 | public final | N9()Z
+  Na | public final synthetic | Na()V
+  Nb | public final | Nb(Z)V
+  Nc | public | Nc()V
+  O7 | public final | O7()Landroid/graphics/Bitmap;
+  O8 | public final | O8()V
+  O9 | public | O9()Z
+  Oa | public final synthetic | Oa(Lgqt;)V
+  Ob | public | Ob()V
+  Oc | public | Oc()V
+  P0 | public | P0()V
+  P7 | public final | P7()Z
+  P8 | public final | P8()V
+  P9 | public final | P9()Z
+  Pa | public final synthetic | Pa()Lr540;
+  Pb | public final | Pb(Z)V
+  Pc | public | Pc(Z)V
+  Q7 | public final | Q7()V
+  Q8 | public final | Q8(Lcom/hihonor/secure/android/common/intent/SafeIntent;)V
+  Q9 | public final | Q9()Z
+  Qa | public final synthetic | Qa(Lcom/honor/browser/viewmodel/MainViewModel;)V
+  Qb | public final | Qb(ZZ)V
+  Qc | public final | Qc(Ljava/lang/String;)V
+  R7 | public | R7()Z
+  R8 | public final | R8(Ljava/lang/String;)Z
+  R9 | public final | R9()Z
+  Ra | public final synthetic | Ra(Ljava/lang/Boolean;)V
+  Rb | public | Rb(Z)V
+  S7 | public final | S7()V
+  S8 | public | S8(Z)V
+  S9 | public final | S9(Lcom/honor/browser/viewmodel/MainViewModel;)Z
+  Sa | public final synthetic | Sa(Ljava/lang/Float;)V
+  Sb | public | Sb()V
+  T7 | public final | T7()V
+  T8 | public final | T8()Z
+  T9 | public final | T9(Z)Z
+  Ta | public final synthetic | Ta()V
+  U7 | public final | U7()Z
+  U8 | public final | U8()V
+  U9 | public final | U9()Z
+  Ua | public final synthetic | Ua(Ljava/lang/Boolean;)V
+  V6 | public | V6(Lcom/honor/browser/main/databinding/MorningNewsDetailBinding;)Ljava/lang/Boolean;
+  V7 | public final | V7()V
+  V8 | public | V8()V
+  V9 | public | V9()Z
+  Va | public final synthetic | Va(Ljava/lang/Boolean;)V
+  Vb | public | Vb(Z)V
+  W6 | public final | W6()Z
+  W7 | public | W7()V
+  W8 | public | W8()V
+  W9 | public final | W9(Lcom/honor/browser/viewmodel/MainViewModel;)Z
+  Wa | public final synthetic | Wa(Ljava/lang/Boolean;)V
+  Wb | public | Wb(Z)V
+  X6 | public final | X6()Z
+  X7 | public final | X7()V
+  X8 | public final | X8()V
+  X9 | public final | X9()Z
+  Xa | public final synthetic | Xa(Ljava/lang/Boolean;)V
+  Xb | public | Xb()V
+  Y0 | public | Y0()V
+  Y7 | public final | Y7()V
+  Y8 | public final | Y8()Z
+  Y9 | public final | Y9()Z
+  Ya | public final synthetic | Ya(Ljava/lang/Boolean;)V
+  Yb | public | Yb(Z)V
+  Z7 | public final | Z7()Z
+  Z9 | public | Z9()Z
+  Za | public final synthetic | Za(Ljava/lang/Boolean;)V
+  Zb | public final | Zb()V
+  a7 | public final | a7()Z
+  a8 | public | a8()V
+  a9 | public | a9()V
+  aa | public final | aa()Z
+  ab | public final synthetic | ab()V
+  ac | public final | ac(ZJ)V
+  attachBaseContext | public | attachBaseContext(Landroid/content/Context;)V
+  b4 | public bridge synthetic | b4()Lcom/honor/browser/viewmodel/IMainMenuViewModel;
+  b8 | public final | b8()Z
+  b9 | public final | b9()V
+  ba | public final | ba(Lcom/honor/browser/viewmodel/MainViewModel;)Z
+  bb | public final synthetic | bb(Lcom/honor/browser/services/tab/ITabComponentService;)V
+  bc | public final | bc()Z
+  c8 | public | c8()V
+  c9 | public final | c9()V
+  ca | public final | ca(Lcom/honor/browser/viewmodel/MainViewModel;)Z
+  cb | public final synthetic | cb(Ljava/lang/Boolean;)V
+  cc | public final | cc()Z
+  createFragment | public | createFragment(Ljava/lang/String;Landroid/os/Bundle;)Landroidx/fragment/app/Fragment;
+  createPageNavigator | public | createPageNavigator()Lcom/honor/browser/services/navigation/PageNavigator;
+  d8 | public final | d8()V
+  d9 | public final | d9()V
+  da | public final | da(Lcom/honor/browser/viewmodel/MainViewModel;)Z
+  db | public final synthetic | db(Ljava/lang/Integer;)V
+  dc | public final | dc()Z
+  dispatchTouchEvent | public | dispatchTouchEvent(Landroid/view/MotionEvent;)Z
+  e8 | public final | e8()[I
+  e9 | public final | e9()V
+  ea | public final | ea(Lcom/honor/browser/viewmodel/MainViewModel;Z)Z
+  eb | public final synthetic | eb(Ld7;)V
+  ec | public final | ec()Z
+  exitApplication | public | exitApplication()V
+  f7 | public | f7(Landroid/view/ViewGroup;)V
+  f8 | public | f8()Lcom/honor/browser/account/vm/AccountViewModel;
+  f9 | public final | f9()V
+  fa | public final | fa()Z
+  fb | public final synthetic | fb(Ljava/lang/Boolean;)V
+  fc | public | fc(ZLandroid/view/View;Landroid/widget/PopupMenu$OnMenuItemClickListener;)V
+  g8 | public final | g8()V
+  g9 | public final | g9()V
+  ga | public final | ga(Lcom/honor/browser/viewmodel/MainViewModel;)Z
+  gb | public final synthetic | gb(Landroidx/lifecycle/LiveData;)V
+  gc | public final | gc()V
+  getAnchorView | public | getAnchorView()Landroid/view/View;
+  getCurrentTab | public | getCurrentTab()Lcom/honor/browser/tab/ITab;
+  getLocationBar | public | getLocationBar()Landroid/view/View;
+  getMainViewModel | public bridge synthetic | getMainViewModel()Lcom/honor/browser/viewmodel/IMainViewModel;
+  getNavigationContainerId | public | getNavigationContainerId()I
+  getNavigationFragmentManager | public | getNavigationFragmentManager()Landroidx/fragment/app/FragmentManager;
+  getPrintFile | public | getPrintFile(Lp77;Ln7v;)V
+  getScreenshot | public | getScreenshot(Landroid/app/Activity;Lcom/honor/browser/services/screenshot/IActivityScreenshotProvider$Scene;)Landroid/graphics/Bitmap;
+  getUiChangeViewModel | public bridge synthetic | getUiChangeViewModel()Lcom/honor/browser/viewmodel/IUiChangeViewModel;
+  getUiChangeViewModel | public | getUiChangeViewModel()Lcom/honor/browser/viewmodel/UiChangeViewModel;
+  h7 | public final | h7(Z)V
+  h8 | public | h8(Lcom/honor/hncloud/framework/ui/BaseActivity;)Luw5;
+  h9 | public final | h9()V
+  ha | public final | ha(Lcom/honor/browser/viewmodel/MainViewModel;)Z
+  hb | public final synthetic | hb(Landroid/view/View;)V
+  hc | public final | hc()V
+  hideNavigationBarWhenFullscreen | public | hideNavigationBarWhenFullscreen()V
+  hideVoiceSearchBar | public | hideVoiceSearchBar()V
+  i8 | public | i8()Landroid/view/ViewGroup;
+  i9 | public final | i9(Lcom/honor/browser/viewmodel/MainViewModel;)V
+  ia | public | ia()Z
+  ib | public final synthetic | ib()Lcom/honor/browser/viewmodel/MainViewModel;
+  ic | public final | ic()V
+  initTranslucentView | public | initTranslucentView()V
+  isHomePageActivity | public | isHomePageActivity()Z
+  isSupportPrint | public | isSupportPrint()Z
+  j7 | public final | j7(Ljava/lang/Boolean;)V
+  j8 | public final | j8()I
+  j9 | public final | j9()V
+  ja | public final synthetic | ja(Ljava/lang/Boolean;)V
+  jb | public final synthetic | jb()Lcom/honor/browser/viewmodel/MainMenuViewModel;
+  jc | public | jc()V
+  k7 | public final | k7(Ljava/lang/Boolean;)V
+  k8 | public | k8()Ld7;
+  k9 | public final | k9()V
+  ka | public final synthetic | ka(Landroid/view/View;)V
+  kb | public final synthetic | kb(Lgqt;)V
+  kc | public final | kc()V
+  l8 | public | l8()Lcom/honor/browser/viewmodel/HomePageViewModel;
+  l9 | public final | l9()V
+  la | public final synthetic | la(Landroid/view/View;)V
+  lb | public final synthetic | lb(Lgqt;)V
+  lc | public final | lc()V
+  m7 | public final | m7()V
+  m8 | public | m8()Lcom/honor/browser/viewmodel/MainViewModel;
+  m9 | public final | m9()V
+  ma | public final synthetic | ma(Ljava/lang/Boolean;)V
+  mb | public final synthetic | mb(Lvih;)V
+  mc | public | mc(Z)V
+  n1 | public | n1()V
+  n7 | public final | n7()V
+  n8 | public | n8()Ljava/lang/String;
+  n9 | public final | n9()V
+  na | public final synthetic | na(Ljava/lang/Boolean;)V
+  navigateBack | public | navigateBack()Z
+  navigateToFragmentEnd | public | navigateToFragmentEnd(Landroidx/fragment/app/Fragment;)V
+  nb | public final synthetic | nb(Lwf80;Landroid/content/Context;)V
+  nc | public final | nc(Z)V
+  needUpdateStatusBar | public | needUpdateStatusBar()Z
+  notifyDeviceStatusChanged | public | notifyDeviceStatusChanged()V
+  o6 | public bridge synthetic | o6()Lcom/honor/browser/viewmodel/IAccountViewModel;
+  o7 | public final | o7()V
+  o8 | public | o8()Lcom/honor/browser/viewmodel/MainMenuViewModel;
+  o9 | public final | o9()V
+  oa | public final synthetic | oa(Ljava/lang/Boolean;)V
+  ob | public final synthetic | ob()V
+  oc | public final | oc(Z)V
+  onActivityReenter | public | onActivityReenter(ILandroid/content/Intent;)V
+  onActivityResult | public | onActivityResult(IILandroid/content/Intent;)V
+  onBackPressed | public | onBackPressed()V
+  onConfigurationChanged | public | onConfigurationChanged(Landroid/content/res/Configuration;I)V
+  onCreate | public | onCreate(Landroid/os/Bundle;)V
+  onDestroy | public final | onDestroy()V
+  onDestroy | public | onDestroy(Lcom/honor/hncloud/concurrent/Action0;)V
+  onFontSizeChange | public | onFontSizeChange()V
+  onKeyDown | public | onKeyDown(ILandroid/view/KeyEvent;)Z
+  onMultiWindowModeChanged | public | onMultiWindowModeChanged(Z)V
+  onNewIntent | public | onNewIntent(Landroid/content/Intent;)V
+  onNightModeStateChanged | public | onNightModeStateChanged()V
+  onPause | public | onPause()V
+  onRequestPermissionsResult | public | onRequestPermissionsResult(I[Ljava/lang/String;[I)V
+  onRestart | public | onRestart()V
+  onRestoreInstanceState | public | onRestoreInstanceState(Landroid/os/Bundle;)V
+  onResume | public | onResume()V
+  onSaveInstanceState | public | onSaveInstanceState(Landroid/os/Bundle;)V
+  onStart | public | onStart()V
+  onStop | public | onStop()V
+  onTrimMemory | public | onTrimMemory(I)V
+  onUserLeaveHint | public | onUserLeaveHint()V
+  onWindowFocusChanged | public | onWindowFocusChanged(Z)V
+  p8 | public | p8()Lcom/honor/browser/viewmodel/MainNavBarViewModel;
+  p9 | public final | p9()V
+  pa | public final synthetic | pa(Ljava/lang/Boolean;)V
+  pb | public final synthetic | pb()V
+  pc | public final | pc()Z
+  permissionGranted | public | permissionGranted()V
+  q7 | public final | q7()V
+  q8 | public | q8()Lcom/honor/browser/viewmodel/MainViewModel;
+  q9 | public final | q9()V
+  qa | public final synthetic | qa(Ljava/lang/Integer;)V
+  qb | public final synthetic | qb(Z)V
+  qc | public final | qc(IIIIIIIIIIIIIIIIIILjava/lang/String;IIIIIIIIIIIIIIIIIIIIIIIILjava/lang/String;Ljava/lang/String;IILjava/lang/String;Ljava/lang/String;IIIIIII)V
+  r6 | public | r6()Lx7k;
+  r8 | public | r8()Lcom/honor/browser/widget/snackbar/BrowserSnackBarContainer;
+  r9 | public final | r9()V
+  ra | public final synthetic | ra(Ljava/lang/Boolean;)V
+  rb | public final synthetic | rb()V
+  rc | public | rc(IZ)V
+  rotateByOrientationSetting | public | rotateByOrientationSetting()V
+  s7 | public final | s7(Ljava/lang/Boolean;)V
+  s8 | public final | s8(Lcom/honor/browser/viewmodel/MainViewModel;)I
+  s9 | public final | s9()V
+  sa | public final synthetic | sa(Ljava/lang/Boolean;)V
+  sb | public final synthetic | sb(Lcom/honor/browser/viewmodel/MainViewModel;)V
+  sc | public | sc(I)V
+  searchInCurrentWebPage | public | searchInCurrentWebPage(Landroid/content/Intent;)Z
+  shouldShowPendingDownloadDialog | public | shouldShowPendingDownloadDialog()Z
+  startActivity | public | startActivity(Ljava/lang/String;Landroid/content/Intent;Landroid/os/Bundle;)V
+  t0 | public | t0()Lnkg;
+  t7 | public final | t7()V
+  t8 | public final | t8(Lcom/honor/browser/viewmodel/MainViewModel;)I
+  t9 | public final | t9()V
+  ta | public final synthetic | ta(Ljava/lang/Boolean;)V
+  tb | public final synthetic | tb(Z)V
+  tc | public | tc(Ljava/lang/String;)V
+  u8 | public | u8()I
+  u9 | public | u9()V
+  ua | public final synthetic | ua(Lcom/honor/hncloud/framework/utils/NotchManager$NotchPaddingParams;)V
+  ub | public final synthetic | ub(ZLcom/honor/hncloud/concurrent/Promise$Result;)V
+  uc | public | uc()V
+  updateBrowserStyle | public | updateBrowserStyle()V
+  updateStatusBar | public | updateStatusBar(Z)V
+  v7 | public final | v7()V
+  v8 | public | v8()I
+  v9 | public final | v9()V
+  va | public final synthetic | va(Ljava/lang/Boolean;)V
+  vb | public final synthetic | vb(Landroid/app/Activity;)V
+  vc | public | vc()V
+  w1 | public | w1()Z
+  w7 | public final | w7()V
+  w8 | public final | w8(J)J
+  w9 | public final | w9()V
+  wa | public final synthetic | wa(Ljava/lang/Boolean;)V
+  wb | public final synthetic | wb(Lcom/honor/browser/account/vm/AccountViewModel;)V
+  wc | public final | wc()V
+  x7 | public final | x7(Ljava/lang/Boolean;)V
+  x8 | public | x8()Lcom/honor/browser/viewmodel/RecommendedSitesViewModel;
+  x9 | public final | x9()V
+  xa | public final synthetic | xa(Ljava/lang/Boolean;)V
+  xb | public final synthetic | xb(Ljava/util/List;)V
+  y0 | public | y0()V
+  y7 | public final | y7(Lcom/honor/browser/viewmodel/MainMenuViewModel;)V
+  y8 | public final | y8()V
+  y9 | public final | y9()V
+  ya | public final synthetic | ya(Ljava/lang/Boolean;)V
+  yb | public final synthetic | yb()V
+  yc | public final | yc()Z
+  z7 | public final | z7()V
+  z8 | public | z8()Landroid/graphics/Bitmap;
+  z9 | public final | z9()V
+  za | public final synthetic | za(Ljava/lang/Boolean;)V
+  zb | public final synthetic | zb(Lcom/honor/browser/main/databinding/MorningNewsDetailBinding;)Ljava/lang/Boolean;
+  zc | public final | zc()V

@@ -1,0 +1,3 @@
+dex_class:Lcom/hihonor/appmarket/appupdate/UpdateManagerActivity$setRecommendResponseData$2;
+dex_class:Lcom/hihonor/appmarket/appupdate/UpdateManagerActivity;
+dex_class:Lcom/hihonor/appmarket/mine/MarketManageFragment;

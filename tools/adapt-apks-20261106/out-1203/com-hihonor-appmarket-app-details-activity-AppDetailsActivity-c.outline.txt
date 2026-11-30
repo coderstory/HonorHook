@@ -1,0 +1,4 @@
+source: AppDetailsActivity.kt | super: Ljava/lang/Object;
+  <init> | constructor | <init>(Lcom/hihonor/appmarket/app/details/activity/AppDetailsActivity;)V
+  btnClickedAndDownloadStart | public final | btnClickedAndDownloadStart(ILjava/lang/String;Ljava/lang/String;ZILjava/lang/String;I)V
+  onStartDownloadApk | public final | onStartDownloadApk(Lcom/hihonor/appmarket/download/bean/DownloadEventInfo;)V

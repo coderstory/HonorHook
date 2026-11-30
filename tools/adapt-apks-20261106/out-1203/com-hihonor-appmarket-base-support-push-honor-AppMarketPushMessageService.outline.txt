@@ -1,0 +1,5 @@
+source: AppMarketPushMessageService.kt | super: Lcom/hihonor/push/sdk/HonorMessageService;
+  <init> | public constructor | <init>()V
+  c | public final | c(Lfj5;)V
+  onCreate | public final | onCreate()V
+  onStart | public final | onStart(Landroid/content/Intent;I)V

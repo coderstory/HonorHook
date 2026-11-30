@@ -1,0 +1,5 @@
+dex_class:Lcom/hihonor/adsdk/base/api/splash/SplashAdLoadListener;
+dex_class:Lcom/hihonor/adsdk/splash/SplashAdLoad$Builder;
+dex_class:Lcom/hihonor/adsdk/splash/SplashAdLoad$a;
+dex_class:Lcom/hihonor/adsdk/splash/SplashAdLoad;
+dex_method:Lcom/hihonor/adsdk/splash/SplashAdLoad$Builder;->setSplashAdLoadListener(Lcom/hihonor/adsdk/base/api/splash/SplashAdLoadListener;)Lcom/hihonor/adsdk/splash/SplashAdLoad$Builder;

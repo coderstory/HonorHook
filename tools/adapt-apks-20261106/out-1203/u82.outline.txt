@@ -1,0 +1,3 @@
+source: R8$$SyntheticClass | super: Ljava/lang/Object;
+  <init> | public synthetic constructor | <init>(I)V
+  call | public final | call()Ljava/lang/Object;

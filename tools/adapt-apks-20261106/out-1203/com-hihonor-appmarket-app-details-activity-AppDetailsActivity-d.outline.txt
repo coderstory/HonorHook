@@ -1,0 +1,6 @@
+source: AppDetailsActivity.kt | super: Ljava/lang/Object;
+  <init> | constructor | <init>(Lkotlin/jvm/functions/Function1;)V
+  equals | public final | equals(Ljava/lang/Object;)Z
+  getFunctionDelegate | public final | getFunctionDelegate()Lrz4;
+  hashCode | public final | hashCode()I
+  onChanged | public final synthetic | onChanged(Ljava/lang/Object;)V

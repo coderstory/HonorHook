@@ -1,0 +1,8 @@
+source: AppDetailRecommendViewModel.kt | super: Lcom/hihonor/appmarket/module/common/fragment/CommonListViewModel;
+  <clinit> | static constructor | <clinit>()V
+  <init> | public constructor | <init>()V
+  g | public static final synthetic | g(Lcom/hihonor/appmarket/base/details/recommend/AppDetailRecommendViewModel;)Ljava/lang/String;
+  i | public static synthetic | i(Lcom/hihonor/appmarket/base/details/recommend/AppDetailRecommendViewModel;ZLjava/lang/String;Ljava/lang/String;IILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;II)Lkotlinx/coroutines/s;
+  h | public final | h(ZLjava/lang/String;Ljava/lang/String;IILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/Boolean;I)Lkotlinx/coroutines/s;
+  j | public final | j(Lcom/hihonor/appmarket/network/base/BaseResp;)V
+  k | public final | k(Ljava/lang/String;)V

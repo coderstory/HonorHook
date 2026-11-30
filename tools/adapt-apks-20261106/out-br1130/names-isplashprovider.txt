@@ -1,0 +1,2 @@
+dex_class:Lcom/honor/browser/services/advertisement/provider/ISplashAdProvider$DefaultImpls;
+dex_class:Lcom/honor/browser/services/advertisement/provider/ISplashAdProvider;

@@ -1,0 +1,10 @@
+com.hihonor.appmarket.app.details.activity.AppDetailsActivity$a 0
+com.hihonor.appmarket.app.details.activity.AppDetailsActivity$b 1
+com.hihonor.appmarket.app.details.activity.AppDetailsActivity$c 3
+com.hihonor.appmarket.app.details.activity.AppDetailsActivity$d 5
+com.hihonor.appmarket.app.details.activity.AppDetailsActivity$e 2
+com.hihonor.appmarket.app.details.activity.AppDetailsActivity$myFragmentLifecycleCallbacks$1 3
+com.hihonor.appmarket.app.details.activity.AppDetailsActivity$observeFollow$4$1 5
+com.hihonor.appmarket.app.details.activity.AppDetailsActivity$observeFollow$4$2$1 5
+com.hihonor.appmarket.app.details.activity.AppDetailsActivity$special$$inlined$inject$default$1 2
+com.hihonor.appmarket.app.details.activity.AppDetailsActivity$trigger$1 5

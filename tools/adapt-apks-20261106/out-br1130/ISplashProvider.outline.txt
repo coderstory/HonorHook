@@ -1,0 +1,4 @@
+source: r8-map-id-bff53baebc34c08914e34636e9186d8581751ad91126ca20b5af8ac2d16df1d5 | super: Ljava/lang/Object;
+  obtainSplashToCache$default | public static synthetic | obtainSplashToCache$default(Lcom/honor/browser/services/advertisement/provider/ISplashProvider;Lcom/honor/browser/services/operationconfig/bean/ResourceDetail;Ljava/lang/Integer;Lcom/honor/browser/services/operationconfig/bean/SplashFrequencyConfig;Lay9;ILjava/lang/Object;)Ljava/lang/Object;
+  obtainSplashToCache | public abstract | obtainSplashToCache(Lcom/honor/browser/services/operationconfig/bean/ResourceDetail;Ljava/lang/Integer;Lcom/honor/browser/services/operationconfig/bean/SplashFrequencyConfig;Lay9;)Ljava/lang/Object;
+  preLoadSplash | public abstract | preLoadSplash(Lay9;)Ljava/lang/Object;
