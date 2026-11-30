@@ -214,13 +214,13 @@
     <string name="feature_systemui_fp_vibrate_desc">指纹解锁成功时补一次 20ms 短震动反馈（部分 ROM 默认没有）</string>
 
     <!-- ===== 新增极客中心功能 ===== -->
-    <string name="target_name_geekcenter">极客中心</string>
-    <string name="feature_geekcenter_disable_temp_auto_close_title">禁止温度过高自动关闭</string>
-    <string name="feature_geekcenter_disable_temp_auto_close_desc">设备温度过高时，极客中心不会自动关闭</string>
-    <string name="feature_geekcenter_disable_low_batt_auto_close_title">禁止电量过低自动关闭</string>
-    <string name="feature_geekcenter_disable_low_batt_auto_close_desc">电量过低时，极客中心不会自动关闭</string>
-    <string name="feature_geekcenter_restart_persistent_title">重启后保持开启</string>
-    <string name="feature_geekcenter_restart_persistent_desc">重启设备后，极客中心功能保持开启状态（默认会失效）</string>
+    <string name="target_name_gamekit">游戏套件</string>
+    <string name="feature_gamekit_disable_temp_auto_close_title">禁止温度过高自动关闭</string>
+    <string name="feature_gamekit_disable_temp_auto_close_desc">设备温度过高时，极客中心不会自动关闭</string>
+    <string name="feature_gamekit_disable_low_batt_auto_close_title">禁止电量过低自动关闭</string>
+    <string name="feature_gamekit_disable_low_batt_auto_close_desc">电量过低时，极客中心不会自动关闭</string>
+    <string name="feature_gamekit_restart_persistent_title">重启后保持开启</string>
+    <string name="feature_gamekit_restart_persistent_desc">重启设备后，极客模式保持开启状态（默认会被游戏套件初始化清掉）</string>
 
 
     <string name="target_name_search">智慧搜索</string>

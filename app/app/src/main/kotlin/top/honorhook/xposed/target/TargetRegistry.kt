@@ -16,7 +16,7 @@ import top.honorhook.xposed.target.ads.HonorAdsHook
 import top.honorhook.xposed.target.ads.HonorOpsAdHook
 import top.honorhook.xposed.target.ads.HonorQinxuanHook
 import top.honorhook.xposed.target.exam8.Exam8Hook
-import top.honorhook.xposed.target.geekcenter.GeekCenterHook
+import top.honorhook.xposed.target.gamekit.GameKitHook
 import top.honorhook.xposed.target.ime.ImeHook
 import top.honorhook.xposed.target.jd.JdHook
 import top.honorhook.xposed.target.mfauth.MfaAuthHook
@@ -47,7 +47,7 @@ object TargetRegistry {
         register(WallpaperLoopHook)
         register(WallpaperTimelineHook)
         register(ThemeStoreHook)
-        register(GeekCenterHook)
+        register(GameKitHook)
         register(InstallerHook)
         register(SettingsHook)
         register(Exam8Hook)

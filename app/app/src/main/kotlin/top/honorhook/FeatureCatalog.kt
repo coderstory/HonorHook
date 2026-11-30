@@ -127,9 +127,10 @@ object FeatureCatalog {
     const val KEY_SEARCH_PURIFY = "search.purify"
 
     // ---- 新增极客中心功能开关 ----
-    const val KEY_GEEKCENTER_DISABLE_TEMP_AUTO_CLOSE = "geekcenter.disable_temp_auto_close"
-    const val KEY_GEEKCENTER_DISABLE_LOW_BATT_AUTO_CLOSE = "geekcenter.disable_low_batt_auto_close"
-    const val KEY_GEEKCENTER_RESTART_PERSISTENT = "geekcenter.restart_persistent"
+    // 温度/电量的自动关闭源头在 GameKit（现网实证：GeekSafeProtect），不在极客中心
+    const val KEY_GAMEKIT_DISABLE_TEMP_AUTO_CLOSE = "gamekit.disable_temp_auto_close"
+    const val KEY_GAMEKIT_DISABLE_LOW_BATT_AUTO_CLOSE = "gamekit.disable_low_batt_auto_close"
+    const val KEY_GAMEKIT_RESTART_PERSISTENT = "gamekit.restart_persistent"
 
     data class Feature(
         val key: String,
@@ -429,15 +430,15 @@ object FeatureCatalog {
             extraVersions = setOf("11.0.0.262", "11.0.0.300"),  // 262 = 2026-11-06 设备升级版 3/3 ALIVE；300 = 2026-11-11 实装：VisionControllerImpl l3.l→z3.o（运行期按 VisionController 类型名反射定位，代码零改动；adapt 静态表已同步）
             hidden = true,
         ),
-        // ---- 新增极客中心目标 ----
+        // ---- 新增游戏套件目标（极客模式自动关闭的源头）----
         Target(
-            "com.hihonor.geekcenter", R.string.target_name_geekcenter,
+            "com.hihonor.game.kitserver", R.string.target_name_gamekit,
             listOf(
-                Feature(KEY_GEEKCENTER_DISABLE_TEMP_AUTO_CLOSE, R.string.feature_geekcenter_disable_temp_auto_close_title, R.string.feature_geekcenter_disable_temp_auto_close_desc),
-                Feature(KEY_GEEKCENTER_DISABLE_LOW_BATT_AUTO_CLOSE, R.string.feature_geekcenter_disable_low_batt_auto_close_title, R.string.feature_geekcenter_disable_low_batt_auto_close_desc),
-                Feature(KEY_GEEKCENTER_RESTART_PERSISTENT, R.string.feature_geekcenter_restart_persistent_title, R.string.feature_geekcenter_restart_persistent_desc),
+                Feature(KEY_GAMEKIT_DISABLE_TEMP_AUTO_CLOSE, R.string.feature_gamekit_disable_temp_auto_close_title, R.string.feature_gamekit_disable_temp_auto_close_desc),
+                Feature(KEY_GAMEKIT_DISABLE_LOW_BATT_AUTO_CLOSE, R.string.feature_gamekit_disable_low_batt_auto_close_title, R.string.feature_gamekit_disable_low_batt_auto_close_desc),
+                Feature(KEY_GAMEKIT_RESTART_PERSISTENT, R.string.feature_gamekit_restart_persistent_title, R.string.feature_gamekit_restart_persistent_desc),
             ),
-            baselineVersion = "12.0.0.001",  // system-files/geekcenter-jadx 反编译实证（MT 导出 12.0.0.001）
+            baselineVersion = "12.0.0.023",  // system-files/gamekit-jadx 反编译实证（/system/app/GameKit/GameKit.apk，dumpsys 12.0.0.023）
         ),
     )
 
