@@ -13,10 +13,12 @@ import top.honorhook.xposed.target.appmarket.TamerTabStripper
 import top.honorhook.xposed.target.appmarket.TamerUiMiscHooks
 import top.honorhook.xposed.target.appmarket.TamerWakeHooks
 import top.honorhook.xposed.target.ads.HonorAdsHook
+import top.honorhook.xposed.target.browser.BrowserHook
 import top.honorhook.xposed.target.ads.HonorOpsAdHook
 import top.honorhook.xposed.target.ads.HonorQinxuanHook
 import top.honorhook.xposed.target.exam8.Exam8Hook
 import top.honorhook.xposed.target.gamekit.GameKitHook
+import top.honorhook.xposed.target.gamekit.IawareGameKitHook
 import top.honorhook.xposed.target.ime.ImeHook
 import top.honorhook.xposed.target.jd.JdHook
 import top.honorhook.xposed.target.mfauth.MfaAuthHook
@@ -48,6 +50,7 @@ object TargetRegistry {
         register(WallpaperTimelineHook)
         register(ThemeStoreHook)
         register(GameKitHook)
+        register(IawareGameKitHook)
         register(InstallerHook)
         register(SettingsHook)
         register(Exam8Hook)
@@ -100,6 +103,9 @@ object TargetRegistry {
         register(HonorQinxuanHook("com.hihonor.health"))
         // 京东开屏（第 9 目标）：hookBefore JDHomeManager.a 短路 = SplashFragment 永不挂载。
         register(JdHook)
+        // 浏览器开屏（3.10.1.303 自建 provider 层绕开 adsdk 渲染，HonorAdsHook 2/2 挂上但 0 命中）：
+        // kx20 请求/分发枢纽短路 = 开屏 Activity 不启动（docs/reverse/browser.md §五）。
+        register(BrowserHook)
         // MFA身份验证器开屏（第 10 目标）：360 加固，框架 Activity.onCreate 收口 + 类名门控跳页。
         register(MfaAuthHook)
         // 系统管家服务（第 11 目标）：病毒检测/查杀/弹窗三路全禁；scope.list 已同步。

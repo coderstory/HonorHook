@@ -40,13 +40,19 @@ object GameKitHook : TargetHook {
     override val packageName = "com.hihonor.game.kitserver"
 
     private const val TAG = "HonorHook"
-    private const val CLS_MANAGER = "defpackage.C0007b0"      // GeekManager
-    private const val CLS_PROTECT = "defpackage.C0009c0"      // GeekSafeProtect
-    private const val CLS_RECEIVER = "defpackage.Y0"          // 电池/音量/NFC 共用 receiver
+    // jadx 把这些默认包名类重命名成 `defpackage.C0007b0` 这类假名（源码注释 `renamed from: b0`），
+    // 运行时真名是 `b0` / `c0` / `Y0`。两个都试一遍，避免被反编译工具的命名骗到。
+    private val CLS_MANAGER = listOf("b0", "defpackage.C0007b0")        // GeekManager
+    private val CLS_PROTECT = listOf("c0", "defpackage.C0009c0")        // GeekSafeProtect
+    private val CLS_RECEIVER = listOf("Y0", "defpackage.Y0")            // 电池/音量/NFC 共用 receiver
     private const val BATTERY_BRANCH = 2
     private const val KEY_GEEK_STATUS = "geek_status"
 
-    override fun install(module: XposedModule, param: XposedModuleInterface.PackageLoadedParam) {
+    override fun install(module: XposedModule, param: XposedModuleInterface.PackageLoadedParam) =
+        installGameKit(module, param)
+
+    /** 真正的挂载体：kitserver 与 iaware 两个宿主包共用（见 IawareGameKitHook）。 */
+    internal fun installGameKit(module: XposedModule, param: XposedModuleInterface.PackageLoadedParam) {
         val tempOn = RemoteConfig.isEnabled(FeatureCatalog.KEY_GAMEKIT_DISABLE_TEMP_AUTO_CLOSE)
         val battOn = RemoteConfig.isEnabled(FeatureCatalog.KEY_GAMEKIT_DISABLE_LOW_BATT_AUTO_CLOSE)
         val keepOn = RemoteConfig.isEnabled(FeatureCatalog.KEY_GAMEKIT_RESTART_PERSISTENT)
@@ -63,7 +69,7 @@ object GameKitHook : TargetHook {
     /** `C0007b0.g(String)`：温度值入口（毫摄氏度）。命中「禁温度自动关闭」时整段吞掉。 */
     private fun hookTempValue(module: XposedModule, loader: ClassLoader) {
         val method = runCatching {
-            Class.forName(CLS_MANAGER, false, loader)
+            loadClass(loader, CLS_MANAGER)
                 .getDeclaredMethod("g", String::class.java)
         }.onFailure {
             module.log(Log.WARN, TAG, "GameKitHook: C0007b0.g(String) 未找到（${it.message}）")
@@ -89,14 +95,14 @@ object GameKitHook : TargetHook {
      */
     private fun hookBatteryBranch(module: XposedModule, loader: ClassLoader) {
         val method = runCatching {
-            Class.forName(CLS_RECEIVER, false, loader)
+            loadClass(loader, CLS_RECEIVER)
                 .getDeclaredMethod("onReceive", Context::class.java, Intent::class.java)
         }.onFailure {
             module.log(Log.WARN, TAG, "GameKitHook: Y0.onReceive 未找到（${it.message}）")
         }.getOrNull() ?: return
         method.isAccessible = true
         val branchField = runCatching {
-            Class.forName(CLS_RECEIVER, false, loader).getDeclaredField("a").apply { isAccessible = true }
+            loadClass(loader, CLS_RECEIVER).getDeclaredField("a").apply { isAccessible = true }
         }.getOrNull()
         if (branchField == null) {
             module.log(Log.WARN, TAG, "GameKitHook: Y0.a 分支字段未找到，电量 hook 跳过（避免影响音量/NFC）")
@@ -131,7 +137,7 @@ object GameKitHook : TargetHook {
      */
     private fun hookInitKeepState(module: XposedModule, loader: ClassLoader) {
         val method = runCatching {
-            Class.forName(CLS_PROTECT, false, loader).getDeclaredMethod("c", Context::class.java)
+            loadClass(loader, CLS_PROTECT).getDeclaredMethod("c", Context::class.java)
         }.onFailure {
             module.log(Log.WARN, TAG, "GameKitHook: C0009c0.c(Context) 未找到（${it.message}）")
         }.getOrNull() ?: return
@@ -158,5 +164,18 @@ object GameKitHook : TargetHook {
         }.onFailure {
             module.log(Log.WARN, TAG, "GameKitHook: 初始化保持 hook 失败（${it.message}）")
         }
+    }
+
+    /** 按候选名依次尝试加载（jadx 假名 vs 运行时真名）。 */
+    private fun loadClass(loader: ClassLoader, candidates: List<String>): Class<*> {
+        var last: Throwable? = null
+        for (name in candidates) {
+            val cls = runCatching { Class.forName(name, false, loader) }.getOrElse {
+                last = it
+                null
+            }
+            if (cls != null) return cls
+        }
+        throw last ?: ClassNotFoundException(candidates.first())
     }
 }

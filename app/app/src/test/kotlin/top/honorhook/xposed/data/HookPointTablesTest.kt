@@ -7,6 +7,7 @@ import top.honorhook.xposed.core.MountEngine
 import top.honorhook.xposed.target.AppMarketHook
 import top.honorhook.xposed.target.INSTALLER_POINTS_14_0_22_326
 import top.honorhook.xposed.target.INSTALLER_POINTS_14_0_38_301
+import top.honorhook.xposed.target.INSTALLER_POINTS_14_0_39_301
 import top.honorhook.xposed.target.InstallerHook
 import top.honorhook.xposed.target.LAUNCHER_POINTS_18_0_0_234
 import top.honorhook.xposed.target.LauncherHook
@@ -73,7 +74,7 @@ class HookPointTablesTest {
     @Test
     fun `installer table kinds features and groups are valid`() {
         val installerKinds = InstallerMountKind.values().map { it.name }.toSet()
-        listOf(INSTALLER_POINTS_14_0_22_326, INSTALLER_POINTS_14_0_38_301).forEach { table ->
+        listOf(INSTALLER_POINTS_14_0_22_326, INSTALLER_POINTS_14_0_38_301, INSTALLER_POINTS_14_0_39_301).forEach { table ->
             table.forEach { p ->
                 assertTrue(
                     "${p.id} kind=\"${p.kind}\" 不是 InstallerHook MountKind 值（valueOf 构建期必炸）",
@@ -88,7 +89,7 @@ class HookPointTablesTest {
     @Test
     fun `installer table ids are unique`() {
         // id 是判据汇总（judgeCount / 失败清单）的键：重复会让两个挂载点在日志里变一个，M 对不上 N。
-        listOf(INSTALLER_POINTS_14_0_22_326, INSTALLER_POINTS_14_0_38_301).forEach { table ->
+        listOf(INSTALLER_POINTS_14_0_22_326, INSTALLER_POINTS_14_0_38_301, INSTALLER_POINTS_14_0_39_301).forEach { table ->
             val ids = table.map { it.id }
             assertTrue("挂载点 id 重复: ${ids.groupingBy { it }.eachCount().filter { it.value > 1 }.keys}", ids.size == ids.toSet().size)
         }
@@ -247,11 +248,12 @@ class HookPointTablesTest {
         "sysmgr:CheckUninstallApkCaller.scanClean",
     )
 
-    /** 全部挂载表（护栏覆盖面：theme / installer×2 / launcher / sysmgr / ouc / market）。 */
+    /** 全部挂载表（护栏覆盖面：theme / installer×3 / launcher / sysmgr / ouc / market）。 */
     private fun allTables(): List<Pair<String, List<HookPoint>>> = listOf(
         "theme" to THEME_POINTS_20_1_63_305,
         "installer" to INSTALLER_POINTS_14_0_22_326,
         "installer38" to INSTALLER_POINTS_14_0_38_301,
+        "installer39" to INSTALLER_POINTS_14_0_39_301,
         "launcher" to LAUNCHER_POINTS_18_0_0_234,
         "sysmgr" to SysmgrHook.SYSMGR_POINTS,
         "ouc" to OucHook.OUC_POINTS,

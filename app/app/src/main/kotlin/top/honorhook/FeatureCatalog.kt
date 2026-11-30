@@ -52,6 +52,7 @@ object FeatureCatalog {
 
     const val KEY_JD_SPLASH = "jd.splash"
     const val KEY_MFA_SPLASH = "mfa.splash"
+    const val KEY_BROWSER_SPLASH = "browser.splash"
     const val KEY_MIH_FACE_FREE = "mih.face_free"
     const val KEY_SYSMGR_ANTIVIRUS = "sysmgr.antivirus"
 
@@ -210,7 +211,7 @@ object FeatureCatalog {
                 Feature(KEY_INSTALLER_SKIP_CHECK, R.string.feature_installer_skip_check_title, R.string.feature_installer_skip_check_desc),
             ),
             baselineVersion = "14.0.37.301",  // aapt2 实证（原 InstallerHook 私有常量上提）
-            extraVersions = setOf("14.0.22.326", "14.0.38.301"),
+            extraVersions = setOf("14.0.22.326", "14.0.38.301", "14.0.39.301"),   // 39.301 = 2026-11-26 OTA 实装（逐点散漂 + HnAppCheckJob 再重构，InstallerMap_14_0_39_301；适配前判据 installed 9/11，DexKit 兜底救 6 点）
             // installer 没有空集默认套：未适配版本回落到 buildSourcePending() 的基线点，不盲挂旧表
             mountPolicy = MountPolicy.Skip,
         ),
@@ -314,7 +315,7 @@ object FeatureCatalog {
                 Feature(KEY_TRACK_BLOCK, R.string.feature_tracking_block_title, R.string.feature_tracking_block_desc),
             ),
             baselineVersion = "18.1.6.312",  // dumpsys 实证 2026-10-19（设备 AAK-AN00）；Tracking Ex 点在本版 SDK 无实现类属预期（a.d() return null），判据仍看 installed N/M
-            extraVersions = setOf("18.1.7.314", "18.1.7.321"),  // 314：2026-11-07 实装：5/6 ALIVE，Ex.Builder 已删（HonorTrackingHook 运行时探测回落 getInstanceEx，设计内）；321：2026-11-17 实装，真机判据 Ads installed 2/2 + Tracking 3/3 全绿（选点零漂移，纯版本登记）
+            extraVersions = setOf("18.1.7.314", "18.1.7.321", "18.1.7.324"),  // 314：2026-11-07 实装：5/6 ALIVE，Ex.Builder 已删（HonorTrackingHook 运行时探测回落 getInstanceEx，设计内）；321：2026-11-17 实装，真机判据 Ads installed 2/2 + Tracking 3/3 全绿（选点零漂移，纯版本登记）；324：2026-11-27 OTA 实装，2026-11-30 复判 Ads 2/2 + Tracking 3/3 全绿（零漂移，纯登记）
             iconKey = "shield",
         ),
         Target(
@@ -331,6 +332,13 @@ object FeatureCatalog {
                 Feature(KEY_MFA_SPLASH, R.string.feature_mfa_splash_title, R.string.feature_mfa_splash_desc),
             ),
             baselineVersion = "1.0.5",  // dumpsys 实证 2026-10-12（docs/reverse/mfa-authenticator.md）
+        ),
+        Target(
+            "com.honor.browser", R.string.target_name_browser,
+            listOf(
+                Feature(KEY_BROWSER_SPLASH, R.string.feature_browser_splash_title, R.string.feature_browser_splash_desc),
+            ),
+            baselineVersion = "3.10.1.303",  // MT 管理器读 installed APK 实证 2026-11-26（docs/reverse/browser.md）；kx20 等混淆名与该版绑定
         ),
         Target(
             "com.hihonor.appmarket", R.string.target_name_appmarket,
@@ -375,7 +383,9 @@ object FeatureCatalog {
                 Feature(KEY_MARKET_PURIFY_HEALTH_GATE, R.string.feature_market_purify_health_gate_title, R.string.feature_market_purify_health_gate_desc, defaultEnabled = false),
             ),
             baselineVersion = "16.1.9.302",  // aapt2 实证（2026-10-25 真机拉取，docs/reverse/appmarket.md）
-            extraVersions = setOf("16.1.10.302", "16.1.11.302"),  // 2026-11-07 实装：7/7 ALIVE（tools/adapt_mt.py，MT MCP 逐点）；10.302 沿用基线套、11.302 两点混淆名漂移走 versionTables 精确套
+            // 16.1.12.303 = 2026-11-27 OTA 实装；适配前运行期掉 13 点（modlog 2026-11-29，Tamer 家族
+            // 10 点原位改坐标 + MARKET_POINTS 3 点 versionTables 精确套，tools/adapt-apks-20261106/out-1203/）。
+            extraVersions = setOf("16.1.10.302", "16.1.11.302", "16.1.12.303"),  // 2026-11-07 实装：7/7 ALIVE（tools/adapt_mt.py，MT MCP 逐点）；10.302 沿用基线套、11.302/12.303 混淆名漂移走 versionTables 精确套
             versionsSharingBaseline = setOf("16.1.10.302"),
         ),
         Target(
@@ -439,6 +449,13 @@ object FeatureCatalog {
                 Feature(KEY_GAMEKIT_RESTART_PERSISTENT, R.string.feature_gamekit_restart_persistent_title, R.string.feature_gamekit_restart_persistent_desc),
             ),
             baselineVersion = "12.0.0.023",  // system-files/gamekit-jadx 反编译实证（/system/app/GameKit/GameKit.apk，dumpsys 12.0.0.023）
+        ),
+        // GameService 实际跑在 com.hihonor.iaware 进程里（2026-11-30 dumpsys 实证）——scope 侧别名宿主，
+        // 功能仍归上面的「游戏套件」卡，这里留壳（hidden + 空 features），只在 scope 页与版本查表里出现。
+        Target(
+            "com.hihonor.iaware", R.string.target_name_iaware,
+            listOf(),
+            hidden = true,
         ),
     )
 

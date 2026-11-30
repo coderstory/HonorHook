@@ -41,7 +41,9 @@ object TamerPushHooks : TargetHook {
                 task("market-tamer:push.service.c", "$PKG.base.support.push.honor.AppMarketPushMessageService", "c", 1, "推送处理总入口（probePushType，非更新族→null）"),
                 task("market-tamer:push.notif.a", "$PKG.base.support.push.notification.a", "a", 3, "ActivityPushNotificationService 分发（非更新族→null）"),
                 task("market-tamer:push.topTrigger", "$PKG.business.notification.topnotify.TopNotifyManager", "trigger", 1, "顶栏推送 .EVENT→null"),
-                task("market-tamer:push.topZ", "$PKG.business.notification.topnotify.TopNotifyManager", "z", 1, "顶栏推送 TopNotifyPushData→null"),
+                // 12.303 漂移：z(1) 已删，替身 N(TopNotifyPushData)V public static（参数类型即 TopNotifyPushData，
+                // 顶栏推送分发收口，2026-11-30 MT MCP outline 实证）
+                task("market-tamer:push.topZ", "$PKG.business.notification.topnotify.TopNotifyManager", "N", 1, "顶栏推送 TopNotifyPushData→null"),
             )
         } else {
             logDisabled(module, FeatureCatalog.KEY_MARKET_PURIFY_PUSH, "TamerPushHooks")
@@ -59,9 +61,9 @@ object TamerPushHooks : TargetHook {
         }
 
         if (RemoteConfig.isEnabled(FeatureCatalog.KEY_MARKET_PURIFY_UPDATE_NOTIFY)) {
-            // 16.1.11.302：UpdateNotifyHandler 被混淆为根包 dda（.source "UpdateNotifyHandler.kt" 锚
-            // + h(String,String)V 形状，adapt-report.md §5）；混淆名跨版本会漂，漂了 NOT_RESOLVED 跳过。
-            pending += task("market-tamer:updnotify.h", "dda", "h", 2, "更新提醒通知 handler→null")
+            // 12.303 漂移：UpdateNotifyHandler = 根包 g4b（.source "UpdateNotifyHandler.kt" smaliq 唯一命中，
+            // 2026-11-30）；11.302 曾为 dda#h——混淆名跨版本会漂，漂了 NOT_RESOLVED 跳过。
+            pending += task("market-tamer:updnotify.h", "g4b", "i", 2, "更新提醒通知 handler→null")
         } else {
             logDisabled(module, FeatureCatalog.KEY_MARKET_PURIFY_UPDATE_NOTIFY, "TamerPushHooks")
         }

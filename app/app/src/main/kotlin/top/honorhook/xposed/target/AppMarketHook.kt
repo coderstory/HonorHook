@@ -96,11 +96,18 @@ object AppMarketHook : TargetHook {
     )
 
     /**
-     * 版本选表（仿 ThemeStoreHook，2026-11-19 首次需要）：16.1.11.302 两点混淆名漂移（MT MCP outline 实证）——
-     * - 运营弹窗渲染入口：静态 `OperationDialog.k0(FragmentActivity,OperationVO,Runnable)V` 不复存在，
-     *   调用方 MainFrameFragment$reShowOperationDialog$2 改走实例 `n0(FragmentActivity,OperationVO,Runnable)V`（同 3 参形状）
-     * - 工具页弹窗展示：`ToolPageActivityPopDialog.g0()V 私有 final` → `j0()V 私有 final`（形态一致）
-     * 其余 5 点类/方法/锚串原样（anchor-adapt appmarket 2026-11-19 通知族三点坐标全中）。
+     * 版本选表（仿 ThemeStoreHook，2026-11-19 首次需要）：混淆名漂移逐版登记（MT MCP outline 实证）——
+     * - 16.1.11.302 两点漂移：
+     *   - 运营弹窗渲染入口：静态 `OperationDialog.k0(FragmentActivity,OperationVO,Runnable)V` 不复存在，
+     *     调用方 MainFrameFragment$reShowOperationDialog$2 改走实例 `n0(FragmentActivity,OperationVO,Runnable)V`（同 3 参形状）
+     *   - 工具页弹窗展示：`ToolPageActivityPopDialog.g0()V 私有 final` → `j0()V 私有 final`（形态一致）
+     * - 16.1.12.303 三点漂移（2026-11-30 逆向，tools/adapt-apks-20261106/out-1203/）：
+     *   - 渲染入口 `n0` → 实例 `q0(FragmentActivity,OperationVO,Runnable)V`（调用方
+     *     MainFrameFragment$reShowOperationDialog$2 + MainFrameFragment 双命中，smali 反查）
+     *   - 工具页弹窗 `j0` → `m0()V 私有 final`（体 = isAdded/getDialog/getWindow/getDecorView/findViewById 窗口显示链）
+     *   - 悬浮推送 `h(String,String)V` → `i(String,String)V public final`（体 = "Floating" action 检查
+     *     + FloatingPushHandler$handle$1 协程启动 + TAG "FloatingPushHandler"）
+     * 其余点类/方法/锚串原样（notify 族三点 12.303 运行期实测存活，见 modlog 2026-11-29）。
      */
     private val versionTables: List<HostVersion.Table<HookPoint>> = buildList {
         FeatureCatalog.extraVersionsOf(packageName).forEach { version ->
@@ -110,6 +117,18 @@ object AppMarketHook : TargetHook {
                         when (p.id) {
                             "market:dlg.OperationDialog.k0" -> p.copy(methodName = "n0")
                             "market:dlg.ToolPagePop.g0" -> p.copy(methodName = "j0")
+                            else -> p
+                        }
+                    }
+                })
+            }
+            if (version == "16.1.12.303") {
+                add(HostVersion.Table(setOf(version)) {
+                    MARKET_POINTS.map { p ->
+                        when (p.id) {
+                            "market:dlg.OperationDialog.k0" -> p.copy(methodName = "q0")
+                            "market:dlg.ToolPagePop.g0" -> p.copy(methodName = "m0")
+                            "market:dlg.FloatingPush.h" -> p.copy(methodName = "i")
                             else -> p
                         }
                     }

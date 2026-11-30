@@ -15,7 +15,7 @@ import top.honorhook.xposed.data.RemoteConfig
 import top.honorhook.xposed.data.toDexHint
 
 /**
- * 包管理器目标（基线 14.0.37.301；另有 14.0.22.326 / 14.0.38.301 两张精确表，结构见对应 Map 文件）。
+ * 包管理器目标（基线 14.0.37.301；另有 14.0.22.326 / 14.0.38.301 / 14.0.39.301 三张精确表，结构见对应 Map 文件）。
  * 支持版本集的事实源是 `FeatureCatalog`（`extraVersions`）——不要在注释里再抄一份版本清单。
  */
 object InstallerHook : TargetHook {
@@ -123,6 +123,7 @@ object InstallerHook : TargetHook {
                 listOf(
                     HostVersion.Table(setOf("14.0.22.326")) { INSTALLER_POINTS_14_0_22_326 },
                     HostVersion.Table(setOf("14.0.38.301")) { INSTALLER_POINTS_14_0_38_301 },
+                    HostVersion.Table(setOf("14.0.39.301")) { INSTALLER_POINTS_14_0_39_301 },
                 ).filter { table -> table.versions.all { it in versions } }
             }
             ?: emptyList()
@@ -508,12 +509,29 @@ object InstallerHook : TargetHook {
                             it.type.name == "com.android.packageinstaller.PackageInstallerActivity"
                         }?.apply { isAccessible = true } ?: return@runCatching null
                         val activity = activityField.get(callback) ?: return@runCatching null
-                        // Activity.D0 = HnAppCheckJob（bd1）：a 字段是 isHn（构造时据此二选一管线）
-                        val job = runCatching { activity.javaClass.getField("D0").get(activity) }.getOrNull()
-                            ?: return@runCatching null
+                        // Activity 持 job 字段的**字段名每版漂移**（38.301=D0 即 bd1；39.301=D0 变成了
+                        // View，job 挪去 H0=jd1）——先试已实证的字段名，再按结构兜底扫：
+                        // 候选 = 值类型同时具备 boolean 公有字段 a + 静态工厂 a(Z)（bd1/jd1 同构，
+                        // 错选会被下游 deliver 参数类型校验挡住，最坏降级 proceed 走真检测）。
+                        val jobFields = listOf("D0", "H0") + activity.javaClass.fields.map { it.name }
+                        val job = jobFields.distinct().firstNotNullOfOrNull { fname ->
+                            runCatching {
+                                val v = activity.javaClass.getField(fname).get(activity) ?: return@runCatching null
+                                val hasFactory = v.javaClass.methods.any {
+                                    java.lang.reflect.Modifier.isStatic(it.modifiers) && it.name == "a" &&
+                                        it.parameterTypes.size == 1 &&
+                                        it.parameterTypes[0] == Boolean::class.javaPrimitiveType &&
+                                        it.returnType != Void.TYPE
+                                }
+                                val hasFlag = runCatching {
+                                    v.javaClass.getField("a").type == Boolean::class.javaPrimitiveType
+                                }.getOrDefault(false)
+                                if (hasFactory && hasFlag) v else null
+                            }.getOrNull()
+                        } ?: return@runCatching null
                         val isHn = runCatching { job.javaClass.getField("a").getBoolean(job) }
                             .getOrDefault(task.value as? Boolean ?: false)
-                        // 通过结果 = 宿主静态工厂 bd1.a(boolean)（与"无需检测"分支同构）
+                        // 通过结果 = 宿主静态工厂 job.a(boolean)（38.301=bd1 / 39.301=jd1，与"无需检测"分支同构）
                         val pass = runCatching {
                             job.javaClass.getMethod("a", Boolean::class.javaPrimitiveType)
                                 .invoke(null, isHn)

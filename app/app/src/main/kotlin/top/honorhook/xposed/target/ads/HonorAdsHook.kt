@@ -40,7 +40,8 @@ import top.honorhook.xposed.target.logDisabled
  *     未初始化即 NPE ⇒ 浏览器 `DefaultDispatcher-worker` 崩溃循环（SDK 自身不 fail-safe）。
  *  2) **`SplashAdvertisementActivity.onCreate` 不能直接 finish**：该 Activity 参与冷启动流程（finish 后回桌面，
  *     进程仍活着但无前台 Activity），不是可随手关掉的纯覆盖层。
- * ⇒ 浏览器仍只有下面 2 点；信息流/搜索/开屏广告的收口点待另找（见 docs/reverse/browser.md）。
+ * ⇒ 浏览器仍只有下面 2 点；开屏已由 [BrowserHook]（kx20 请求/分发枢纽短路，2026-11-30）收口，
+ * 信息流/搜索广告的收口点待另找（见 docs/reverse/browser.md）。
  */
 class HonorAdsHook(override val packageName: String) : TargetHook {
 

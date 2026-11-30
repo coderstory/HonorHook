@@ -21,6 +21,7 @@
     <string name="target_name_purify">广告与跟踪</string>
     <string name="target_name_jd">京东</string>
     <string name="target_name_mfa">MFA身份验证器</string>
+    <string name="target_name_browser">浏览器</string>
     <string name="target_name_sysmgr">系统管家</string>
 
     <!-- ===== 功能名与说明（FeatureCatalog.Feature.titleRes/descRes）=====
@@ -59,6 +60,9 @@
 
     <string name="feature_mfa_splash_title">屏蔽开屏广告</string>
     <string name="feature_mfa_splash_desc">冷启动直接进主界面，跳过全屏开屏广告页；验证码生成/备份/设置等其余功能不受影响</string>
+
+    <string name="feature_browser_splash_title">屏蔽开屏广告</string>
+    <string name="feature_browser_splash_desc">冷启动和热启动都不再出现开屏广告页，直接进入浏览器首页；广告请求在源头短路，广告页不会启动</string>
 
     <string name="feature_launcher_hide_card_title_title">隐藏卡片标题</string>
     <string name="feature_launcher_hide_card_title_desc">隐藏桌面卡片上的标题文字（如「YOYO 建议」），不影响应用图标</string>
@@ -215,6 +219,7 @@
 
     <!-- ===== 新增极客中心功能 ===== -->
     <string name="target_name_gamekit">游戏套件</string>
+    <string name="target_name_iaware">游戏性能服务</string>
     <string name="feature_gamekit_disable_temp_auto_close_title">禁止温度过高自动关闭</string>
     <string name="feature_gamekit_disable_temp_auto_close_desc">设备温度过高时，极客中心不会自动关闭</string>
     <string name="feature_gamekit_disable_low_batt_auto_close_title">禁止电量过低自动关闭</string>
