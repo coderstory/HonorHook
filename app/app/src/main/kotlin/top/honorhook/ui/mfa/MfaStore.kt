@@ -29,6 +29,12 @@ object MfaStore {
     private const val PREF = "mfa_accounts"
     private const val KEY = "uris"
     private const val ALIAS = "aliases"
+    // ---- 自动备份（2026-12-01 用户需求）----
+    // 事故复盘：pm uninstall 换签名装 debug 包，prefs 连带全部 2FA 种子被抹（同日会话）。
+    // 对策：数据一变就把全量 JSON 写公共 Download 固定名文件——公共目录不随卸载删除，扛卸载。
+    // 明文暴露面与手动备份完全一致（见文件头安全披露），用户本次需求即为此知情同意。
+    private const val AUTO_NAME = "mfa_backup_auto.json"
+    private const val STAMP = "auto_backup_stamp"
 
     /** otpauth://totp/Issuer:label?secret=..&issuer=..&algorithm=..&digits=..&period=.. 解析。 */
     fun parse(uri: String): MfaAccount? = runCatching {
@@ -68,7 +74,10 @@ object MfaStore {
         for (u in uris) {
             if (u !in seen && parse(u) != null) { arr.put(u); seen.add(u); added++ }
         }
-        if (added > 0) prefs.edit().putString(KEY, arr.toString()).apply()
+        if (added > 0) {
+            prefs.edit().putString(KEY, arr.toString()).apply()
+            autoBackupIfNeeded(context)   // 落库即自动备份（2026-12-01 扛卸载）
+        }
         return added
     }
 
@@ -84,6 +93,7 @@ object MfaStore {
             val obj = org.json.JSONObject(prefs.getString(ALIAS, "{}") ?: "{}")
             if (alias.isBlank()) obj.remove(uri) else obj.put(uri, alias)
             prefs.edit().putString(ALIAS, obj.toString()).apply()
+            autoBackupIfNeeded(context)   // 落库即自动备份（2026-12-01 扛卸载）
         }
     }
 
@@ -130,6 +140,7 @@ object MfaStore {
             for (k in aliases.keys()) mine.putOpt(k, aliases.opt(k))
             prefs.edit().putString(ALIAS, mine.toString()).apply()
         }
+        autoBackupIfNeeded(context)   // 导入（含恢复横幅）落库即备份
         Pair(added, uris.size)
     }.getOrDefault(Pair(0, 0))
 
@@ -144,5 +155,90 @@ object MfaStore {
             obj.remove(uri)
             prefs.edit().putString(ALIAS, obj.toString()).apply()
         }
+        autoBackupIfNeeded(context)   // 落库即自动备份（2026-12-01 扛卸载）
     }
+
+    // ---- 自动备份与恢复发现（2026-12-01）----
+
+    /** 数据指纹（uris/aliases 长度+hash）：变了才写盘，幂等防刷。 */
+    private fun stamp(context: Context): String {
+        val prefs = context.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+        val u = prefs.getString(KEY, "[]") ?: "[]"
+        val a = prefs.getString(ALIAS, "{}") ?: "{}"
+        return "${u.length}:${u.hashCode()}:${a.hashCode()}"
+    }
+
+    /**
+     * 自动备份（幂等、失败静默——备份不能炸 UI）：指纹变化才写。
+     * 固定名 mfa_backup_auto.json，MediaStore 同名 update（本 install 自有行）；
+     * 卸载重装后旧行成孤儿不可见 → insert 会被 MediaStore 改名成 mfa_backup_auto (1).json
+     * ——无碍：新行即活行，旧文件留在盘上多一份保险。
+     * 空库不备份（清库后不留陈旧种子）。
+     */
+    fun autoBackupIfNeeded(context: Context) {
+        runCatching {
+            val prefs = context.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+            val s = stamp(context)
+            if (s == prefs.getString(STAMP, null)) return
+            val uris = JSONArray(prefs.getString(KEY, "[]") ?: "[]")
+            if (uris.length() == 0) return
+            val payload = org.json.JSONObject()
+                .put("app", "honorhook-mfa")
+                .put("uris", uris)
+                .put("aliases", org.json.JSONObject(prefs.getString(ALIAS, "{}") ?: "{}"))
+            val idCol = android.provider.BaseColumns._ID
+            val dnCol = android.provider.MediaStore.MediaColumns.DISPLAY_NAME
+            val uri = context.contentResolver.query(
+                android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, arrayOf(idCol), "$dnCol=?", arrayOf(AUTO_NAME), null
+            )?.use { c ->
+                if (c.moveToFirst()) android.content.ContentUris.withAppendedId(
+                    android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, c.getLong(0)) else null
+            } ?: context.contentResolver.insert(
+                android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, android.content.ContentValues().apply {
+                    put(dnCol, AUTO_NAME)
+                    put(android.provider.MediaStore.Downloads.MIME_TYPE, "application/json")
+                    put(android.provider.MediaStore.Downloads.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS)
+                }) ?: return
+            context.contentResolver.openOutputStream(uri)?.use { it.write(payload.toString().toByteArray()) }
+            prefs.edit().putString(STAMP, s).apply()
+        }
+    }
+
+    /** 可读备份描述（恢复横幅用）：name 显示名、time 修改时间。 */
+    data class BackupInfo(val uri: Uri, val name: String, val time: Long)
+
+    /**
+     * 找一个可读的备份（空列表横幅）：双通道——
+     * ① MediaStore 查询（scoped storage 下只见本 install 自有行）；
+     * ② 直接文件路径（部分 ROM 对 Download 媒体文件放行；EACCES 即 null）。
+     * 卸载重装后两通道都可能拿不到孤儿行 → UI 退化为「用 SAF 手选」（右上角文件夹入口，
+     * ACTION_OPEN_DOCUMENT 拿临时授权读任意文件=最终兜底，永可靠）。
+     */
+    fun findReadableBackup(context: Context): BackupInfo? = runCatching {
+        val dnCol = android.provider.MediaStore.MediaColumns.DISPLAY_NAME
+        val dmCol = android.provider.MediaStore.MediaColumns.DATE_MODIFIED
+        val cols = arrayOf(android.provider.BaseColumns._ID, dnCol, dmCol)
+        context.contentResolver.query(
+            android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cols, "$dnCol LIKE 'mfa_backup_%'", null, "$dmCol DESC"
+        )?.use { c ->
+            if (c.moveToFirst()) BackupInfo(
+                android.content.ContentUris.withAppendedId(
+                    android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, c.getLong(0)),
+                c.getString(1), c.getLong(2)) else null
+        }?.let { return it }
+        java.io.File(
+            android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS),
+            ""
+        ).listFiles()
+            ?.filter { it.name.startsWith("mfa_backup_") && it.name.endsWith(".json") && it.canRead() }
+            ?.maxByOrNull { it.lastModified() }
+            ?.let { return BackupInfo(Uri.fromFile(it), it.name, it.lastModified()) }
+        null
+    }.getOrNull()
+
+    /** 读一份备份并导入（横幅一键恢复用）。null=IO 失败。 */
+    fun restoreFrom(context: Context, info: BackupInfo): Pair<Int, Int>? = runCatching {
+        context.contentResolver.openInputStream(info.uri)?.bufferedReader()?.readText()
+            ?.let { importJson(context, it) }
+    }.getOrNull()
 }

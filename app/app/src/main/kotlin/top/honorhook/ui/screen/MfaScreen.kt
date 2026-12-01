@@ -79,7 +79,18 @@ fun MfaScreen(bottomInnerPadding: Dp = 0.dp, onBack: () -> Unit, topInset: Dp = 
     var showImport by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<MfaAccount?>(null) }
     var renaming by remember { mutableStateOf<MfaAccount?>(null) }
+    // 空列表时探测到的可读备份（恢复横幅，2026-12-01 扛卸载）
+    var restoreHint by remember { mutableStateOf<MfaStore.BackupInfo?>(null) }
     fun refresh() { accounts = MfaStore.list(context) }
+
+    // 打开页面即对账（2026-12-01）：① 数据被外部直写 prefs（root 恢复场景）时补自动备份；
+    // ② 空列表时探测可恢复的备份文件 → 横幅。IO 下沉后台线程。
+    LaunchedEffect(accounts.size) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            MfaStore.autoBackupIfNeeded(context)
+            if (accounts.isEmpty()) restoreHint = MfaStore.findReadableBackup(context)
+        }
+    }
 
     // 导入文件选择器（2026-11-03 备份/导入）：系统 SAF 选 JSON
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -153,6 +164,30 @@ fun MfaScreen(bottomInnerPadding: Dp = 0.dp, onBack: () -> Unit, topInset: Dp = 
                             color = colorScheme.onSurfaceVariantSummary,
                             modifier = Modifier.padding(top = 4.dp),
                         )
+                        // 恢复横幅（2026-12-01）：本 install 能读到的最近备份一键恢复；
+                        // 读不到（卸载重装后 MediaStore 行成孤儿/直接路径被 scoped storage 拦）时，
+                        // 上面文案不变，用户走 SAF 文件夹图标手选 Download 里的 mfa_backup_*.json——永可靠兜底。
+                        val hint = restoreHint
+                        if (hint != null) {
+                            Spacer(Modifier.height(12.dp))
+                            val timeText = java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.US)
+                                .format(java.util.Date(hint.time))
+                            TextButton(
+                                text = "从备份恢复（${hint.name.removeSuffix(".json")} · $timeText）",
+                                onClick = {
+                                    val r = MfaStore.restoreFrom(context, hint)
+                                    when {
+                                        r == null -> Toast.makeText(context, "读取备份失败", Toast.LENGTH_SHORT).show()
+                                        r.second == 0 -> Toast.makeText(context, "备份里没有有效账号", Toast.LENGTH_SHORT).show()
+                                        else -> {
+                                            Toast.makeText(context, "已恢复 ${r.first} 个账号（文件共 ${r.second} 个）", Toast.LENGTH_LONG).show()
+                                            refresh()
+                                        }
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
                     }
                 }
             }
