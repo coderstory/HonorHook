@@ -151,7 +151,7 @@ settings 14.0.0.210 / ouc 18.0.3.230 / mms 19.0.9.306 / systemui 17.0.0.1）。
 
 | hook | 最近实测 | 备注 |
 |---|---|---|
-| `ThemeStoreHook` | **52/52** | 宿主 20.1.67.303（精确表 `ThemeStoreMap_20_1_67_303` 命中；2026-11-07 23:21 实测。M=52 含诊断点，随诊断开关增减） |
+| `ThemeStoreHook` | 54/54 → **M=55 待装机复核** | 宿主 20.1.69.311（69.311 套命中，2026-12-01 日志 54/54 全绿）；2026-12-01 增字体页 PATH_MEND 行（`OnlineFontPreviewActivity.updateProgress`，修复 69.311 付费资源「文件已损坏」回归，见 `docs/reverse/theme-store.md` §E.7）⇒ M 54→55；装机后预期 `installed 55/55` |
 | `InstallerHook` | **11/11** | 宿主 `14.0.38.301`（2026-10-20 **18:51 真机，新判据行格式** `InstallerHook[com.android.packageinstaller]: installed 11/11`）：11 点**全直连命中**，无失败清单、无漂移命中行；随后 `宿主版本与 hook 基线一致: 14.0.38.301`（精确表命中 ⇒ 自检一致）。**M = 开关过滤后的点数，随选表路径变化**：22.326 = 8 / 37.301（基线源码路径）= 11 / 38.301 = 11。**挂载层 11/11 已达成，行为层 2026-10-20 由用户真机实测通过**。冷启动方式：`am start -n com.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity`（无需真实走安装流程） |
 | `SettingsHook` | 2/2 | |
 | `OucHook` | 11/11 | 三个宿主进程（ouc / dataupdateservice / pluginupdateservice）均命中 |

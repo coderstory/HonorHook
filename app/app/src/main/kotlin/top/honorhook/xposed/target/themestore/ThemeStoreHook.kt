@@ -375,13 +375,49 @@ object ThemeStoreHook : TargetHook {
                     val path = field.get(item) as? String
                     if (path.isNullOrBlank() || java.io.File(path).exists()) return@runCatching
                     val f = java.io.File(path)
-                    val candidates = listOf(
-                        java.io.File(f.parentFile, ".payed/" + f.name),
-                        java.io.File(f.parentFile, ".cache/" + f.name),
-                        java.io.File(f.parentFile?.parentFile, ".payed/" + f.name),
-                        java.io.File(f.parentFile?.parentFile, ".cache/" + f.name),
-                        java.io.File("/storage/emulated/0/Honor/Themes/.cache", f.name),
-                    )
+                    // 2026-12-01 69.311 三形态实证（docs/reverse/theme-store.md §E.7）：
+                    // ① A5（getPrice→0）令 checkDownloadPath/FontInfo.parse 算出无 .payed 路径，落盘侧按
+                    //   DownloadInfo.price 字段真值走 .payed/ —— 主题页旧同名候选已覆盖，但字体跨层
+                    //   （Themes/HNFonts/x.ttf ↔ Themes/.payed/HNFonts/x.ttf）漏网（12:39 字体 toast 实证）；
+                    // ② 名字基包带 .hwt/.hnt 后缀、checkThemeFileName 会给非法名补 currentTimeMillis()+".hwt"
+                    //    —— 同名候选需后缀互换变体；
+                    // ③ 文件名可能=downloadUrl 末段（=hitopId 哈希，13:46 真机实证）而 packagePath 名字源
+                    //   =packageName —— 名字不同源时同名候选永不命中，须按 URL 末段另拼。
+                    val base = f.name.substringBeforeLast('.')
+                    val names = if (f.name.endsWith(".hwt")) listOf(f.name, "$base.hnt")
+                        else if (f.name.endsWith(".hnt")) listOf(f.name, "$base.hwt")
+                        else listOf(f.name, "$base.hwt", "$base.hnt")
+                    val urlNames = runCatching {
+                        var cc: Class<*>? = item.javaClass
+                        var url: String? = null
+                        while (cc != null && cc != Any::class.java && url == null) {
+                            runCatching { url = cc.getDeclaredField("downloadUrl").apply { isAccessible = true }.get(item) as? String }
+                            cc = cc.superclass
+                        }
+                        url?.substringAfterLast('/')?.takeIf { it.isNotBlank() }?.let { u ->
+                            val ub = u.substringBeforeLast('.')
+                            listOf(u, "$ub.hnt", "$ub.hwt").distinct()
+                        }
+                    }.getOrNull() ?: emptyList<String>()
+                    val dirs = listOfNotNull(f.parentFile, f.parentFile?.parentFile)
+                    val candidates = buildList {
+                        for (d in dirs) {
+                            for (n in names) {
+                                add(java.io.File(d, ".payed/$n"))
+                                add(java.io.File(d, ".cache/$n"))
+                            }
+                            // ① 字体跨层：Themes/HNFonts/x.ttf ↔ Themes/.payed/HNFonts/x.ttf
+                            f.parentFile?.name?.takeIf { it.isNotBlank() }?.let { sub -> add(java.io.File(d, ".payed/$sub/${f.name}")) }
+                            // ③ 哈希名（URL 末段）候选
+                            for (n in urlNames) {
+                                add(java.io.File(d, n))
+                                add(java.io.File(d, ".payed/$n"))
+                                add(java.io.File(d, ".cache/$n"))
+                            }
+                        }
+                        for (n in urlNames) add(java.io.File("/storage/emulated/0/Honor/Themes/.cache", n))
+                        add(java.io.File("/storage/emulated/0/Honor/Themes/.cache", f.name))
+                    }
                     val real = candidates.firstOrNull { it.exists() && it.length() > 0 } ?: return@runCatching
                     field.set(item, real.absolutePath)
                     session.judge(module, task, "theme-hook", "PATH_MEND packagePath 修正: $path → ${real.absolutePath}")

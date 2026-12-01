@@ -1134,3 +1134,56 @@ dex 解析器（header → string/type/proto/method_ids → class_defs → class
 ### 诊断设施（已撤点，机制留存）
 - `Toast.show` 文本+调用栈打点 → 锁定 toast 走 HnToast 通道（systemui 代发，NMS 记 pkg=android）
 - 宿主自有 logger（ub2/HwLog）不落 logcat，静态分诊只能靠 smali + 模块侧打点
+
+## §E.7 69.311「文件已损坏」回归定案（2026-12-01，反编译+真机双证）
+
+### 现象
+20.1.69.311（11-24 OTA）后付费资源下载到 100% 再现 toast「文件已损坏」；用户实测
+（13:46-13:54）**VIP 免费领资源（price=0，isChinaFreeResource=true）全链路 100% 成功**，
+病灶锁定 price>0 付费类。
+
+### 机制（A5 撕裂，比 E.6 的 A1 撕裂多一层名字漂移）
+1. **计算侧（packagePath）**：`checkDownloadPath`（common/d.java:32-36，type∈{1,3,6}）与
+   `FontInfo.parse`（:376）都以 `getPrice() > 0` 决定 `.payed/` 前缀——**A5 hook 置 0**
+   ⇒ 算出**不带 .payed** 的路径（主题 `Themes/<packageName>`、字体 `Themes/HNFonts/<hash>.ttf`）
+2. **落盘侧（filePath）**：`d.setDownloadInfo` 读 ItemInfo 的 price **字段**（字段直拷，
+   §E.1 同款机制，getter hook 管不到）= 真值 9.0 → `DownloadInfo.isPayedItem()=true` →
+   `tb1.downPrepare` 按 `generateDownloadItemPath(packageName, isPayedItem(), …)` 落
+   **带 .payed**（主题 `.payed/<name>`、字体 `.payed/HNFonts/<hash>.ttf`）
+3. **UI 门**：`updateProgress(ItemInfo)` 的 `isSuccess() && !isFileExists(packagePath)` →
+   toast_pkg_error。12:39 字体复现实证：`.ttf` 落在 `.payed/HNFonts/0165a936….ttf` 且存活
+   （12:56 复核），页面查 `Themes/HNFonts/<hash>.ttf` → false → toast。
+
+### 69.311 布局漂移（旧 PATH_MEND 候选全落空的根因）
+- 名字基包带后缀：`.payed/<packageName>`（packageName 形如 `aa_transparency.hwt`，
+  `checkThemeFileName` 给非法名补 `currentTimeMillis()+".hwt"`）；`.hnt` 常量名反直觉
+  （c.java:178 HWT_SUFFIX=".hnt"，handleDownloadFinish 以 `endsWith(".hnt")` 分流主题）
+- 字体跨层：`.payed/HNFonts/<hash>.ttf`（hash=downloadUrl 末段，FontInfo.parse:375）——
+  旧候选只有同层 `.payed/<name>` 拼接，跨层漏网
+- **名字不同源**：免费领资源文件名=hitopId 哈希（=downloadUrl 末段，13:46 实证
+  `hitopId=727805f3eb70461d85b89cfad5dea58d`=CDN URL 末段），而 packagePath 名字源=
+  packageName —— 同名候选永不命中
+- `generateDownloadItemPath`（j.java:4522）：文件级 `File(outer, path).exists()` 判外置/
+  内置——首下恒走内置（Android/data），公有 `/Honor/Themes/` 只有 `.cache/` 镜像
+
+### 修复（PATH_MEND v2，e766ddce 的直接延续）
+- 候选扩展三组（ThemeStoreHook.kt）：①后缀互换（.hwt↔.hnt）；②字体跨层
+  `parent.parent/.payed/<parent.name>/<f.name>`；③`downloadUrl` 末段名（反射 ItemInfo
+  字段，命中哈希名落盘）在 parent/parent.parent 的根、`.payed/`、`.cache/` 与公有
+  `.cache/` 各试
+- **字体页挂载**：`OnlineFontPreviewActivity.updateProgress(ItemInfo)` 加 PATH_MEND 行
+  （63.305 表只挂了主题页；字体页 toast 门同构——`isSuccess() && !isFileExists(packagePath)`
+  → `j.showToast(2132019765)`，classes19 直查实证；类名未混淆跨版本稳定，69.311 表
+  经 `.map` 自动继承）
+- 不动 `handleDownloadFinish` 的 `.hnt` 门（`exception rescType` 分支对 .hwt 名付费包
+  不落库不删除）：无 toast 实证、改宿主下载成功处理链风险高；PATH_MEND 修复后页面
+  状态可恢复，重进详情页应用链已实证可用
+
+### 遗留（未定案，随诊）
+- 11:13 付费图标（aa_/ab_，price=9.0 路由→3 两次）`.payed/` 全天零写入（目录 mtime
+  11-24 21:55）——文件从未落盘（403 循环或 zb1 弹窗链断），但下载进度通知有发
+  （11:13:16/39 systemui 探针）；.cache 同名目录 11:19/11:48 两次重写=开页预览解包，
+  非下载完成产物。该窗口宿主 logcat 已轮替（HKS/HKE），无法回溯——如复现，先起
+  后台 logcat 捕获再操作
+- 重试路径疑绕 hook：11:40/11:48 图标重试、12:39 字体下载均零 DOWNLOAD_TYPE_ROUTE
+  日志（resumeDownload 链不经过 addDownloadItem 读点）——无实证，仅记录
