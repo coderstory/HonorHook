@@ -200,7 +200,7 @@ object FeatureCatalog {
                 Feature(KEY_THEME_AD_OFF, R.string.feature_theme_ad_off_title, R.string.feature_theme_ad_off_desc),
             ),
             baselineVersion = "20.1.63.305",   // aapt2 实证（原 ThemeStoreHook 私有常量上提）
-            extraVersions = setOf("20.1.65.302", "20.1.67.302", "20.1.67.303", "20.1.69.311"),   // 65.302 = 10-23（3 混淆类改名）；67.302 = 11-02（f71→wb1）；67.303 = 11-07 实装（4 混淆类改名，ThemeStoreMap_20_1_67_303）；69.311 = 11-24 OTA 实装（4 混淆类改名，ThemeStoreMap_20_1_69_311；盲挂判据 installed 51/54）
+            extraVersions = setOf("20.1.65.302", "20.1.67.302", "20.1.67.303", "20.1.69.311", "20.1.71.301"),   // 65.302 = 10-23（3 混淆类改名）；67.302 = 11-02（f71→wb1）；67.303 = 11-07 实装（4 混淆类改名，ThemeStoreMap_20_1_67_303）；69.311 = 11-24 OTA 实装（4 混淆类改名，ThemeStoreMap_20_1_69_311；盲挂判据 installed 51/54）；71.301 = 12-04 实装（4 混淆类改名，ThemeStoreMap_20_1_71_301；盲挂判据 installed 52/55）
         ),
         Target(
             "com.android.packageinstaller", R.string.target_name_installer,
@@ -211,7 +211,7 @@ object FeatureCatalog {
                 Feature(KEY_INSTALLER_SKIP_CHECK, R.string.feature_installer_skip_check_title, R.string.feature_installer_skip_check_desc),
             ),
             baselineVersion = "14.0.37.301",  // aapt2 实证（原 InstallerHook 私有常量上提）
-            extraVersions = setOf("14.0.22.326", "14.0.38.301", "14.0.39.301"),   // 39.301 = 2026-11-26 OTA 实装（逐点散漂 + HnAppCheckJob 再重构，InstallerMap_14_0_39_301；适配前判据 installed 9/11，DexKit 兜底救 6 点）
+            extraVersions = setOf("14.0.22.326", "14.0.38.301", "14.0.39.301", "14.0.41.301"),   // 39.301 = 2026-11-26 OTA 实装（逐点散漂 + HnAppCheckJob 再重构，InstallerMap_14_0_39_301；适配前判据 installed 9/11，DexKit 兜底救 6 点）；41.301 = 12-04 实装（R8 再散漂：ad/AB/安全模式三类改名 + HnAppCheckJob 再改名 + 指纹点搬家，InstallerMap_14_0_41_301 全 11 点直连；适配前判据 installed 9/11）
             // installer 没有空集默认套：未适配版本回落到 buildSourcePending() 的基线点，不盲挂旧表
             mountPolicy = MountPolicy.Skip,
         ),
@@ -307,6 +307,7 @@ object FeatureCatalog {
                 Feature(KEY_IME_STORE_AD_OFF, R.string.feature_ime_store_ad_off_title, R.string.feature_ime_store_ad_off_desc),
             ),
             baselineVersion = "10.32.44.202608251503",  // pm dump 实证 versionName（设备 AAK-AN00 2026-10-12；原 ImeHook 私有常量上提）
+            extraVersions = setOf("10.32.44.202610291747"),  // 2026-12-04 实装：适配前判据 installed 8/12（X5→U5、zf→wf、u10.b→h20.b、A4 删点、postSuccess pv→bw）
         ),
         Target(
             "com.hihonor.android.totemweather", R.string.target_name_purify,

@@ -124,6 +124,7 @@ object InstallerHook : TargetHook {
                     HostVersion.Table(setOf("14.0.22.326")) { INSTALLER_POINTS_14_0_22_326 },
                     HostVersion.Table(setOf("14.0.38.301")) { INSTALLER_POINTS_14_0_38_301 },
                     HostVersion.Table(setOf("14.0.39.301")) { INSTALLER_POINTS_14_0_39_301 },
+                    HostVersion.Table(setOf("14.0.41.301")) { INSTALLER_POINTS_14_0_41_301 },
                 ).filter { table -> table.versions.all { it in versions } }
             }
             ?: emptyList()

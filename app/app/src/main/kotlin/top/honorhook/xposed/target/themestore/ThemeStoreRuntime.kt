@@ -130,37 +130,38 @@ internal fun decryptPaidWallpaper(
 ) {
     runCatching {
         val info = chain.getArg(0) ?: return
-        val price = (info.javaClass.getField("price").get(info) as? Double) ?: 0.0
-        if (price <= 0.0) return   // 免费项：路径本就明文可用（撕裂兜底归 W1）→ 零干预静默
+        // v3（2026-12-04，20.1.71.301 真机实证）：本版静态壁纸落盘即密文容器，**免费/已购项 price 也是
+        // 0.0**（下载链路由日志实测空白 URL + price=0.0 → 走 3 号 VIP 通道后落盘 573 KB 密文，文件头
+        // = JSON 头长(LE) + 载荷长 + 0x40 + {"hitopId":...}）⇒ v2 的 price>0 门与 `.payed` 路径门全都
+        // 不成立，密文直达 WallPaperSetActivity：预览图解不出（空白）、点应用无反应、无报错。
+        // 改为按**文件内容嗅探**判定是否密文，不再依赖 price 与路径子目录。
         val pathField = info.javaClass.getField("packagePath")
         val cur = pathField.get(info) as? String
         var cipher: java.io.File? = null
-        if (!cur.isNullOrEmpty() && cur.contains(".payed")) {
+        if (!cur.isNullOrEmpty()) {
             val f = java.io.File(cur)
-            if (f.exists()) cipher = f
+            if (f.exists() && isEncryptedWallpaper(f)) cipher = f
         }
         if (cipher == null) {
             // A1 撕裂：重算路径丢 `.payed` 子目录（或为空）→ 按宿主探测找回真实密文
             val real = runCatching {
                 info.javaClass.getMethod("getAbsolutExistFilePath").invoke(info) as? String
             }.getOrNull()
-            if (!real.isNullOrEmpty() && java.io.File(real).exists()) {
-                cipher = java.io.File(real)
+            val probe = real?.let { java.io.File(it) }
+            if (probe != null && probe.exists() && isEncryptedWallpaper(probe)) {
+                cipher = probe
                 if (real != cur) {
-                    pathField.set(info, cipher.canonicalPath)
-                    module.log(Log.INFO, TAG, "W2 packagePath 撕裂已回写: $cur → ${cipher.canonicalPath}")
-                }
-                if (!real.contains(".payed")) {
-                    module.log(Log.WARN, TAG, "W2 找回路径非密文（.payed 缺失）: $real → 跳过解密放行原逻辑")
-                    return
+                    pathField.set(info, probe.canonicalPath)
+                    module.log(Log.INFO, TAG, "W2 packagePath 撕裂已回写: $cur → ${probe.canonicalPath}")
                 }
             }
         }
         val file = cipher ?: run {
-            module.log(Log.WARN, TAG, "W2 密文不可寻（packagePath=$cur，宿主探测未命中）→ 放行原逻辑")
+            module.log(Log.INFO, TAG, "W2 未命中密文（packagePath=$cur，无需解密）→ 放行原逻辑")
             return
         }
         val serviceId = info.javaClass.getField("serviceId").get(info).toString()
+        module.log(Log.INFO, TAG, "W2 命中密文: ${file.canonicalPath} (${file.length()} B, serviceId=$serviceId)")
         // 解密工具类（原 gl5，源名 ThemeCheckTool）的混淆名随版本绑定：优先用当前版本表里
         // DECRYPT_PREPARE 行给出的类名（ThemeStoreHook.decryptToolClass），老表没有该行才回落 gl5。
         val toolName = ThemeStoreHook.decryptToolClass ?: "gl5"
@@ -174,8 +175,15 @@ internal fun decryptPaidWallpaper(
             loader.loadClass(ownerClass).getDeclaredMethod("getDecryWallpaperPath", String::class.java)
                 .invoke(null, file.name) as? String
         }.getOrNull()?.let { java.io.File(it).delete() }
-        val decrypted = gl5.getDeclaredMethod("getDecryptWallpaperFile", String::class.java, java.io.File::class.java)
-            .invoke(null, serviceId, file) as? java.io.File
+        val decrypted = runCatching {
+            gl5.getDeclaredMethod("getDecryptWallpaperFile", String::class.java, java.io.File::class.java)
+                .invoke(null, serviceId, file) as? java.io.File
+        }.getOrNull() ?: runCatching {
+            // 兜底：宿主 WallPaperInfo.decryptWallpaper 走的是通用 getDecryptFile(key, file)（71.301 实证），
+            // 壁纸专用入口在部分版本只覆盖 .payed 布局；通用入口按内容头解，密文容器格式对本版更稳。
+            gl5.getDeclaredMethod("getDecryptFile", String::class.java, java.io.File::class.java)
+                .invoke(null, serviceId, file) as? java.io.File
+        }.getOrNull()
         if (decrypted != null && decrypted.exists()) {
             pathField.set(info, decrypted.canonicalPath)
             module.log(Log.INFO, TAG, "W2 壁纸密文已解密: serviceId=$serviceId → ${decrypted.canonicalPath}")
@@ -186,6 +194,33 @@ internal fun decryptPaidWallpaper(
         module.log(Log.WARN, TAG, "W2 壁纸解密前置失败（放行原逻辑）: ${t.message}")
     }
 }
+
+/**
+ * 密文容器嗅探（2026-12-04，20.1.71.301 真机实证）：静态壁纸/主题落盘格式 =
+ * `[4B JSON 头长，LE][4B 载荷长][0x40][JSON {"hitopId":…}] + 密文`。
+ * 宿主自己的解密入口 WallPaperInfo.decryptWallpaper 也是按内容解（与扩展名/父目录无关）。
+ * 不能按 `.jpg`/`.hnt` 扩展名或父目录 `.payed` 判定——本版免费项同样落密文。
+ * 返回 false 即"无需干预"，调用方放行原逻辑。
+ */
+private fun isEncryptedWallpaper(f: java.io.File): Boolean = runCatching {
+    if (f.length() < 64) return@runCatching false
+    val head = ByteArray(64)
+    f.inputStream().use { ins ->
+        var off = 0
+        while (off < head.size) {
+            val n = ins.read(head, off, head.size - off)
+            if (n <= 0) break
+            off += n
+        }
+        if (off < 16) return@runCatching false
+    }
+    val jsonLen = (head[0].toInt() and 0xFF) or
+        ((head[1].toInt() and 0xFF) shl 8) or
+        ((head[2].toInt() and 0xFF) shl 16) or
+        ((head[3].toInt() and 0xFF) shl 24)
+    if (jsonLen <= 8 || jsonLen > 4096 || f.length() <= 12L + jsonLen) return@runCatching false
+    String(head, 12, minOf(jsonLen, 40), Charsets.UTF_8).startsWith("{\"hitopId\"")
+}.getOrDefault(false)
 
 internal fun fixWallpaperPackagePath(chain: XposedInterface.Chain, module: XposedModule) {
     runCatching {

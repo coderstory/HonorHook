@@ -16,6 +16,17 @@ import top.honorhook.xposed.target.TargetHook
  *
  * R3 最终形态：键盘候选区「短信验证码一键填充」在**不同意搜狗联网服务**的前提下可用。
  *
+ * 2026-12-04 适配 10.32.44.202610291747（R8 再改名，**方法名复用/改义**，逐点实证）：
+ *   - 读 pref_smscode_to_canidate：`X5()Z` → **`U5()Z`**（`getBoolean(key,false)`；资源 S8=0x7f10141b）。
+ *   - 写同 pref 的唯一封装：`zf(Z,Z)V` → **`wf(Z,Z)V`**（形制与旧 zf 逐行一致）。旧名 `zf` 本版
+ *     仍在，但改义为写 pref_software_statistic_enabled（T8=0x7f10141c）——**不能再按 zf 挂**。
+ *   - 剪贴板候选存储读数：`u10.d().b()Z` → **`h20.b()Z`**（talkback 判定 + getBoolean(k05.t,true)；
+ *     调用链 ClipboardServiceImpl.getClipboard2Candidate → h20.d().b()）。旧 `u10` 类本版是
+ *     View.OnClickListener（名字复用），与剪贴板无关。
+ *   - 候选增强第二门 `SettingManager.A4()Z` **删除**：本版 `A4()I` 读 ime_switch_setting_new_added
+ *     （默认 0），唯一调用方是 KeyboardTypeController（键盘类型逻辑），与候选增强无关；旧门所在
+ *     h20.k 也已不存在。无可靠替代点 ⇒ 诚实删点，不猜同名。
+ *
  * 链路（jadx 实证，反编译产物在 /tmp/autoregsms/，功能本体全程本地）：
  *   c52(ContentObserver content://sms inbox-insert) → SettingManager.X5()
  *   → tr5 查 sms/inbox 最近 60s → nq6.e 本地关键词+正则提码
@@ -38,11 +49,13 @@ import top.honorhook.xposed.target.TargetHook
  * 翻转候选验证码开关/拒绝联网服务事件触发时出 `ime-hook 生效` 行。
  *
  * T5 开屏广告（2026-10-27，逆向档案 docs/reverse/sogou-ime.md §一）：搜狗自有启动页
- * `SogouLauncherActivity.onCreate` 唯一决策点 = `px5.b(Context)Z`（"canShowAds = " 日志串所在，
+ * `SogouLauncherActivity.onCreate` 唯一决策点 = `ny5.b(Context)Z`（"canShowAds = " 日志串所在，
  * xref 实证全 app 仅此一处调用）；false 分支干净（Handler msg 1 直达主界面，不建 SplashScreen、
  * 不请求荣耀 adsdk 开屏 slotId 1900110810602143744）。读数强制 false = 单点收口，与
- * `SettingManager.W7()` 隐私同意门解耦（不碰同意态）。px5 为 R8 名随版本漂移 → DexHint
- * 类级锚（px5 beacon 面独占字符串组合 press/network/confirm/cancel，不含 paramTypes——
+ * `SettingManager.W7()` 隐私同意门解耦（不碰同意态）。10.32.44.202610291747 实证：
+ * `smali_classes5/ny5.smali:622`，旧名 `px5` 被 R8 复用为无关类（仍在 smali_classes3）。
+ * 类名为 R8 混淆名随版本漂移 → DexHint
+ * 类级锚（ny5 beacon 面独占字符串组合 press/network/confirm/cancel，不含 paramTypes——
  * 踩坑见 CLS_SPLASH_GATE 处 DexHint 注释），唯一胜出才采纳；漂移时诚实 NOT_RESOLVED。
  */
 object ImeHook : TargetHook {
@@ -61,15 +74,17 @@ object ImeHook : TargetHook {
     /** 剪贴板候选读数（ClipboardServiceImpl.java:59 实证 getClipboard2Candidate → u10.d().b()）。 */
     private const val CLS_CLIPBOARD_IMPL = "com.sogou.inputmethod.clipboard.impl.ClipboardServiceImpl"
 
-    /** 剪贴板候选存储直读类（defpackage 混淆名，随 IME 版本漂移，失配诚实 NOT_RESOLVED）。 */
-    private const val CLS_U10 = "u10"
+    /** 剪贴板候选存储单例（defpackage 混淆名，随 IME 版本漂移，失配诚实 NOT_RESOLVED）。
+     *  10.32.44.202610291747 实证：`h20.d()` 单例 + `h20.b()Z` 存储读数（旧版 `u10`；旧 u10 本版
+     *  已改义成 View.OnClickListener，别按名字复用）。 */
+    private const val CLS_CLIP_STORE = "h20"
 
     /**
-     * T5 开屏广告总闸（"canShowAds = " 的唯一数据源）。px5 为 R8 混淆名，随 IME 版本漂移 →
+     * T5 开屏广告总闸（"canShowAds = " 的唯一数据源）。类名为 R8 混淆名，随 IME 版本漂移 →
      * 直连失败走 DexHint 宽松轨（类级字符串锚，不含 paramTypes——踩坑见 DexHint 处注释），
      * 失配诚实 NOT_RESOLVED，不猜新名。
      */
-    private const val CLS_SPLASH_GATE = "px5"
+    private const val CLS_SPLASH_GATE = "ny5"
 
     /**
      * T6 商店去推广：postSuccess(pv, String) 是**所有** API JSON 响应的唯一入口
@@ -86,17 +101,17 @@ object ImeHook : TargetHook {
             listOf(
                 MountEngine.SimpleTask(
                     className = CLS_SETTING_MANAGER,
-                    methodName = "zf",
-                    paramCount = 2,  // 签名实证：(boolean z, boolean z2) —— SettingManager.java:5446
+                    methodName = "wf",  // 71.301 起 zf→wf（旧 zf 改义写 pref_software_statistic_enabled）
+                    paramCount = 2,  // 签名实证：(boolean z, boolean z2) —— 写 S8=pref_smscode_to_canidate
                     returnType = "void",
                     id = ID_ZF,
-                    description = "T4：验证码候选 pref 免联网服务擦除（zf(false)→true，仅此 pref，其余同意门原样）",
+                    description = "T4：验证码候选 pref 免联网服务擦除（wf(false)→true，仅此 pref，其余同意门原样）",
                     feature = FeatureCatalog.KEY_IME_CODE_FREE,
                 ),
                 MountEngine.SimpleTask(
                     className = CLS_SETTING_MANAGER,
-                    methodName = "X5",
-                    paramCount = 0,  // 签名实证：()Z —— SettingManager.java:2596
+                    methodName = "U5",
+                    paramCount = 0,  // 签名实证：()Z —— getBoolean(pref_smscode_to_canidate,false)
                     returnType = "boolean",
                     id = ID_X5,
                     description = "T4：验证码候选功能读数强制 true（用户 2026-10-12 拍板强制开启；不落盘、不改同意态，开关关即复原）",
@@ -114,7 +129,7 @@ object ImeHook : TargetHook {
                 MountEngine.SimpleTask(
                     // h20.k 验证码 chip 门（h20.java:131）：直接调 u10.d().b()，绕过 Service 包装 ——
                     // 必须在存储读数层强制，否则 chip 门仍被设置页关态挡死
-                    className = CLS_U10,
+                    className = CLS_CLIP_STORE,
                     methodName = "b",
                     paramCount = 0,  // 签名实证：()Z —— u10.java:48（talkback 检查在原方法内，proceed 后覆盖）
                     returnType = "boolean",
@@ -123,30 +138,19 @@ object ImeHook : TargetHook {
                     feature = FeatureCatalog.KEY_IME_CODE_FREE,
                 ),
                 MountEngine.SimpleTask(
-                    // h20.k 第二门（h20.java:131 SettingManager.A4）—— 候选增强开关，默认 true，
-                    // 防历史/云端写关；同为读数强制
-                    className = CLS_SETTING_MANAGER,
-                    methodName = "A4",
-                    paramCount = 0,  // 签名实证：()Z —— SettingManager.java:447
-                    returnType = "boolean",
-                    id = ID_A4,
-                    description = "T4：候选增强开关读数强制 true（默认本 true，防写关）",
-                    feature = FeatureCatalog.KEY_IME_CODE_FREE,
-                ),
-                MountEngine.SimpleTask(
                     className = CLS_SPLASH_GATE,
                     methodName = "b",
-                    paramCount = 1,  // 签名实证：(Landroid/content/Context;)Z —— px5.smali（MT MCP 工作区 3npsn0lh）
+                    paramCount = 1,  // 签名实证：(Landroid/content/Context;)Z —— smali_classes5/ny5.smali:622（旧名 px5 本版已复用为无关类）
                     returnType = "boolean",
                     id = ID_SPLASH_GATE,
                     description = "T5：开屏广告总闸 canShowAds 读数强制 false（onCreate 走无广告分支，荣耀 adsdk 请求体全 app 仅此一处消费）",
                     dex = MountEngine.DexHint(
-                        // b() 方法体零字符串（纯读判定），锚在类级：px5 的 beacon 面（e/g/h）独占
+                        // b() 方法体零字符串（纯读判定），锚在类级：ny5 的 beacon 面（e/g/h）独占
                         // 这组 URL 参数串，四串同行出现 = 强特征。**不传 paramTypes**：直连轨的
                         // 参数比对走 canonicalTypeName（只归一包装类型，不剥 L…; 描述符），描述符
                         // 形式会把 b 静默排除（2026-10-27 真机踩坑：installed 5/6 即此因）；宽松轨
                         // loose() 不消费 paramTypes，传了也白传。当前版本直连「名 b + 单参 + 返 Z」
-                        // 在 px5 内唯一，无需参数锚。已知局限：类名漂移后宽松轨 L3（类级查询）会把
+                        // 在 ny5 内唯一，无需参数锚。已知局限：类名漂移后宽松轨 L3（类级查询）会把
                         // <init>/<clinit> 一并带回，getMethodInstance 对构造器必炸 → 候选集永不完整
                         // ⇒ 未来版本适配需先修 DexKitHelper 的构造器确定性排除（基建项，单独清单）。
                         classStrings = listOf("press", "network", "confirm", "cancel"),
@@ -219,7 +223,7 @@ object ImeHook : TargetHook {
                     feature = FeatureCatalog.KEY_IME_STORE_AD_OFF,
                     dex = MountEngine.DexHint(
                         // 默认包类的运行时名无前缀（jadx 显示 defpackage. 仅展示用）
-                        paramTypes = listOf("pv", "java.lang.String"),
+                        paramTypes = listOf("bw", "java.lang.String"),  // 71.301 起 pv→bw（String 重载才是 onResponse 实际调用点）
                     ),
                 ),
             ),
@@ -348,7 +352,7 @@ object ImeHook : TargetHook {
                         session.judge(module, task, JUDGE_PREFIX, "canShowAds 强制 false（开屏不加载）")
                         false
                     } else {
-                        // 读数强制（ID_X5 / ID_CLIP / ID_U10B / ID_A4）：proceed 跑原方法（副作用保留）后覆盖返回值。
+                        // 读数强制（ID_X5 / ID_CLIP / ID_U10B）：proceed 跑原方法（副作用保留）后覆盖返回值。
                         // 显示层瑕疵：设置页勾选框显示态含同意位参与计算，可能仍显示关——功能由运行链读数驱动，chip 照常。
                         chain.proceed()
                         session.judge(module, task, JUDGE_PREFIX, "读数强制 true")
@@ -361,12 +365,11 @@ object ImeHook : TargetHook {
     /** 判据日志前缀（真机 modlog 按 `ime-hook` 过滤）。 */
     private const val JUDGE_PREFIX = "ime-hook"
 
-    private const val ID_ZF = "ime:SettingManager.zf"
-    private const val ID_X5 = "ime:SettingManager.X5"
+    private const val ID_ZF = "ime:SettingManager.wf"
+    private const val ID_X5 = "ime:SettingManager.U5"
     private const val ID_CLIP = "ime:ClipboardServiceImpl.getClipboard2Candidate"
-    private const val ID_U10B = "ime:u10.b"
-    private const val ID_A4 = "ime:SettingManager.A4"
-    private const val ID_SPLASH_GATE = "ime:px5.b"
+    private const val ID_U10B = "ime:h20.b"
+    private const val ID_SPLASH_GATE = "ime:ny5.b"
     private const val ID_STORE_AD_FILTER = "ime:okhttp.a.postSuccess(store_ad_off)"
     private const val CLS_THEME_PREVIEW = "com.sogou.theme.ThemePreviewActivity"
     private const val CLS_JSON = "org.json.JSONObject"
