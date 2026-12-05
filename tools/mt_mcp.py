@@ -12,10 +12,12 @@ ZCode 里已注册为原生 MCP（~/.zcode/cli/config.json mcp.servers.mt，新�
   python3 tools/mt_mcp.py raw <method> [json] # 裸 JSON-RPC
 """
 import json
+import os
 import sys
 import urllib.request
 
-URL = "http://127.0.0.1:8787/mcp"
+# MT 管理器 MCP 端口随其服务重启会变（2026-12-04 实测 8787 → 8523）；命令行可用 MT_MCP_URL 覆盖。
+URL = os.environ.get("MT_MCP_URL", "http://127.0.0.1:8787/mcp")
 INIT_PARAMS = {
     "protocolVersion": "2025-03-26",
     "capabilities": {},

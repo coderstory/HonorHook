@@ -39,6 +39,11 @@
 | [`plans/2026-11-09-optimization-audit.md`](plans/2026-11-09-optimization-audit.md) | 2026-11-09 全维度体检：七面审计归并结论 + 首轮修复清单 + 待办优先序 |
 | [`plans/2026-11-09-hook-architecture.md`](plans/2026-11-09-hook-architecture.md) | Hook 系统架构评审：多 App × 多版本的三源漂移、版本策略隐式、判据无出口与 v2 结构 |
 | [`plans/2026-10-20-xhs-dn-module-extraction.md`](plans/2026-10-20-xhs-dn-module-extraction.md) | 小红书下载器拆分为 `:xhs-dn-core` 独立模块的方案 |
+| [`plans/2026-12-02-junk-cleaner.md`](plans/2026-12-02-junk-cleaner.md) | /data 全量垃圾清理：引擎架构（黑名单 + 两阶段 + 4 worker）、规则 JSON schema、保护区、删除协议、UI 规格、首次真机扫描实测（§12.1）与原型选型（`prototype/cleaner-ui.html`） |
+| [`plans/2026-12-02-cleaner-rules-architecture.md`](plans/2026-12-02-cleaner-rules-architecture.md) | 规则三层架构（系统保护 → 保留 keep → 专有 pkg.* → 通用词表）、实测分布（109.45GB 分层）、增长模型与新增规则验收清单 |
+| [`plans/2026-12-02-cleaner-coverage.md`](plans/2026-12-02-cleaner-coverage.md) | 全量逐目录/逐文件覆盖审计：491 个 ≥1MB 未覆盖目录逐行裁定与漏规则修补 |
+| [`plans/2026-12-02-cleaner-inventory.md`](plans/2026-12-02-cleaner-inventory.md) | `/data` 全量盘点（677,987 文件）：309 个可裁定单元 × 类别 × 判定 × 最大文件 |
+| [`plans/2026-12-02-cleaner-per-app.md`](plans/2026-12-02-cleaner-per-app.md) | 46 个有数据的应用逐包分析：垃圾位置、命中规则、「看着像垃圾其实不是」清单 |
 | [`perf-baseline.md`](perf-baseline.md) | 挂载内存/启动基线（配合 `dev.sh meminfo`） |
 
 ## 四、外部知识库（已 vendor 成项目 skill）
