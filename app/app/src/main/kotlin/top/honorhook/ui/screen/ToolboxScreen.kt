@@ -4,6 +4,7 @@ import top.honorhook.ui.AppSettings
 import top.honorhook.ui.component.AppIcons
 import top.honorhook.ui.component.TechGlyph
 import top.honorhook.ui.component.ThemeShape
+import top.honorhook.ui.component.ToolIcons
 import top.honorhook.ui.component.techAccent
 import android.content.Context
 import androidx.activity.compose.BackHandler
@@ -72,7 +73,6 @@ import top.yukonga.miuix.kmp.basic.Checkbox
 import top.honorhook.ui.component.genshin.GenshinIcons
 import top.honorhook.ui.component.genshin.genshinOr
 import top.honorhook.ui.toolbox.AppIcon
-import top.honorhook.tools.ghostlock.GhostLockSupport
 import top.honorhook.ui.FrameworkState
 import top.honorhook.ui.component.cardClick
 import top.honorhook.ui.component.StatusChip
@@ -108,8 +108,10 @@ import top.yukonga.miuix.kmp.window.WindowDialog
 /**
  * 工具箱 v1.3.5（2026-10-25 用户拍板：工作台模式）：状态摘要 + 2 列功能磁贴 + 两级页面。
  * - 首页：运行状态摘要卡（root/LSPosed/OTA chips）+ 八磁贴（营销推荐/
- *   应用冻结/MFA/远程开发/临时Root/文件整理/AI 图像工具/批量采集，副标题实时计数）。
+ *   应用冻结/MFA/远程开发/文件整理/AI 图像工具/批量采集/垃圾清理，副标题实时计数）。
  * - 2026-11-27 用户指令恢复「临时Root」（revert f3f6b874：GhostLock CVE 提权整链 + Shizuku 通道 + payload assets）。
+ * - 2026-12-04 用户指令隐藏「临时Root」入口：只撤磁贴，GhostLockScreen / 提权链路与载荷资产原样保留，
+ *   要从头恢复只改本文件 HubTiles 的格子行。
  * - 二级页：磁贴点进、返回栏回台；冻结沿用 v1.3.1 组件，营销页 = 一键卡。
  * - 2026-11-08 用户指令删除「系统开关」整页（连同 18 条非营销开关），不留入口。
  * - 开关行只显「标题 + 功能描述」——key=value 属面板数据不上屏（2026-10-25 拍板：用户看不懂）。
@@ -181,9 +183,9 @@ fun ToolboxScreen(bottomInnerPadding: androidx.compose.ui.unit.Dp = 0.dp) {
         // 透明底：让出 AppRoot 里的背景皮肤（GardenBackdrop）
         containerColor = Color.Transparent,
         topBar = {
-            // FILES / AI_IMAGE 页无顶栏（自带标题行 + 页内返回键，2026-11-11 修顶栏与页内标题重复）；
+            // FILES / AI_IMAGE / CLEAN 页无顶栏（自带标题行 + 页内返回键，2026-11-11 修顶栏与页内标题重复）；
             // 状态栏避让走 contentWindowInsets.Top
-            if (view != HubView.FILES && view != HubView.AI_IMAGE) TopAppBar(
+            if (view != HubView.FILES && view != HubView.AI_IMAGE && view != HubView.CLEAN) TopAppBar(
                 color = Color.Transparent, // 顶部磨砂带由 ArtworkBackdrop 提供，这里必须让出底色
                 title = if (view == HubView.HOME) "工具箱" else view.title,
                 navigationIcon = { if (view != HubView.HOME) MiuixBackButton { view = HubView.HOME } },
@@ -206,6 +208,11 @@ fun ToolboxScreen(bottomInnerPadding: androidx.compose.ui.unit.Dp = 0.dp) {
             // FILES 页无顶栏：Miuix Scaffold 不渲染 TopAppBar 时 innerPadding 仍按顶栏高度预留 → 改用纯状态栏高度
             FileOrganizerScreen(bottomInnerPadding = bottomInnerPadding,
                 topInset = WindowInsets.systemBars.asPaddingValues().calculateTopPadding())
+        } else if (view == HubView.CLEAN) {
+            // 垃圾清理（2026-12-02）：/data 全盘规则扫描 + root 逐路径删除，引擎见 ui/cleaner/CleanerEngine.kt
+            CleanerScreen(bottomInnerPadding = bottomInnerPadding,
+                topInset = WindowInsets.systemBars.asPaddingValues().calculateTopPadding(),
+                onBack = { view = HubView.HOME })
         } else if (view == HubView.AI_IMAGE) {
             // AI 图像工具（2026-11-10）：AI 超清/扩图，能力来自 PhotosAiClient（图库注入通道），见 ui/photos/AiImageScreen.kt
             AiImageScreen(bottomInnerPadding = bottomInnerPadding,
@@ -243,6 +250,7 @@ fun ToolboxScreen(bottomInnerPadding: androidx.compose.ui.unit.Dp = 0.dp) {
             when (view) {
                     // FILES 整页在外层 if 分支接住（FileOrganizerScreen 自带滚动），此处仅保 when 穷尽
                     HubView.FILES -> {}
+                    HubView.CLEAN -> {}
                     // —— 工作台首页：状态摘要 + 磁贴（最近执行预览已删——与执行记录磁贴同数据源，同屏双份冗余） ——
                     HubView.HOME -> {
                         // 运行状态卡已删（2026-11-03 用户指令）：probe/rootOk 仍供各开关/冻结页只读态
@@ -443,6 +451,7 @@ private fun describeAction(a: ToolAction): String = when (a) {
 private enum class HubView(val title: String) {
     HOME("工具箱"), PURIFY("营销推荐"), FREEZE("应用冻结"), MFA("MFA 验证器"),
     GHOSTLOCK("临时Root"), FILES("文件整理"), AI_IMAGE("AI 图像工具"), XHS_AUTO("批量采集"),
+    CLEAN("垃圾清理"),
 }
 
 /** 冻结页批量勾选项（2026-10-25 拍板：下拉「影响勾选」不过滤列表展示）。 */
@@ -607,7 +616,6 @@ private fun HubTiles(
     val accentFreeze = Color(0xFF4FA8FF)
     val accentMfa = Color(0xFF35C77E)
     val accentWeb = Color(0xFF2BB3C0)
-    val accentRoot = Color(0xFFF0A93B)
     val accentFiles = Color(0xFF00BFA5)
 
     @Composable
@@ -675,6 +683,13 @@ private fun HubTiles(
         }
     }
 
+    // 2026-12-03 用户报「工具箱底部的三张卡片图标一样、只是颜色不一样」：根因是 12-01 后新增的
+    // 文件整理 / AI 图像工具 / 批量采集 / 垃圾清理 四格都直接传了 GenshinIcons.Primogem，
+    // 插画主题（artworkBackdrop 默认开）下四格同形不同色。
+    // 处理分两档：文件整理=草（叶/按月归档的目录树）、AI=雷（生成）借原神字形；
+    // 批量采集 / 垃圾清理 原神池里没有语义对应的元素（摩拉=硬币、水=冲洗都读不对），
+    // 用户第二次反馈后改成 ToolIcons 里按功能手绘的专用字形。material 侧批量采集原本用
+    // PhotoLibrary（与文件整理撞），换 Backup。
     Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.weight(1f)) {
@@ -685,6 +700,7 @@ private fun HubTiles(
             }
         }
         // 2026-11-08 删除「系统开关」整页后重排：4 行 8 格（营销推荐|应用冻结、MFA|远程开发、临时Root|文件整理、AI 图像工具|批量采集）
+        // 2026-12-04 隐藏「临时Root」后为：文件整理|AI 图像工具、批量采集|垃圾清理。
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.weight(1f)) {
                 Tile(genshinOr(AppIcons.Password, GenshinIcons.Vision), "MFA 验证器", "TOTP 动态码 · 扫码/导入", accentMfa, order = 2) { onOpen(HubView.MFA) }
@@ -697,35 +713,27 @@ private fun HubTiles(
             }
         }
         // 一行两格，成对排布（2026-11-27 修：revert 合并后这里曾挤成三格一行 —— 水位等宽断言被破坏）
+        // 2026-12-04 用户指令隐藏「临时Root」入口：撤磁贴后不留空占位，剩余 8 格按原阅读顺序两两成行。
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            // 临时Root 只在载荷真正适配的机型显示（2026-11-29 用户要求）：
-            // 98260 载荷与 99491 的 profile/syms 都按 AAK-AN00 + 6.6.118 编死，
-            // 别的机器进去只会 no-match 或内核态崩 ⇒ 入口直接过滤，见 GhostLockSupport。
-            if (GhostLockSupport.isSupported) {
-                Box(Modifier.weight(1f)) {
-                    Tile(genshinOr(AppIcons.Terminal, GenshinIcons.Geo), "临时Root", "无 root 提权 · Shizuku", accentRoot, order = 4) { onOpen(HubView.GHOSTLOCK) }
-                }
-                Box(Modifier.weight(1f)) {
-                    // 文件整理（2026-11-04）：规格 project/file-organizer-rules.md v2
-                    Tile(genshinOr(AppIcons.PhotoLibrary, GenshinIcons.Primogem), "文件整理", "照片按月归档 · 垃圾清理", accentFiles, order = 5) { onOpen(HubView.FILES) }
-                }
-            } else {
-                // 机型不符：这一行只留文件整理（左格），右格留白，保持两格水位不变
-                Box(Modifier.weight(1f)) {
-                    Tile(genshinOr(AppIcons.PhotoLibrary, GenshinIcons.Primogem), "文件整理", "照片按月归档 · 垃圾清理", accentFiles, order = 4) { onOpen(HubView.FILES) }
-                }
-                Spacer(Modifier.weight(1f))
+            Box(Modifier.weight(1f)) {
+                // 文件整理（2026-11-04）：规格 project/file-organizer-rules.md v2
+                Tile(genshinOr(AppIcons.PhotoLibrary, GenshinIcons.Dendro), "文件整理", "照片按月归档 · 垃圾清理", accentFiles, order = 4) { onOpen(HubView.FILES) }
+            }
+            Box(Modifier.weight(1f)) {
+                val accentAi = Color(0xFF9C6BFF)
+                Tile(genshinOr(AppIcons.AutoAwesome, GenshinIcons.Electro), "AI 图像工具", "AI 超清 · AI 扩图", accentAi, order = 5) { onOpen(HubView.AI_IMAGE) }
             }
         }
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.weight(1f)) {
-                val accentAi = Color(0xFF9C6BFF)
-                Tile(genshinOr(AppIcons.AutoAwesome, GenshinIcons.Primogem), "AI 图像工具", "AI 超清 · AI 扩图", accentAi, order = 6) { onOpen(HubView.AI_IMAGE) }
-            }
-            Box(Modifier.weight(1f)) {
                 val accentAuto = Color(0xFFFF2E4D)
                 // 批量采集（2026-11-21）：入口真身在小红书主页悬浮按钮，这里只做状态/设置页
-                Tile(genshinOr(AppIcons.PhotoLibrary, GenshinIcons.Primogem), "批量采集", "主页自动保存原图", accentAuto, order = 8) { onOpen(HubView.XHS_AUTO) }
+                Tile(genshinOr(AppIcons.Backup, ToolIcons.BatchCollect), "批量采集", "主页自动保存原图", accentAuto, order = 6) { onOpen(HubView.XHS_AUTO) }
+            }
+            Box(Modifier.weight(1f)) {
+                val accentClean = Color(0xFF7E57C2)
+                // 垃圾清理（2026-12-02）：/data 全盘扫描（root），与「文件整理」的 /sdcard 归档是两件事
+                Tile(genshinOr(AppIcons.CleaningServices, ToolIcons.JunkClean), "垃圾清理", "扫描 /data · 规则引擎", accentClean, order = 7) { onOpen(HubView.CLEAN) }
             }
         }
     }
