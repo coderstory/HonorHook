@@ -6,6 +6,7 @@ import com.neoruaa.xhsdn.data.xhs.DefaultXhsContentRepository
 import io.github.libxposed.api.XposedModule
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import top.honorhook.xposed.core.MountEngine
 import java.util.concurrent.ConcurrentHashMap
@@ -41,6 +42,14 @@ object XhsSavePivot {
 
     /** [expandShortUrl] 连接/读取超时（与 XhsVideoSave.RESOLVE_TIMEOUT_MS 同值，private 不跨类）。 */
     private const val RESOLVE_TIMEOUT_MS = 15_000
+
+    /**
+     * 批量采集时等「分享链/裸 token 登记」的上限（2026-12-01 真机：慢加载时点开详情页后
+     * imagefeed 响应还没回来，登记表此刻为空 ≠ 没凭据；立刻早退会把「还没到」判成「没有」，
+     * 重试 3 次打的还是同一张空表 → 无谓失败）。500ms 一查；等到了走原链路，超时才置「无凭据」。
+     */
+    private const val BATCH_SHARE_LINK_WAIT_MS = 10_000L
+    private const val BATCH_SHARE_LINK_POLL_MS = 500L
 
     /**
      * 解析失败/全空的 noteId（2026-10-19 单链定案）：[resolveByShareLink] 任一步失败记入，消费方 =
@@ -238,6 +247,20 @@ object XhsSavePivot {
     ): ResolvedNote? = withContext(Dispatchers.IO) {
         // 整条链优先；只有裸 xsec_token 时合成一条（2026-11-22：批量采集逐篇打开时响应多为 token-only）
         val longUrl = XhsVideoSave.shareLinkOf(noteId) ?: XhsVideoSave.synthShareLinkOf(noteId) ?: run {
+            // 批量采集：登记可能是「慢加载还没到」而不是「没有」。有界等待登记出现（2026-12-01），
+            // delay 可取消——暂停/收工时等待立刻结束，不会白等 10s。
+            if (fromBatch) {
+                val deadline = System.currentTimeMillis() + BATCH_SHARE_LINK_WAIT_MS
+                while (System.currentTimeMillis() < deadline) {
+                    delay(BATCH_SHARE_LINK_POLL_MS)
+                    val late = XhsVideoSave.shareLinkOf(noteId) ?: XhsVideoSave.synthShareLinkOf(noteId)
+                    if (late != null) {
+                        module.log(Log.INFO, MountEngine.TAG,
+                            "$JUDGE_PREFIX 凭据迟到：等待期内登记成功（慢加载）noteId=$noteId")
+                        return@run late
+                    }
+                }
+            }
             // 显式留因：这条早退既不抛异常也不写 lastFailureDetail，驱动侧只能显示「原因=未知」，
             // 用户看不出到底是风控、壳页还是没凭据（2026-11-24 真机截图「链=无凭据 原因=未知」）。
             lastFailureDetail = "无凭据"

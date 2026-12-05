@@ -39,8 +39,9 @@ internal object XhsHostNativeSave {
     private const val TAG = MountEngine.TAG
     private const val JUDGE_PREFIX = "XhsHook·Fallback"
 
-    /** 长按后等面板弹出的上限（真机 Happy path ≈ 300~800ms，给慢机留余量）。 */
-    private const val PANEL_WAIT_MS = 2_500L
+    /** 长按后等面板弹出的上限（真机 Happy path ≈ 300~800ms，给慢机留余量）。
+     *  2026-12-01：慢加载时面板先弹、保存按钮灰着要等图下完才亮，2.5s 不够 → 8s（POLL 循环口径）。 */
+    private const val PANEL_WAIT_MS = 8_000L
 
     /** 点保存后等相册出现新图的上限（宿主原生保存走它自己的下载/合成，网络慢时会久一点）。 */
     private const val SAVE_WAIT_MS = 10_000L
@@ -111,8 +112,10 @@ internal object XhsHostNativeSave {
             }
             if (!clicked) {
                 val closeNote = dismissPanelIfOpen(act)
+                // 慢加载：按钮一直在但灰着时，优先报「灰」这个具体原因（2026-12-01），别只报「没找到」。
+                val grey = rootsDiag.firstOrNull { it.contains("保存灰") }
                 finish(module, noteId, false,
-                    "面板里没找到保存按钮（${rootsDiag.firstOrNull() ?: "根视图枚举为空"}）", closeNote)
+                    grey ?: "面板里没找到保存按钮（${rootsDiag.firstOrNull() ?: "根视图枚举为空"}）", closeNote)
                 return false
             }
             var saved = false
@@ -272,6 +275,15 @@ internal object XhsHostNativeSave {
         val ordered = (roots + dialogRoots).distinct().sortedBy { if (it === decor) 1 else 0 }
         for (r in ordered) {
             val hit = findSaveView(r) ?: continue
+            // 保存按钮灰（isEnabled=false）= 宿主还没把图加载完（2026-12-01 用户实测「加载慢时
+            // 保存按钮是灰色的」）。此刻点了无效，必须不点、返回 false 让外层面板轮询继续等
+            // 按钮变可用；diag 记一次具体原因，别只报笼统的「没找到保存」。
+            if (!hit.isEnabled) {
+                if (diag.none { it.contains("保存灰") }) {
+                    diag.add("保存按钮灰（isEnabled=false，宿主图未加载完），继续等")
+                }
+                continue
+            }
             // 先点可点的祖先（宿主的条目通常只在外层挂 click 监听）
             var p: View? = hit
             repeat(4) {

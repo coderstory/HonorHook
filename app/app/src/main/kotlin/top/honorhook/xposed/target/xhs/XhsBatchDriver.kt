@@ -745,7 +745,11 @@ object XhsBatchDriver {
                     when (direct) {
                         SaveOutcome.OK -> { okCount++; noteSuccess() }
                         SaveOutcome.SKIPPED -> { skippedCount++; noteSuccess() }
-                        SaveOutcome.FAIL -> { failedCount++; noteFailure(ctx, known ?: lastNoteId) }
+                        SaveOutcome.FAIL -> {
+                        // 同一篇只计一次失败（noteFailureOnce 去重），noteFailure 照走（风控/壳页/验证码判定不受影响）
+                        if (noteFailureOnce(ctx, known ?: lastNoteId)) failedCount++
+                        noteFailure(ctx, known ?: lastNoteId)
+                    }
                     }
                     val dt = when (direct) {
                         SaveOutcome.OK -> "已保存 1 篇（免点开）"
@@ -804,7 +808,11 @@ object XhsBatchDriver {
                 when (saved) {
                     SaveOutcome.OK -> { okCount++; noteSuccess() }
                     SaveOutcome.SKIPPED -> { skippedCount++; noteSuccess() }
-                    SaveOutcome.FAIL -> { failedCount++; noteFailure(ctx, known ?: lastNoteId) }
+                    SaveOutcome.FAIL -> {
+                        // 同一篇只计一次失败（noteFailureOnce 去重），noteFailure 照走（风控/壳页/验证码判定不受影响）
+                        if (noteFailureOnce(ctx, known ?: lastNoteId)) failedCount++
+                        noteFailure(ctx, known ?: lastNoteId)
+                    }
                 }
                 val text = when (saved) {
                     SaveOutcome.OK -> "已保存 1 篇"
@@ -1169,6 +1177,16 @@ object XhsBatchDriver {
 
     private fun noteSuccess() {
         shellStreak = 0
+    }
+
+    /**
+     * 失败计数去重（2026-12-01 真机：同一篇 noteId 在免点开/点开两条路径、或同轮被重复扫到时
+     * 各计一次失败，面板「失败 2」其实只有一篇）。noteId 取不到时维持原样照计（无法去重）。
+     * @return true = 这是该篇第一次失败（调用方才 failedCount++）
+     */
+    private fun noteFailureOnce(ctx: Context, noteId: String?): Boolean {
+        if (noteId == null) return true
+        return synchronized(failedNoteIds) { failedNoteIds.add(noteId) }
     }
 
     private fun collectWithRetry(
