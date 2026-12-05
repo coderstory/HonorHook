@@ -199,7 +199,11 @@ object MfaStore {
                     put(android.provider.MediaStore.Downloads.MIME_TYPE, "application/json")
                     put(android.provider.MediaStore.Downloads.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS)
                 }) ?: return
-            context.contentResolver.openOutputStream(uri)?.use { it.write(payload.toString().toByteArray()) }
+            // 必须 "rwt"（截断）而不是默认 "w"：MediaStore 的 "w" 只覆盖不截断，新 payload
+            // 比旧备份短时文件尾部会残留上一份内容的碎片 → JSON 多出 trailing data、解析失败
+            // （2026-12-03 真机实证：mfa_backup_auto.json 第 285 字节起是旧 URIs 残片，
+            //  恢复横幅点下去读不出账号）。唯一会覆写既有行的写入点就是这里。
+            context.contentResolver.openOutputStream(uri, "rwt")?.use { it.write(payload.toString().toByteArray()) }
             prefs.edit().putString(STAMP, s).apply()
         }
     }

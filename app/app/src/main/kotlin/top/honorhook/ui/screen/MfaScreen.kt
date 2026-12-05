@@ -125,8 +125,10 @@ fun MfaScreen(bottomInnerPadding: Dp = 0.dp, onBack: () -> Unit, topInset: Dp = 
             onResult = { uris ->
                 view = MfaView.LIST
                 val n = MfaStore.addAll(context, uris)
-                Toast.makeText(context, if (n > 0) "已导入 $n 个账号" else "未识别到有效 otpauth 码", Toast.LENGTH_SHORT).show()
+                // 先刷新再提示（2026-12-03 真机实证）：提示调用一旦抛异常，新条目也不能
+                // 留在列表外等重启才出现——刷新是第一要务，提示失败只影响一句 toast
                 refresh()
+                Toast.makeText(context, if (n > 0) "已导入 $n 个账号" else "未识别到有效 otpauth 码", Toast.LENGTH_SHORT).show()
             },
         )
         MfaView.LIST -> LazyColumn(Modifier.fillMaxSize().padding(top = topInset, bottom = bottomInnerPadding)) {
