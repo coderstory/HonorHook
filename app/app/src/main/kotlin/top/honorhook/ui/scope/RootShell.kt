@@ -53,12 +53,12 @@ object RootShell {
      * 懒探测：不单独烧一次 `su -c id` 的话无法区分「没 su」和「没授权」，
      * 首次 exec 前必经此路径；结果缓存到下次 [reset]。
      */
-    fun probe(): ProbeResult {
+    fun probe(timeoutSeconds: Long = DEFAULT_TIMEOUT_SECONDS): ProbeResult {
         cachedSuPath?.let { return ProbeResult(it, null) }
         var sawNonIoFailure = false
         var sawTimeout = false
         for (candidate in ScopeCommand.SU_CANDIDATES) {
-            when (val result = execRaw(candidate, ScopeCommand.ID_COMMAND)) {
+            when (val result = execRaw(candidate, ScopeCommand.ID_COMMAND, timeoutSeconds)) {
                 is Result.Ok -> if (ScopeCommand.isRootShell(result.stdout)) {
                     cachedSuPath = candidate
                     return ProbeResult(candidate, null)

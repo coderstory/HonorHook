@@ -70,7 +70,7 @@ import top.yukonga.miuix.kmp.window.WindowDialog
  *
  * 无 root 场景：经 Shizuku shell uid 投放执行；日志默认只在运行弹窗里滚动显示。
  * 2026-11-27 用户指令加回漏洞版本选择；2026-11-28 按上游最终裁定只留
- * 98260(zerocred) 与 99491(Aoki，加载 KernelSU) 两条；两条都会真给 root。
+ * 98260(fake cred + ksud late-load) 与 99491(Aoki，加载 KernelSU) 两条；两条都会真给 root。
  */
 @Composable
 fun GhostLockScreen(bottomInnerPadding: Dp = 0.dp, onBack: () -> Unit = {}, topInset: Dp = 0.dp) {

@@ -8,8 +8,9 @@ import top.honorhook.tools.ghostlock.shizuku.ShizukuExploitRunner
  * `dada-cve-AN00` 的最终裁定收口；2026-11-29 用户指令「源码复制过来 … 其余的都不要了」
  * 只留两条实机验证过的链）。
  *
- * - CVE-2026-98260（zerocred）：载荷原地清掉活的 cred，再 exec 一个 `sh -c` 探针自证
- *   uid 0 —— 不伪造 cred 页、不加载模块、不重启设备；单 boot 有效，重启即失效。
+ * - CVE-2026-98260（fake cred + ksud late-load）：UAF 把 task->cred 换成全 caps 的 fake
+ *   cred、清掉 selinux enforcing，再交 ksud late-load 拉起 KernelSU —— 不重启设备；
+ *   单 boot 有效，重启即失效。判据是 /proc/modules 出现 kernelsu，不是探针 uid 0。
  * - CVE-2026-99491（Aoki）：cred-only root + 进程内 finit_module 加载 kernelsu，
  *   su 可用（上游 2026-11-29 实证 `KSU_DONE rc=0`、`su -c id` = uid 0），不重启设备。
  *
@@ -29,7 +30,7 @@ object GhostLockRunner {
         /** 这条链会不会真的给 root：两条都会（98260 是临时 root，99491 会拉起 KernelSU）。 */
         val gainsRoot: Boolean,
     ) {
-        Cve202698260("CVE-2026-98260", "临时 root，执行后立刻可用，重启设备就失效", true),
+        Cve202698260("CVE-2026-98260", "拉起 KernelSU 的临时 root，重启设备就失效", true),
         Cve202699491Aoki("CVE-2026-99491", "加载 KernelSU，su 可用，不用重启设备", true),
     }
 
@@ -84,7 +85,7 @@ object GhostLockRunner {
         }
         return when (code) {
             0 -> when (backend) {
-                Backend.Cve202698260 -> Pair(true, "ROOT_SUCCESS · 临时 root 已就绪（重启失效）")
+                Backend.Cve202698260 -> Pair(true, "ROOT_SUCCESS · KernelSU 已 late-load（重启失效）")
                 Backend.Cve202699491Aoki -> Pair(true, "KSU_DONE · KernelSU 已加载，su 可用")
             }
             2 -> Pair(false, "未命中（设备完好，无需重启）")

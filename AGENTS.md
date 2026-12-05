@@ -81,6 +81,7 @@ XHS_Downloader_Android，**AGPL-3.0**）来自 submodule `reference/xhs/XHS_Down
 - `HookEntry` 必须具名且禁止混淆（proguard 里有具名 keep，不是通配 + allowobfuscation——那是锁步脆弱设计，R8 改行为时构建零报错但模块被静默跳过）
 - `libxposed` api 是 `compileOnly`，proguard 需要 `-dontwarn io.github.libxposed.annotation.**`
 - 模块名 / 简介只从 `<application>` 的 `label` 与 `description` 读；`android:description` 只接受 `@string` 引用，字面量会被 aapt2 拒绝 → 落在 `res/values/strings.xml`
+- **本机 Termux 能编 GhostLock 原生载荷**（2026-12-04 实测；用户确认 98260 的 `-static` 变体可忽略）：`bash tools/dev.sh payloads` 无 `ANDROID_NDK_HOME` 时用本机 clang（target `aarch64-linux-android24`）编出 98260/99491/98499 三个动态 PIE ELF，exit 0；本机无 `libc.a` 不影响。`app/native/README.md` 的「本机编不了」过时。
 
 ## 环境与脚本坑
 
