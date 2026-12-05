@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE (throwaway) — 垃圾清理（/data 全量）UI demo，单文件双击即开。
+     问题：「扫描结果按目录折叠、默认全选、L3 锁定段、底部执行条」该长什么样？
+     三个结构不同的变体，?variant=A|B|C 切换，浮条 + ←/→ 方向键循环。
+     变体 A：单页四层折叠树 + 底部 sticky 操作条；
+     变体 B：按应用卡片流（谁占得多一眼看到）；
+     变体 C：等宽透视表 + 体积直方条（专业工具观感）。
+     配套设计：docs/plans/2026-12-02-junk-cleaner.md。数据 = 2026-12-02 真机实测分布（docs/plans/2026-12-02-junk-cleaner.md §12.1）。 -->
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>垃圾清理 · UI 原型</title>
+<style>
+  :root{
+    --bg:#f2f3f5; --card:#fff; --ink:#16181d; --sub:#7b818c; --line:#e7e9ee;
+    --accent:#3b7cff; --accent-ink:#2f66d8;
+    --l1:#1f8a5b; --l1-bg:#e6f5ed;
+    --l2:#a86a00; --l2-bg:#fdf1dc;
+    --l3:#c53b3b; --l3-bg:#fbe9e9;
+    --un:#6f747e; --un-bg:#eef0f3;
+  }
+  *{ box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
+  body{ background:#191b1f; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+        display:flex; flex-direction:column; align-items:center; gap:14px; min-height:100vh; padding:22px 0 40px; }
+  .phone{ width:390px; height:800px; background:var(--bg); border-radius:34px; overflow:hidden;
+          position:relative; display:flex; flex-direction:column; box-shadow:0 16px 50px rgba(0,0,0,.55);
+          color:var(--ink); font-size:14px; }
+  /* ---------- top bar ---------- */
+  .topbar{ display:flex; align-items:center; gap:6px; padding:14px 14px 8px; background:var(--bg); flex:none; }
+  .topbar .back{ width:30px; height:30px; display:grid; place-items:center; font-size:20px; color:var(--ink);
+                 border-radius:9px; cursor:pointer; }
+  .topbar h1{ font-size:17px; font-weight:600; flex:1; }
+  .topbar .link{ font-size:12px; color:var(--accent); padding:5px 8px; border-radius:8px; cursor:pointer; }
+  .topbar .link:hover{ background:#e6ecff; }
+  /* ---------- scroll body ---------- */
+  .body{ flex:1; overflow-y:auto; padding:0 12px 12px; -webkit-overflow-scrolling:touch; }
+  .card{ background:var(--card); border-radius:16px; padding:14px; margin-bottom:10px; }
+  /* ---------- overview ---------- */
+  .ov .cap{ font-size:12px; color:var(--sub); display:flex; justify-content:space-between; align-items:center; }
+  .ov .big{ font-size:34px; font-weight:700; letter-spacing:-.5px; margin:2px 0 2px; font-variant-numeric:tabular-nums; }
+  .ov .big small{ font-size:15px; font-weight:600; color:var(--sub); margin-left:4px; }
+  .ov .meta{ font-size:11.5px; color:var(--sub); line-height:1.6; }
+  .ov .stats{ display:flex; gap:14px; margin-top:9px; padding-top:9px; border-top:1px solid var(--line); }
+  .ov .stats div{ font-size:11px; color:var(--sub); }
+  .ov .stats b{ display:block; font-size:13px; color:var(--ink); font-weight:600; margin-bottom:1px; font-variant-numeric:tabular-nums; }
+  /* ---------- tabs ---------- */
+  .tabs{ display:flex; align-items:center; gap:6px; padding:2px 2px 10px; }
+  .seg{ display:flex; background:#e7e9ee; border-radius:9px; padding:2px; }
+  .seg button{ border:0; background:transparent; font-size:12.5px; color:var(--sub); padding:5px 12px; border-radius:7px; cursor:pointer; }
+  .seg button.on{ background:#fff; color:var(--ink); font-weight:600; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .tabs .sp{ flex:1; }
+  .mini{ font-size:11.5px; color:var(--accent); cursor:pointer; padding:4px 2px; }
+  .legend{ display:flex; gap:10px; font-size:10.5px; color:var(--sub); padding:0 4px 8px; }
+  .legend i{ width:7px; height:7px; border-radius:50%; display:inline-block; margin-right:3px; vertical-align:1px; }
+  /* ---------- tree ---------- */
+  .tree{ background:var(--card); border-radius:16px; overflow:hidden; margin-bottom:10px; }
+  .row{ display:flex; align-items:center; gap:7px; padding:9px 12px 9px 12px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .row:last-child{ border-bottom:0; }
+  .row.l1r{ padding-left:12px; font-weight:600; }
+  .row.l2r{ padding-left:26px; }
+  .row.l3r{ padding-left:42px; }
+  .row.l4r{ padding-left:58px; background:#fbfbfc; cursor:default; }
+  .row .grow{ flex:1; min-width:0; }
+  .chev{ width:14px; font-size:10px; color:#a7acb6; flex:none; text-align:center; transition:transform .15s; }
+  .chev.open{ transform:rotate(90deg); }
+  .chev.none{ visibility:hidden; }
+  input[type=checkbox]{ width:17px; height:17px; accent-color:var(--accent); flex:none; cursor:pointer; }
+  .nm{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pkg{ font-size:10.5px; color:var(--sub); font-family:ui-monospace,Menlo,monospace; overflow:hidden;
+        text-overflow:ellipsis; white-space:nowrap; }
+  .sz{ font-size:12.5px; color:#4a4f58; font-variant-numeric:tabular-nums; flex:none; }
+  .sz.dim{ color:#a7acb6; }
+  .cnt{ font-size:10.5px; color:#a7acb6; flex:none; }
+  .chip{ font-size:9.5px; font-weight:600; padding:1.5px 5px; border-radius:5px; flex:none; letter-spacing:.2px; }
+  .chip.l1{ color:var(--l1); background:var(--l1-bg); }
+  .chip.l2{ color:var(--l2); background:var(--l2-bg); }
+  .chip.l3{ color:var(--l3); background:var(--l3-bg); }
+  .chip.un{ color:var(--un); background:var(--un-bg); }
+  .tag{ font-size:9.5px; color:var(--sub); border:1px solid var(--line); padding:1px 5px; border-radius:5px; flex:none; }
+  /* ---------- L3 ---------- */
+  .l3box{ border:1px dashed #e0b4b4; background:#fffafa; border-radius:16px; padding:12px 14px; margin-bottom:10px; }
+  .l3box .hd{ display:flex; align-items:center; gap:8px; font-size:13px; color:#8c4545; cursor:pointer; }
+  .l3box .hd .sp{ flex:1; }
+  .l3box .hd .go{ font-size:11.5px; color:#b45353; }
+  .l3box .hint{ font-size:11px; color:#a87676; margin-top:5px; line-height:1.5; }
+  .l3list{ margin-top:8px; }
+  /* ---------- bottom bar ---------- */
+  .bottom{ flex:none; display:flex; align-items:center; gap:10px; padding:10px 14px calc(12px + env(safe-area-inset-bottom));
+           background:rgba(255,255,255,.94); border-top:1px solid var(--line); backdrop-filter:blur(8px); }
+  .bottom .sum{ flex:1; min-width:0; }
+  .bottom .sum b{ font-size:14px; font-variant-numeric:tabular-nums; }
+  .bottom .sum span{ display:block; font-size:10.5px; color:var(--sub); margin-top:2px; }
+  .btn{ border:0; border-radius:12px; padding:11px 18px; font-size:14px; font-weight:600; cursor:pointer;
+        background:var(--accent); color:#fff; flex:none; }
+  .btn:disabled{ background:#c9d3ee; color:#fff; cursor:default; }
+  .btn.ghost{ background:#eceef2; color:var(--ink); }
+  .btn.sm{ padding:8px 14px; font-size:13px; }
+  /* ---------- variant B cards ---------- */
+  .ucard{ background:var(--card); border-radius:16px; padding:12px 13px; margin-bottom:9px; }
+  .uhead{ display:flex; align-items:center; gap:9px; }
+  .ava{ width:32px; height:32px; border-radius:9px; background:#eef2ff; color:var(--accent); display:grid;
+        place-items:center; font-weight:700; font-size:14px; flex:none; }
+  .uhead .grow{ flex:1; min-width:0; }
+  .uhead .uname{ font-size:14.5px; font-weight:600; }
+  .ubar{ display:flex; height:5px; border-radius:3px; overflow:hidden; background:#f0f1f4; margin:9px 0 3px; gap:1px; }
+  .ubar i{ display:block; height:100%; }
+  .uitem{ display:flex; align-items:center; gap:8px; padding:6px 0; }
+  .uitem .nm{ font-size:13px; }
+  .uitem .sz{ font-size:12px; }
+  /* ---------- variant C table ---------- */
+  .tbl{ background:var(--card); border-radius:14px; overflow:hidden; font-family:ui-monospace,Menlo,monospace; font-size:11px; }
+  .thead{ display:flex; gap:6px; padding:8px 10px; color:var(--sub); font-size:10px; border-bottom:1px solid var(--line); background:#fafbfc; }
+  .trow{ display:flex; align-items:center; gap:6px; padding:6px 10px; border-bottom:1px solid #f1f2f5; }
+  .trow:last-child{ border-bottom:0; }
+  .trow.grp{ background:#f7f8fa; color:#4a4f58; font-weight:600; padding:7px 10px; }
+  .trow .tp{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#3a3f48; }
+  .trow .ts{ width:58px; text-align:right; color:#4a4f58; font-variant-numeric:tabular-nums; flex:none; }
+  .trow .tbar{ width:52px; height:6px; background:#eef0f4; border-radius:3px; overflow:hidden; flex:none; }
+  .trow .tbar i{ display:block; height:100%; background:#b9c8ea; }
+  /* ---------- scanning / deleting ---------- */
+  .scanwrap{ padding:6px 2px 0; }
+  .pbar{ height:6px; background:#e7e9ee; border-radius:3px; overflow:hidden; margin:12px 0 8px; }
+  .pbar i{ display:block; height:100%; background:var(--accent); border-radius:3px; transition:width .25s linear; }
+  .cur{ font-family:ui-monospace,Menlo,monospace; font-size:10.5px; color:var(--sub); overflow:hidden;
+        text-overflow:ellipsis; white-space:nowrap; }
+  .workers{ margin-top:12px; border-top:1px solid var(--line); padding-top:10px; }
+  .wrow{ display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--sub); padding:4px 0; }
+  .dot{ width:6px; height:6px; border-radius:50%; background:var(--accent); flex:none; }
+  .dot.idle{ background:#cfd4dc; }
+  .wrow .wp{ flex:1; font-family:ui-monospace,Menlo,monospace; font-size:10.5px; overflow:hidden;
+             text-overflow:ellipsis; white-space:nowrap; }
+  /* ---------- done / unavailable ---------- */
+  .center{ height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center;
+           text-align:center; padding:0 26px; }
+  .okring{ width:64px; height:64px; border-radius:50%; background:#e8f7ef; color:#1f8a5b; display:grid;
+           place-items:center; font-size:30px; margin-bottom:14px; }
+  .center h2{ font-size:18px; font-weight:600; margin-bottom:6px; }
+  .center p{ font-size:12.5px; color:var(--sub); line-height:1.7; }
+  .center .acts{ display:flex; gap:10px; margin-top:18px; }
+  .lockring{ width:64px; height:64px; border-radius:50%; background:#f0f1f4; color:#8a909b; display:grid;
+             place-items:center; font-size:28px; margin-bottom:14px; }
+  .note{ font-size:10.5px; color:#a7acb6; text-align:center; padding:2px 0 12px; }
+  /* ---------- dialog ---------- */
+  .mask{ position:absolute; inset:0; background:rgba(12,14,18,.42); display:none; align-items:center;
+         justify-content:center; padding:26px; z-index:20; }
+  .mask.on{ display:flex; }
+  .dlg{ background:#fff; border-radius:16px; padding:16px; width:100%; max-height:78%; overflow:auto; }
+  .dlg h3{ font-size:15px; margin-bottom:8px; }
+  .dlg p{ font-size:12.5px; color:#4a4f58; line-height:1.65; }
+  .dlg .paths{ font-family:ui-monospace,Menlo,monospace; font-size:10.5px; color:var(--sub); background:#f6f7f9;
+               border-radius:9px; padding:8px 10px; margin-top:8px; line-height:1.7; word-break:break-all; }
+  .dlg .acts{ display:flex; gap:9px; margin-top:14px; }
+  .dlg .acts .btn{ flex:1; text-align:center; padding:10px; }
+  /* ---------- floating switcher ---------- */
+  .float{ display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .float .row2{ display:flex; align-items:center; gap:8px; }
+  .pill{ background:#24272d; color:#c9ced8; border:1px solid #343841; border-radius:20px; padding:7px 14px;
+         font-size:12px; display:flex; gap:6px; align-items:center; }
+  .pill b{ color:#fff; }
+  .pill button{ border:0; background:transparent; color:#8f97a4; font-size:12px; cursor:pointer; padding:3px 7px; border-radius:12px; }
+  .pill button.on{ background:#3b7cff; color:#fff; }
+  .hint{ color:#5f6672; font-size:11px; }
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="topbar">
+    <div class="back" title="返回">‹</div>
+    <h1>垃圾清理</h1>
+    <div class="link" data-act="rules">规则命中</div>
+  </div>
+  <div class="body" id="body"></div>
+  <div class="bottom" id="bottom"></div>
+  <div class="mask" id="mask"><div class="dlg" id="dlg"></div></div>
+</div>
+
+<div class="float">
+  <div class="row2">
+    <span class="pill"><span>变体</span><button data-v="A" class="on">A</button><button data-v="B">B</button><button data-v="C">C</button></span>
+    <span class="pill"><span>状态</span>
+      <button data-p="result" class="on">结果</button>
+      <button data-p="scan">扫描中</button>
+      <button data-p="delete">删除中</button>
+      <button data-p="done">完成</button>
+      <button data-p="noroot">无 root</button></span>
+  </div>
+  <div class="hint">← / → 切换变体 · 假数据 · 配套 docs/plans/2026-12-02-junk-cleaner.md</div>
+</div>
+
+<script>
+const MB = 1024 * 1024, GB = 1024 * MB;
+
+/* ---------------- 假数据（一个「扫描完成」的时刻） ---------------- */
+const RAW = [
+  { id:'tmp', group:'/data/local/tmp', label:'tmp', sub:'/data/local/tmp', path:'/data/local/tmp', items:[
+    { name:'sogou-debug.log', path:'/data/local/tmp/sogou-debug.log', level:'L2', rule:'g.big_log', bytes:12.26*GB, count:1 },
+    { name:'fm/', path:'/data/local/tmp/fm', level:'L2', rule:'g.tmp_old', bytes:616*MB, count:38 },
+    { name:'历史构建 APK（22 个）', path:'/data/local/tmp/ghostlock-vc*.apk 等', level:'L2', rule:'g.apk_leftover', bytes:350*MB, count:22 },
+    { name:'browser-3.10.1.303.apk', path:'/data/local/tmp/browser-3.10.1.303.apk', level:'L2', rule:'g.apk_leftover', bytes:168*MB, count:1 },
+    { name:'tvm.img + fw/', path:'/data/local/tmp/tvm.img', level:'L2', rule:'g.tmp_old', bytes:233*MB, count:5 },
+    { name:'old-builds/', path:'/data/local/tmp/old-builds', level:'L3', rule:'tmp.stale', bytes:84*MB, count:12 }
+  ]},
+  { id:'photoShare', group:'/data/media/0', label:'相册缩略图', sub:'.photoShare（隐藏目录）', path:'/data/media/0/.photoShare', items:[
+    { name:'.photoShare/', path:'/data/media/0/.photoShare', level:'L1', rule:'g.gallery_thumb', bytes:1.35*GB, count:4210 },
+    { name:'.transforms/', path:'/data/media/0/.transforms', level:'L2', rule:'g.tmp_old', bytes:64*MB, count:18 }
+  ]},
+  { id:'theme', group:'/data/media/0/Android/data', label:'主题管理器', sub:'com.hihonor.android.thememanager', path:'/data/media/0/Android/data/com.hihonor.android.thememanager', items:[
+    { name:'files/', path:'/data/media/0/Android/data/com.hihonor.android.thememanager/files', level:'L3', rule:'honor.theme', bytes:4.61*GB, count:2140 },
+    { name:'cache/', path:'/data/media/0/Android/data/com.hihonor.android.thememanager/cache', level:'L1', rule:'g.cache', bytes:0.3*MB, count:32 }
+  ]},
+  { id:'wallpaper', group:'/data/media/0/Android/data', label:'壁纸编辑', sub:'com.hihonor.wallpapereditor', path:'/data/media/0/Android/data/com.hihonor.wallpapereditor', items:[
+    { name:'files/', path:'/data/media/0/Android/data/com.hihonor.wallpapereditor/files', level:'L3', rule:'honor.wallpaper', bytes:2.28*GB, count:486 }
+  ]},
+  { id:'mtp', group:'/data/media/0/Android/data', label:'MT 管理器', sub:'bin.mt.plus', path:'/data/media/0/Android/data/bin.mt.plus', items:[
+    { name:'files/', path:'/data/media/0/Android/data/bin.mt.plus/files', level:'L3', rule:'mt.files', bytes:1.81*GB, count:933 }
+  ]},
+  { id:'qq', group:'/data/media/0/Android/data', label:'QQ', sub:'com.tencent.mobileqq', path:'/data/media/0/Android/data/com.tencent.mobileqq', items:[
+    { name:'Tencent/', path:'/data/media/0/Android/data/com.tencent.mobileqq/Tencent', level:'L3', rule:'qq.tencent', bytes:691*MB, count:1244 },
+    { name:'cache/', path:'/data/media/0/Android/data/com.tencent.mobileqq/cache', level:'L1', rule:'g.cache', bytes:24*MB, count:210 },
+    { name:'files/', path:'/data/media/0/Android/data/com.tencent.mobileqq/files', level:'L3', rule:'qq.files', bytes:218*MB, count:88 }
+  ]},
+  { id:'xhs', group:'/data/media/0/Android/data', label:'小红书', sub:'com.xingin.xhs', path:'/data/media/0/Android/data/com.xingin.xhs', items:[
+    { name:'files/', path:'/data/media/0/Android/data/com.xingin.xhs/files', level:'L3', rule:'xhs.files', bytes:737*MB, count:3110 },
+    { name:'cache/', path:'/data/media/0/Android/data/com.xingin.xhs/cache', level:'L1', rule:'g.cache', bytes:82*MB, count:640 }
+  ]},
+  { id:'tg', group:'/data/media/0/Android/data', label:'Telegram', sub:'org.telegram.plus', path:'/data/media/0/Android/data/org.telegram.plus', items:[
+    { name:'files/', path:'/data/media/0/Android/data/org.telegram.plus/files', level:'L3', rule:'tg.files', bytes:719*MB, count:1877 }
+  ]},
+  { id:'sogou', group:'/data/media/0/Android/data', label:'搜狗输入法', sub:'com.sohu.inputmethod.sogou.honor', path:'/data/media/0/Android/data/com.sohu.inputmethod.sogou.honor', items:[
+    { name:'files/', path:'/data/media/0/Android/data/com.sohu.inputmethod.sogou.honor/files', level:'L3', rule:'sogou.files', bytes:434*MB, count:2701 }
+  ]},
+  { id:'wework', group:'/data/media/0/Android/data', label:'企业微信', sub:'com.tencent.wework', path:'/data/media/0/Android/data/com.tencent.wework', items:[
+    { name:'files/', path:'/data/media/0/Android/data/com.tencent.wework/files', level:'L3', rule:'wework.files', bytes:406*MB, count:955 }
+  ]},
+  { id:'mm', group:'/data/media/0/Android/data', label:'微信（外部）', sub:'com.tencent.mm', path:'/data/media/0/Android/data/com.tencent.mm', items:[
+    { name:'MicroMsg/', path:'/data/media/0/Android/data/com.tencent.mm/MicroMsg', level:'L3', rule:'mm.micromsg', bytes:332*MB, count:1210 },
+    { name:'cache/', path:'/data/media/0/Android/data/com.tencent.mm/cache', level:'L1', rule:'g.cache', bytes:21*MB, count:180 }
+  ]},
+  { id:'shell', group:'/data/data', label:'DSH 环境', sub:'com.dsharnessmobile.shell', path:'/data/data/com.dsharnessmobile.shell', items:[
+    { name:'files/home', path:'/data/data/com.dsharnessmobile.shell/files/home', level:'L2', rule:'UNKNOWN', bytes:12.26*GB, count:92410 },
+    { name:'files/usr', path:'/data/data/com.dsharnessmobile.shell/files/usr', level:'L2', rule:'UNKNOWN', bytes:3.03*GB, count:38202 },
+    { name:'files/linux-environment', path:'/data/data/com.dsharnessmobile.shell/files/linux-environment', level:'L2', rule:'UNKNOWN', bytes:1.66*GB, count:15400 },
+    { name:'cache', path:'/data/data/com.dsharnessmobile.shell/cache', level:'L1', rule:'g.cache', bytes:4*MB, count:61 },
+    { name:'app_webview', path:'/data/data/com.dsharnessmobile.shell/app_webview', level:'L2', rule:'g.webview', bytes:1.7*MB, count:22 }
+  ]},
+  { id:'log', group:'/data/log', label:'log', sub:'系统日志', path:'/data/log', items:[
+    { name:'*.log（系统日志）', path:'/data/log/', level:'L1', rule:'sys.log', bytes:348*MB, count:64 }
+  ]},
+  { id:'dropbox', group:'/data/system', label:'dropbox', sub:'白名单放行', path:'/data/system/dropbox', note:'allow', items:[
+    { name:'*.txt.gz（崩溃转储）', path:'/data/system/dropbox/', level:'L1', rule:'sys.dropbox', bytes:8.9*MB, count:31 }
+  ]},
+  { id:'anr', group:'/data/system', label:'anr', sub:'白名单放行', path:'/data/anr', note:'allow', items:[
+    { name:'anr_*', path:'/data/anr/', level:'L1', rule:'sys.anr', bytes:1.1*MB, count:4 }
+  ]},
+  { id:'ts', group:'/data/tombstones', label:'tombstones', sub:'崩溃转储', path:'/data/tombstones', items:[
+    { name:'tombstone_0*', path:'/data/tombstones/', level:'L1', rule:'sys.tombstone', bytes:5*MB, count:6 }
+  ]}
+];
+
+let DATA, SEL, OPEN, L3OPEN, PHASE, DEV, DELETED;
+const $ = s => document.querySelector(s);
+const body = $('#body'), bottom = $('#bottom'), mask = $('#mask'), dlg = $('#dlg');
+
+function fmt(b){
+  if (b >= GB) return (b / GB).toFixed(1) + ' GB';
+  if (b >= MB) return Math.round(b / MB) + ' MB';
+  if (b >= 1024) return Math.round(b / 1024) + ' KB';
+  return Math.round(b) + ' B';
+}
+const clone = o => JSON.parse(JSON.stringify(o));
+
+function init(){
+  DATA = clone(RAW);
+  DATA.forEach(u => u.items.forEach(it => { it.key = u.id + '::' + it.name; }));
+  SEL = new Set(DATA.flatMap(u => u.items).filter(i => i.level !== 'L3' && i.rule !== 'UNKNOWN').map(i => i.key));
+  OPEN = new Set(DATA.map(u => 'u:' + u.id).concat(DATA.map(u => 'g:' + u.group)));
+  L3OPEN = false;
+  PHASE = 'result';
+  DELETED = { n:0, b:0 };
+}
+const unitsIn = g => DATA.filter(u => u.group === g);
+const groups = () => [...new Set(DATA.map(u => u.group))];
+const liveItems = u => u.items.filter(i => i.level !== 'L3');
+const l3All = () => DATA.flatMap(u => u.items.filter(i => i.level === 'L3').map(i => ({ it:i, u })));
+const uid = u => u.id;
+
+function unitBytes(u){ return u.items.reduce((s,i)=>s+i.bytes,0); }
+function groupBytes(g){ return unitsIn(g).reduce((s,u)=>s+unitBytes(u),0); }
+function groupLiveBytes(g){ return unitsIn(g).reduce((s,u)=>s+liveItems(u).reduce((a,i)=>a+i.bytes,0),0); }
+function selList(){ return DATA.flatMap(u => u.items.filter(i => SEL.has(i.key)).map(i => ({ it:i, u }))); }
+function selBytes(){ return selList().reduce((s,x)=>s+x.it.bytes,0); }
+function defaultBytes(){ return DATA.flatMap(u => u.items).filter(i => i.level !== 'L3' && i.rule !== 'UNKNOWN').reduce((s,i)=>s+i.bytes,0); }
+function l3Bytes(){ return l3All().reduce((s,x)=>s+x.it.bytes,0); }
+function unknownBytes(){ return DATA.flatMap(u => u.items).filter(i => i.rule === 'UNKNOWN').reduce((s,i)=>s+i.bytes,0); }
+
+/* 选择操作 */
+function toggleKey(k, on){
+  if (on) SEL.add(k); else SEL.delete(k);
+}
+function toggleUnit(u){
+  const vis = liveItems(u).filter(i => L3OPEN || i.level !== 'L3');
+  const all = vis.every(i => SEL.has(i.key));
+  vis.forEach(i => toggleKey(i.key, !all));
+}
+function toggleGroup(g){
+  const its = unitsIn(g).flatMap(u => liveItems(u));
+  const all = its.every(i => SEL.has(i.key));
+  its.forEach(i => toggleKey(i.key, !all));
+}
+function toggleAll(){
+  const its = DATA.flatMap(u => liveItems(u));
+  const all = its.every(i => SEL.has(i.key));
+  its.forEach(i => toggleKey(i.key, !all));
+}
+
+/* ---------------- 渲染 ---------------- */
+function chips(sel){
+  return `<div class="seg">${['A','B','C'].map(v=>`<button data-v="${v}" class="${v===sel?'on':''}">按目录</button>`).join('')}</div>`;
+}
+
+function overview(){
+  return `<div class="card ov">
+    <div class="cap"><span>可释放总量</span><span>${PHASE==='scan'?'扫描中':'3 分钟前'}</span></div>
+    <div class="big">${fmt(defaultBytes())}</div>
+    <div class="meta">上次扫描 3 分钟前 · 4 线程 · 已扫 63,204 项 · 用时 1m52s</div>
+    <div class="stats">
+      <div><b>${DATA.length}</b>语义单元</div>
+      <div><b>${DATA.flatMap(u=>u.items).length}</b>命中条目</div>
+      <div><b>${fmt(unknownBytes())}</b>未识别</div>
+      <div><b>3,190</b>保护区过滤</div>
+    </div>
+  </div>`;
+}
+
+function legend(){
+  return `<div class="legend"><span><i style="background:var(--l1)"></i>L1 可重建</span>
+    <span><i style="background:var(--l2)"></i>L2 需判断</span>
+    <span><i style="background:var(--l3)"></i>L3 锁定</span>
+    <span><i style="background:var(--un)"></i>未识别</span></div>`;
+}
+
+function itemChip(i){
+  if (i.rule === 'UNKNOWN') return `<span class="chip un">未识别</span>`;
+  return `<span class="chip ${i.level.toLowerCase()}">${i.level}</span>`;
+}
+
+function itemRow(u, i){
+  const hasKids = i.kids && i.kids.length;
+  const k = 'i:' + i.key;
+  const open = OPEN.has(k);
+  const kids = hasKids && open ? i.kids.map(x => `<div class="row l4r">
+      <span class="chev none">›</span>
+      <span class="grow"><div class="pkg">${u.path}/${i.name}/${x.n}</div></span>
+      <span class="sz dim">${fmt(x.b)}</span></div>`).join('') : '';
+  return `<div class="row l3r" data-act="ti" data-k="${i.key}">
+      <span class="chev ${hasKids?'':'none'} ${open?'open':''}" data-act="topen" data-k="${k}">›</span>
+      <input type="checkbox" ${SEL.has(i.key)?'checked':''} data-act="ti" data-k="${i.key}">
+      <span class="grow"><div class="nm">${i.name}</div>
+        ${u.note==='allow'?`<div class="pkg">/data/system/dropbox · allow 例外放行</div>`:''}</span>
+      ${itemChip(i)}
+      <span class="cnt">${i.count.toLocaleString()} 项</span>
+      <span class="sz">${fmt(i.bytes)}</span>
+    </div>${kids}`;
+}
+
+function unitRow(u){
+  const vis = liveItems(u);
+  const all = vis.length > 0 && vis.every(i => SEL.has(i.key));
+  const some = !all && vis.some(i => SEL.has(i.key));
+  const open = OPEN.has('u:' + u.id);
+  const rows = open ? vis.map(i => itemRow(u, i)).join('') : '';
+  return `<div class="row l2r" data-act="tu" data-k="${u.id}">
+      <span class="chev ${open?'open':''}" data-act="topen" data-k="u:${u.id}">›</span>
+      <input type="checkbox" ${all?'checked':''} ${some?'data-indet="1"':''} data-act="tu" data-k="${u.id}">
+      <span class="grow"><div class="nm">${u.label}</div><div class="pkg">${u.sub}</div></span>
+      <span class="sz">${fmt(unitBytes(u))}</span>
+    </div>${rows}`;
+}
+
+function groupRow(g){
+  const open = OPEN.has('g:' + g);
+  const us = unitsIn(g);
+  const all = us.flatMap(u=>liveItems(u)).every(i => SEL.has(i.key));
+  const some = !all && us.flatMap(u=>liveItems(u)).some(i => SEL.has(i.key));
+  return `<div class="row l1r" data-act="tg" data-k="${g}">
+      <span class="chev ${open?'open':''}" data-act="topen" data-k="g:${g}">›</span>
+      <input type="checkbox" ${all?'checked':''} ${some?'data-indet="1"':''} data-act="tg" data-k="${g}">
+      <span class="grow"><div class="nm">${g}</div></span>
+      <span class="cnt">${us.length} 单元</span>
+      <span class="sz">${fmt(groupBytes(g))}</span>
+    </div>${open ? us.map(unitRow).join('') : ''}`;
+}
+
+function l3Box(){
+  const all = l3All();
+  if (!all.length) return '';
+  const rows = L3OPEN ? all.map(x => `<div class="row l3r" style="background:#fff" data-act="ti" data-k="${x.it.key}">
+      <span class="chev none">›</span>
+      <input type="checkbox" ${SEL.has(x.it.key)?'checked':''} data-act="ti" data-k="${x.it.key}">
+      <span class="grow"><div class="nm">${x.u.label} · ${x.it.name}</div><div class="pkg">${x.it.path}</div></span>
+      <span class="chip l3">L3</span>
+      <span class="sz">${fmt(x.it.bytes)}</span>
+    </div>`).join('') : '';
+  return `<div class="l3box">
+    <div class="hd" data-act="l3"><span>🔒</span><span class="grow">L3 锁定项</span>
+      <span class="go">${L3OPEN?'收起':'显示 '+all.length+' 项 · '+fmt(l3Bytes())}</span></div>
+    ${L3OPEN ? '' : `<div class="hint">高风险条目，默认不参与全选。展开需二次确认，删除后不可恢复。</div>`}
+    ${L3OPEN ? `<div class="l3list">${rows}</div>` : ''}
+  </div>`;
+}
+
+function viewA(){
+  return `<div class="bodyinner">
+    ${overview()}
+    <div class="tabs">
+      <div class="seg"><button class="on">按目录</button><button data-act="byapp">按应用</button></div>
+      <span class="sp"></span>
+      <span class="mini" data-act="all">${allSel()?'取消全选':'全选'}</span>
+    </div>
+    ${legend()}
+    <div class="tree">${groups().map(groupRow).join('')}</div>
+    ${l3Box()}
+    <div class="note">保护区已过滤 /data/app、/data/adb、/data/misc、/data/system 等 3,190 项</div>
+  </div>`;
+}
+
+function allSel(){
+  const its = DATA.flatMap(u => liveItems(u));
+  return its.length > 0 && its.every(i => SEL.has(i.key));
+}
+
+function viewB(){
+  const cards = DATA.map(u => {
+    const vis = liveItems(u);
+    const all = vis.length > 0 && vis.every(i => SEL.has(i.key));
+    const total = vis.reduce((s,i)=>s+i.bytes,0) || 1;
+    const segs = vis.map((i) => {
+      const w = Math.max(2, Math.round(i.bytes / total * 100));
+      const c = i.rule === 'UNKNOWN' ? '#c3c8d1' : i.level === 'L1' ? '#8fd0b0' : '#e8bf7a';
+      return `<i style="width:${w}%;background:${c}"></i>`;
+    }).join('');
+    const rows = vis.map(i => `<div class="uitem" data-act="ti" data-k="${i.key}">
+        <input type="checkbox" ${SEL.has(i.key)?'checked':''} data-act="ti" data-k="${i.key}">
+        <span class="grow"><span class="nm">${i.name}</span> ${itemChip(i)}</span>
+        <span class="sz">${fmt(i.bytes)}</span>
+      </div>`).join('');
+    return `<div class="ucard">
+      <div class="uhead" data-act="tu" data-k="${u.id}">
+        <div class="ava">${u.label.slice(0,1)}</div>
+        <div class="grow"><div class="uname">${u.label}</div><div class="pkg">${u.sub}</div></div>
+        <span class="sz" style="font-size:14px;font-weight:600">${fmt(total)}</span>
+        <input type="checkbox" ${all?'checked':''} data-act="tu" data-k="${u.id}">
+      </div>
+      <div class="ubar">${segs}</div>
+      ${rows}
+    </div>`;
+  }).join('');
+  return `<div class="bodyinner">${overview()}
+    <div class="tabs"><div class="seg"><button data-act="bydir">按目录</button><button class="on">按应用</button></div>
+      <span class="sp"></span><span class="mini" data-act="all">${allSel()?'取消全选':'全选'}</span></div>
+    ${cards}${l3Box()}
+    <div class="note">按体积降序 · 保护区已过滤</div></div>`;
+}
+
+function viewC(){
+  const max = Math.max(...DATA.flatMap(u=>u.items).map(i=>i.bytes));
+  const rows = DATA.map(u => {
+    const head = `<div class="trow grp" data-act="tu" data-k="${u.id}">
+        <span class="tp">${u.path}</span><span class="ts">${fmt(unitBytes(u))}</span><span class="tbar"></span></div>`;
+    const its = u.items.map(i => {
+      const w = Math.max(3, Math.round(i.bytes / max * 100));
+      const col = i.level === 'L3' ? '#e5a3a3' : i.rule === 'UNKNOWN' ? '#d5d9e0' : i.level === 'L1' ? '#9ecdb5' : '#e6c68f';
+      return `<div class="trow">
+          <input type="checkbox" ${SEL.has(i.key)?'checked':''} data-act="ti" data-k="${i.key}">
+          <span class="tp">${i.name}</span>
+          <span class="ts">${fmt(i.bytes)}</span>
+          <span class="tbar"><i style="width:${w}%;background:${col}"></i></span>
+          <span style="width:26px;flex:none">${i.level==='L3'?'<span class="chip l3">L3</span>':i.rule==='UNKNOWN'?'<span class="chip un">?</span>':'<span class="chip '+i.level.toLowerCase()+'">'+i.level+'</span>'}</span>
+        </div>`;
+    }).join('');
+    return head + its;
+  }).join('');
+  return `<div class="bodyinner">
+    <div class="card ov" style="padding:12px 14px">
+      <div class="cap"><span>可释放总量 / 4 线程 / 已扫 63,204 项</span><span>3 分钟前</span></div>
+      <div class="big" style="font-size:28px">${fmt(defaultBytes())} <small style="font-size:12px">本轮可清理</small></div>
+    </div>
+    <div class="tabs"><span class="mini" data-act="all">${allSel()?'取消全选':'全选'}</span><span class="sp"></span>
+      <span class="mini" data-act="l3">${L3OPEN?'隐藏 L3':'显示 L3（'+l3All().length+'）'}</span></div>
+    <div class="tbl">
+      <div class="thead"><span style="width:17px"></span><span style="flex:1">PATH</span>
+        <span style="width:58px;text-align:right">SIZE</span><span style="width:52px"></span><span style="width:26px"></span></div>
+      ${rows}
+    </div>
+    <div class="note">等宽透视 · 勾选即选中 · 保护区未出现在表中</div>
+  </div>`;
+}
+
+function viewScan(){
+  const p = DEV.progress;
+  const workers = DEV.workers.map(w => `<div class="wrow"><span class="dot ${w.idle?'idle':''}"></span>
+      <span>#${w.id}</span><span class="wp">${w.path}</span><span>${w.done}</span></div>`).join('');
+  return `<div class="bodyinner">
+    <div class="card scanwrap">
+      <div class="cap" style="display:flex;justify-content:space-between;font-size:12px;color:var(--sub)">
+        <span>正在扫描 /data</span><span>${p}%</span></div>
+      <div class="pbar"><i style="width:${p}%"></i></div>
+      <div class="cur">${DEV.current}</div>
+      <div class="meta" style="font-size:11px;color:var(--sub);margin-top:8px">
+        已扫 ${DEV.scanned.toLocaleString()} 项 · ${DEV.unitsDone}/${DATA.length} 单元 · 预计剩余 ${DEV.eta}</div>
+      <div class="workers">${workers}</div>
+      <div style="display:flex;gap:9px;margin-top:14px">
+        <button class="btn ghost sm" style="flex:1" data-act="cancel">中断扫描</button>
+      </div>
+    </div>
+    <div class="note">上一次结果已保留，扫描完成后合并 · 取消后已完成的块仍然有效</div>
+  </div>`;
+}
+
+function viewDone(){
+  return `<div class="center">
+    <div class="okring">✓</div>
+    <h2>已释放 ${fmt(DELETED.b)}</h2>
+    <p>删除 ${DELETED.n} 项 · 失败 0 · 用时 3.2 秒<br>回收站与撤销不在本功能范围内</p>
+    <div class="acts"><button class="btn ghost" data-act="rescan">重新扫描</button>
+      <button class="btn" data-act="finish">完成</button></div>
+  </div>`;
+}
+
+function viewNoRoot(){
+  return `<div class="center">
+    <div class="lockring">🔒</div>
+    <h2>需要 root</h2>
+    <p>扫描 /data 需要 su 权限。未检测到可用 root，本功能不会降级为 /sdcard 清理。<br>
+       请在 KernelSU / Magisk 中授予权限后重试。</p>
+    <div class="acts"><button class="btn ghost" data-act="retry">重试探测</button></div>
+  </div>`;
+}
+
+function render(){
+  body.innerHTML = PHASE === 'scan' ? viewScan()
+    : PHASE === 'noroot' ? viewNoRoot()
+    : PHASE === 'done' ? viewDone()
+    : (DEV.variant === 'A' ? viewA() : DEV.variant === 'B' ? viewB() : viewC());
+  document.querySelectorAll('[data-indet]').forEach(el => { el.indeterminate = true; });
+
+  if (PHASE === 'result' || PHASE === 'scan'){
+    const n = selList().length;
+    bottom.style.display = 'flex';
+    bottom.innerHTML = `<div class="sum"><b>已选 ${n} 项 · 可释放 ${fmt(selBytes())}</b>
+        <span>${DEV.variant==='C'?'显式路径删除 · 不可恢复':'逐路径删除 · 不可恢复'}</span></div>
+      <button class="btn" ${n===0?'disabled':''} data-act="exec">执行清理</button>`;
+  } else {
+    bottom.style.display = 'none';
+    bottom.innerHTML = '';
+  }
+  document.querySelectorAll('.float [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === DEV.variant));
+  document.querySelectorAll('.float [data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === (PHASE==='result'?'result':PHASE)));
+}
+
+/* ---------------- 交互 ---------------- */
+body.addEventListener('click', e => {
+  const chev = e.target.closest('.chev[data-act="topen"]');
+  const q = e.target.closest('[data-act]');
+  if (!q) return;
+  const act = q.dataset.act, k = q.dataset.k;
+  if (act === 'topen'){
+    if (OPEN.has(k)) OPEN.delete(k); else OPEN.add(k);
+    render(); return;
+  }
+  if (act === 'ti'){ toggleKey(k, !SEL.has(k)); render(); return; }
+  if (act === 'tu'){ const u = DATA.find(x => x.id === k); if (u) toggleUnit(u); render(); return; }
+  if (act === 'tg'){ toggleGroup(k); render(); return; }
+  if (act === 'all'){ toggleAll(); render(); return; }
+  if (act === 'l3'){
+    if (L3OPEN){ L3OPEN = false; render(); }
+    else askL3();
+    return;
+  }
+  if (act === 'byapp'){ DEV.variant = 'B'; render(); return; }
+  if (act === 'bydir'){ DEV.variant = 'A'; render(); return; }
+  if (act === 'exec'){ askExec(); return; }
+  if (act === 'cancel'){ stopScan(); PHASE = 'result'; render(); return; }
+  if (act === 'retry'){ PHASE = 'result'; render(); return; }
+  if (act === 'finish'){ PHASE = 'result'; render(); return; }
+  if (act === 'rescan'){ resetData(); startScan(); return; }
+  if (act === 'rules'){ rulesSheet(); return; }
+  if (act === 'l3ok'){ L3OPEN = true; closeDlg(); render(); return; }
+  if (act === 'execok'){ closeDlg(); startDelete(); return; }
+  if (act === 'close'){ closeDlg(); return; }
+});
+bottom.addEventListener('click', e => {
+  const q = e.target.closest('[data-act]');
+  if (q && q.dataset.act === 'exec') askExec();
+});
+
+$('#mask').addEventListener('click', e => { if (e.target.id === 'mask') closeDlg(); });
+document.querySelectorAll('.float [data-v]').forEach(b => b.addEventListener('click', () => { DEV.variant = b.dataset.v; render(); }));
+document.querySelectorAll('.float [data-p]').forEach(b => b.addEventListener('click', () => {
+  const p = b.dataset.p;
+  if (p === 'scan') startScan();
+  else if (p === 'delete') { if (selList().length) startDelete(); else if (l3All().length) { askL3(); } }
+  else if (p === 'done') { DELETED = { n: 128, b: 6.8*GB }; PHASE = 'done'; render(); }
+  else if (p === 'noroot') { PHASE = 'noroot'; render(); }
+  else { PHASE = 'result'; render(); }
+}));
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+    const vs = ['A','B','C'];
+    let i = vs.indexOf(DEV.variant) + (e.key === 'ArrowRight' ? 1 : -1);
+    DEV.variant = vs[(i + 3) % 3];
+    render();
+  }
+});
+
+/* ---------------- 对话框 ---------------- */
+function openDlg(html){ dlg.innerHTML = html; mask.classList.add('on'); }
+function closeDlg(){ mask.classList.remove('on'); }
+
+function askL3(){
+  openDlg(`<h3>显示 L3 锁定项？</h3>
+    <p>L3 是引擎判定为高风险的条目（应用业务数据、下载内容等）。它们默认不参与全选，删除后无法恢复。</p>
+    <div class="acts"><button class="btn ghost" data-act="close">取消</button>
+      <button class="btn" data-act="l3ok">显示</button></div>`);
+}
+function askExec(){
+  const list = selList().slice(0, 5).map(x => x.it.path).join('\n');
+  openDlg(`<h3>确认清理</h3>
+    <p>将删除 <b>${selList().length}</b> 项，约 <b>${fmt(selBytes())}</b>。此操作不可恢复，删除前会逐条复核路径与修改时间。</p>
+    <div class="paths">${list}${selList().length > 5 ? '\n… 其余 ' + (selList().length - 5) + ' 项' : ''}</div>
+    <div class="acts"><button class="btn ghost" data-act="close">取消</button>
+      <button class="btn" data-act="execok">确认删除</button></div>`);
+}
+function rulesSheet(){
+  const rows = [...new Set(DATA.flatMap(u => u.items).map(i => i.rule))]
+    .map(r => {
+      const its = DATA.flatMap(u => u.items).filter(i => i.rule === r);
+      const b = its.reduce((s,i)=>s+i.bytes,0);
+      return `<div class="trow"><span class="tp">${r}</span><span class="ts">${its.length} 项</span>
+        <span class="ts">${fmt(b)}</span></div>`;
+    }).join('');
+  openDlg(`<h3>规则命中（干跑视图）</h3>
+    <p>只读。用于校准 assets/clean_rules.json 的阈值：命中 0 条可能是路径写错，命中过多可能阈值太松。</p>
+    <div class="paths" style="font-family:inherit">
+      <div class="trow" style="padding:0 0 6px;font-size:10px;color:#8a909b">
+        <span class="tp">RULE</span><span class="ts">命中</span><span class="ts">体积</span></div>
+      ${rows}</div>
+    <div class="acts"><button class="btn" data-act="close">关闭</button></div>`);
+}
+
+/* ---------------- 扫描 / 删除模拟 ---------------- */
+let timer = null;
+function resetData(){
+  const keep = DEV.variant;
+  init();
+  DEV.variant = keep;
+  DELETED = { n:0, b:0 };
+}
+function startScan(){
+  PHASE = 'scan';
+  DEV.progress = 0;
+  DEV.scanned = 0;
+  DEV.unitsDone = 0;
+  DEV.current = '/data/data/com.tencent.mm';
+  DEV.eta = '2m10s';
+  DEV.workers = [
+    { id:1, path:'/data/data/com.tencent.mm/cache', done:'820 项', idle:false },
+    { id:2, path:'/data/data/com.ss.android.ugc.aweme/files', done:'612 项', idle:false },
+    { id:3, path:'/data/media/0/Android/data', done:'204 项', idle:false },
+    { id:4, path:'— 等待任务 —', done:'', idle:true }
+  ];
+  render();
+  clearInterval(timer);
+  timer = setInterval(() => {
+    DEV.progress = Math.min(100, DEV.progress + 3);
+    DEV.scanned += 1337;
+    DEV.unitsDone = Math.min(DATA.length, Math.floor(DEV.progress / 100 * DATA.length));
+    DEV.current = ['/data/data/com.tencent.mm/cache/http', '/data/data/com.tencent.mobileqq/files',
+      '/data/local/tmp/bugreport-20261118.zip', '/data/system/dropbox', '/data/tombstones'][DEV.progress % 5];
+    DEV.workers.forEach((w, i) => { if (DEV.progress > 20 + i * 12) w.idle = false; });
+    if (DEV.progress >= 100){
+      clearInterval(timer); timer = null; PHASE = 'result'; render(); return;
+    }
+    render();
+  }, 150);
+}
+function stopScan(){ if (timer) { clearInterval(timer); timer = null; } }
+
+function startDelete(){
+  if (!selList().length) return;
+  const targets = selList().map(x => x.it);
+  PHASE = 'delete';
+  DEV.delTotal = targets.length;
+  DEV.delDone = 0;
+  body.innerHTML = `<div class="center">
+      <h2 style="font-size:16px">正在删除…</h2>
+      <p style="margin-bottom:12px">${DEV.delDone} / ${DEV.delTotal} · 逐路径复核中</p>
+      <div class="pbar" style="width:200px"><i style="width:0%"></i></div>
+      <p class="cur" style="margin-top:10px;max-width:280px">准备中…</p></div>`;
+  bottom.style.display = 'none';
+  const bar = body.querySelector('.pbar i'), cur = body.querySelector('.cur'), cnt = body.querySelector('p');
+  let bytes = 0;
+  clearInterval(timer);
+  timer = setInterval(() => {
+    const t = targets[DEV.delDone];
+    if (!t){ clearInterval(timer); timer = null;
+      DELETED = { n: DEV.delDone, b: bytes }; PHASE = 'done'; render(); return; }
+    DATA = DATA.map(u => ({ ...u, items: u.items.filter(i => i.key !== t.key) }));
+    SEL.delete(t.key);
+    bytes += t.bytes;
+    DEV.delDone++;
+    if (bar) bar.style.width = Math.round(DEV.delDone / DEV.delTotal * 100) + '%';
+    if (cur) cur.textContent = t.path;
+    if (cnt) cnt.textContent = `${DEV.delDone} / ${DEV.delTotal} · 逐路径复核中`;
+  }, 55);
+}
+
+/* ---------------- 启动 ---------------- */
+DEV = { variant: 'A', progress: 0, scanned: 0, unitsDone: 0, current: '', eta: '', workers: [], delTotal: 0, delDone: 0 };
+init();
+const v = new URLSearchParams(location.search).get('variant');
+if (v && 'ABC'.includes(v.toUpperCase())) DEV.variant = v.toUpperCase();
+render();
+</script>
+</body>
+</html>

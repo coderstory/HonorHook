@@ -109,6 +109,13 @@
             android:name="top.honorhook.tools.ghostlock.shizuku.GhostlockUserService"
             android:exported="false"
             tools:ignore="Instantiatable" />
+
+        <!-- 垃圾清理扫描保活：设备 freezer 会冻结后台进程（扫描因此停摆），
+             扫描期间用前台服务把进程钉在 foreground-service 状态 -->
+        <service
+            android:name="top.honorhook.ui.cleaner.CleanerScanService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
     </application>
 
 </manifest>

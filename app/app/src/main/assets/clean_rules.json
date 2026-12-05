@@ -1,0 +1,1610 @@
+{
+  "version": "2026-12-08.3",
+  "keep": [
+    "/data/media/0/Android/data/*/files/jieba/**",
+    "/data/media/0/Android/data/*/files/wwse/**",
+    "/data/media/0/Android/data/*/files/sdmap/**",
+    "/data/media/0/Android/data/*/files/dist/**",
+    "/data/media/0/Android/data/*/files/asset/**",
+    "/data/media/0/Android/data/*/files/res/**",
+    "/data/media/0/Android/data/*/files/Tencent/QQfile_recv/**",
+    "/data/media/0/Android/data/*/files/WeiXin/**",
+    "/data/media/0/Android/data/tv.danmaku.bili/files/block-list/**",
+    "/data/media/0/**/.nomedia",
+    "/data/media/0/**/.trashed-*",
+    "/data/media/0/project/**",
+    "/data/media/*/.android_secure/**",
+    "/data/media/*/.nomedia",
+    "/data/media/*/**/.nomedia"
+  ],
+  "rules": [
+    {
+      "id": "pkg.tencent.mm.cache",
+      "label": "微信缓存（应用专属）",
+      "level": "L1",
+      "packages": [
+        "com.tencent.mm"
+      ],
+      "pathGlobs": [
+        "/data/data/com.tencent.mm/cache/**",
+        "/data/media/0/Android/data/com.tencent.mm/cache/**",
+        "/data/media/0/Android/data/com.tencent.mm/files/**/*.log"
+      ],
+      "specificity": 60,
+      "description": "应用专属规则优先于 generic；按实测这两条是微信的缓存与日志主体"
+    },
+    {
+      "id": "pkg.xingin.xhs.cache",
+      "label": "小红书缓存（应用专属）",
+      "level": "L1",
+      "packages": [
+        "com.xingin.xhs"
+      ],
+      "pathGlobs": [
+        "/data/media/0/Android/data/com.xingin.xhs/cache/**",
+        "/data/data/com.xingin.xhs/cache/**"
+      ],
+      "specificity": 60
+    },
+    {
+      "id": "pkg.tencent.mobileqq.thumb",
+      "label": "QQ 缩略图（应用专属）",
+      "level": "L1",
+      "packages": [
+        "com.tencent.mobileqq"
+      ],
+      "pathGlobs": [
+        "/data/media/0/Android/data/com.tencent.mobileqq/Tencent/QQfile_recv/.thumbnails/**",
+        "/data/media/0/Android/data/com.tencent.mobileqq/cache/**"
+      ],
+      "specificity": 60
+    },
+    {
+      "id": "g.cache",
+      "label": "应用缓存（整目录）",
+      "level": "L1",
+      "wholeDir": true,
+      "dirNames": [
+        "cache",
+        "Cache",
+        ".cache",
+        "cacheDir",
+        ".cacheDir",
+        "image_cache",
+        "imagecache",
+        "http-cache",
+        "http_cache",
+        "webview_cache",
+        "webviewCache",
+        "shader_cache",
+        "shaderCache",
+        "okhttp_cache",
+        "okhttp3-cache",
+        "glide_cache",
+        "mapcache",
+        "texture_cache",
+        "poi_cache",
+        "emojiFiles",
+        "raw_swift_data",
+        "web_preload_image",
+        "httpcache",
+        "imageajx",
+        "vmap_serialize",
+        "msflogs"
+      ],
+      "specificity": 45,
+      "description": "通用缓存目录名。只收「内容可再生」的名字；edit_sessions 这类可能是用户工作产物的名字不进通用表，由 pkg.* 规则精确处理。（已限定应用/系统缓存域，避免误伤用户同名目录）",
+      "pathGlobs": [
+        "/data/data/*/**",
+        "/data/user_de/*/**",
+        "/data/media/*/Android/**",
+        "/data/local/**",
+        "/data/media/*/Honor/**",
+        "/cache/**",
+        "/data/log/**"
+      ]
+    },
+    {
+      "id": "g.code_cache",
+      "label": "编译缓存（整目录）",
+      "level": "L1",
+      "wholeDir": true,
+      "dirNames": [
+        "code_cache",
+        "code-cache",
+        "dex_cache"
+      ],
+      "specificity": 45,
+      "pathGlobs": [
+        "/data/data/*/**",
+        "/data/user_de/*/**",
+        "/data/media/*/Android/**",
+        "/data/local/**",
+        "/data/media/*/Honor/**",
+        "/cache/**",
+        "/data/log/**"
+      ],
+      "description": "（已限定应用/系统缓存域，避免误伤用户同名目录）"
+    },
+    {
+      "id": "g.thumb_whole",
+      "label": "缩略图库（整目录）",
+      "level": "L1",
+      "wholeDir": true,
+      "dirNames": [
+        "thumbnails",
+        ".thumbnails",
+        "thumbnail",
+        ".thumbnail",
+        ".photoShare",
+        ".transforms"
+      ],
+      "specificity": 42,
+      "description": "相册/图库缩略图，删除后按需重建（实测 .photoShare 1.35GB、.transforms 66MB）"
+    },
+    {
+      "id": "g.crash_whole",
+      "label": "崩溃记录目录（整目录）",
+      "level": "L2",
+      "wholeDir": true,
+      "dirNames": [
+        "crash",
+        "crash_log",
+        "crashlog",
+        "crashpad",
+        "dumps",
+        "anr",
+        "bugly",
+        "umeng",
+        "xcrash",
+        "tombstone",
+        "tombstones",
+        "app_bugly",
+        "app_crashrecord"
+      ],
+      "specificity": 38,
+      "pathGlobs": [
+        "/data/data/*/**",
+        "/data/user_de/*/**",
+        "/data/media/*/Android/**",
+        "/data/local/**",
+        "/data/media/*/Honor/**",
+        "/cache/**",
+        "/data/log/**"
+      ],
+      "description": "（已限定应用/系统缓存域，避免误伤用户同名目录）"
+    },
+    {
+      "id": "sys.dropbox",
+      "label": "系统崩溃转储",
+      "level": "L1",
+      "pathGlobs": [
+        "/data/system/dropbox/**"
+      ],
+      "specificity": 30
+    },
+    {
+      "id": "sys.anr",
+      "label": "ANR 记录",
+      "level": "L1",
+      "pathGlobs": [
+        "/data/anr/**"
+      ],
+      "specificity": 30
+    },
+    {
+      "id": "sys.tombstone",
+      "label": "Native 崩溃转储",
+      "level": "L1",
+      "pathGlobs": [
+        "/data/tombstones/**"
+      ],
+      "specificity": 30
+    },
+    {
+      "id": "sys.log",
+      "label": "系统日志",
+      "level": "L1",
+      "pathGlobs": [
+        "/data/log/**"
+      ],
+      "specificity": 40
+    },
+    {
+      "id": "g.empty_dir",
+      "label": "空目录",
+      "level": "L1",
+      "isEmpty": true,
+      "specificity": 28,
+      "description": "实测 19,153 个空目录（排除 /data/app、/data/adb）；嵌套空目录会被去重成最外层"
+    },
+    {
+      "id": "g.local_tmp",
+      "label": "临时目录文件",
+      "level": "L2",
+      "pathGlobs": [
+        "/data/local/tmp/**"
+      ],
+      "specificity": 25
+    },
+    {
+      "id": "g.archive",
+      "label": "压缩包 / 镜像归档",
+      "level": "L3",
+      "extensions": [
+        "zip",
+        "7z",
+        "rar",
+        "tar",
+        "gz",
+        "xz",
+        "iso",
+        "img"
+      ],
+      "minSizeBytes": 52428800,
+      "specificity": 5
+    },
+    {
+      "id": "g.big_file",
+      "label": "超大陈旧文件",
+      "level": "L3",
+      "fileNamePatterns": [
+        "*"
+      ],
+      "minSizeBytes": 209715200,
+      "specificity": 0,
+      "description": "200MB 以上且 7 天没动过，默认不勾选，需解锁 L3"
+    },
+    {
+      "id": "g.download_archive",
+      "label": "下载 / 影片归档",
+      "level": "L3",
+      "pathGlobs": [
+        "/data/media/0/Download/**",
+        "/data/media/0/Movies/**"
+      ],
+      "minSizeBytes": 52428800,
+      "specificity": 5
+    },
+    {
+      "id": "pkg.xhs.rescache",
+      "label": "小红书资源缓存",
+      "level": "L1",
+      "specificity": 40,
+      "pathGlobs": [
+        "/data/media/0/Android/data/com.xingin.xhs/files/rescache/**",
+        "/data/media/0/Android/data/com.xingin.xhs/files/reactrescache/**",
+        "/data/media/0/Android/data/com.xingin.xhs/files/prefetchresource/**",
+        "/data/media/0/Android/data/com.xingin.xhs/files/map_vector/**",
+        "/data/media/0/Android/data/com.xingin.xhs/files/alpha/**"
+      ],
+      "description": "小红书 518MB 资源缓存，可重新下发"
+    },
+    {
+      "id": "g.app_log_dirs",
+      "label": "应用日志目录",
+      "level": "L2",
+      "specificity": 35,
+      "wholeDir": true,
+      "dirNames": [
+        "src_clog",
+        "TmLogs",
+        "src_log",
+        "logcache",
+        "ulog",
+        "hotfix_log",
+        "xlog",
+        "logs",
+        "log",
+        "Log",
+        "AMLog",
+        "msflogs",
+        "app_xylog_v2",
+        "crashsdk"
+      ],
+      "description": "应用/SDK 日志目录（整目录）：企业微信 src_clog/TmLogs 221MB、夸克 ulog 57MB、各包 logs/log/xlog/AMLog 等（已限定应用/系统缓存域，避免误伤用户同名目录）",
+      "pathGlobs": [
+        "/data/data/*/**",
+        "/data/user_de/*/**",
+        "/data/media/*/Android/**",
+        "/data/local/**",
+        "/data/media/*/Honor/**",
+        "/cache/**",
+        "/data/log/**"
+      ]
+    },
+    {
+      "id": "pkg.mt.mcp",
+      "label": "MT 编辑器会话缓存",
+      "level": "L2",
+      "specificity": 40,
+      "pathGlobs": [
+        "/data/media/0/Android/data/bin.mt.plus/files/mcp/*/cache/**",
+        "/data/media/0/Android/data/bin.mt.plus/files/mcp/*/edit_sessions/*/cache/**"
+      ],
+      "description": "MT 改造工作区的 cache 子目录。工作区本体（original.apk、entries/、edit_sessions/<id> 的用户改动）属于用户产物，不删。"
+    },
+    {
+      "id": "pkg.telegram.files",
+      "label": "Telegram 收到的文件（用户内容）",
+      "level": "L3",
+      "specificity": 30,
+      "pathGlobs": [
+        "/data/media/0/Android/data/org.telegram.plus/files/Telegram/**"
+      ],
+      "description": "files/Telegram 里是已下载的聊天媒体/文件，属于用户内容；可云端重下但要用户确认，故锁在 L3。"
+    },
+    {
+      "id": "pkg.honor.wallpaper_history",
+      "label": "壁纸编辑器历史/缩略图",
+      "level": "L2",
+      "specificity": 40,
+      "pathGlobs": [
+        "/data/media/0/Android/data/com.hihonor.wallpapereditor/files/ThemeHistory/**",
+        "/data/media/0/Android/data/com.hihonor.wallpapereditor/files/CurWidgetsBitmapTemp/**",
+        "/data/media/0/Android/data/com.hihonor.wallpapereditor/files/SpatialPhotoCache/**",
+        "/data/media/0/Android/data/com.hihonor.wallpapereditor/files/CloudTheme/**",
+        "/data/media/0/Android/data/com.hihonor.wallpapereditor/files/CloudWallpaper/**"
+      ],
+      "description": "主题历史预览 1.26GB + 图标缓存/云主题缓存，可重生成"
+    },
+    {
+      "id": "pkg.honor.thememanager.download",
+      "label": "主题商店已下载主题",
+      "level": "L3",
+      "specificity": 40,
+      "pathGlobs": [
+        "/data/media/0/Android/data/com.hihonor.android.thememanager/files/Download/**"
+      ],
+      "description": "主题商店下载包 4.72GB；删除后主题回落默认，需重新下载"
+    },
+    {
+      "id": "pkg.honor.wallpaper_themes",
+      "label": "壁纸编辑器已下载主题",
+      "level": "L3",
+      "specificity": 40,
+      "pathGlobs": [
+        "/data/media/0/Android/data/com.hihonor.wallpapereditor/files/themes/**"
+      ],
+      "description": "壁纸编辑器主题包 1.02GB；删除后需重新下载"
+    },
+    {
+      "id": "g.gallery_recycle",
+      "label": "相册回收站/缓存",
+      "level": "L3",
+      "specificity": 40,
+      "pathGlobs": [
+        "/data/media/0/Pictures/.Gallery2/**"
+      ],
+      "description": "荣耀相册回收站(recycle)+配置 250MB；清空后已删除的照片不可恢复"
+    },
+    {
+      "id": "g.xhs_saved",
+      "label": "小红书保存的图片/视频",
+      "level": "L3",
+      "specificity": 40,
+      "pathGlobs": [
+        "/data/media/0/Pictures/小红书/**",
+        "/data/media/0/Movies/小红书/**",
+        "/data/media/0/Pictures/B图/**"
+      ],
+      "description": "小红书保存的图片 30.3GB + 视频 4.9GB + B图 767MB；用户内容，删了要找原帖"
+    },
+    {
+      "id": "g.honor_theme_store",
+      "label": "主题商店缓存(/data/themes)",
+      "level": "L3",
+      "specificity": 40,
+      "pathGlobs": [
+        "/data/themes/**"
+      ],
+      "description": "系统主题缓存 334MB；可能含当前应用主题资源"
+    },
+    {
+      "id": "g.tbs_logs",
+      "label": "TBS 内核日志(tdata_v9)",
+      "level": "L2",
+      "specificity": 40,
+      "pathGlobs": [
+        "/data/media/0/Android/data/*/files/tdata_v9/**"
+      ],
+      "description": "腾讯浏览服务内核日志/崩溃转储：淘宝 21.4MB、菜鸟 5.2MB"
+    },
+    {
+      "id": "g.tlog_logs",
+      "label": "tlog 日志(tlog_v9)",
+      "level": "L2",
+      "specificity": 40,
+      "pathGlobs": [
+        "/data/media/0/Android/data/*/files/tlog_v9/**"
+      ],
+      "description": "阿里的 tlog 滑动日志目录"
+    },
+    {
+      "id": "g.nebula_download",
+      "label": "Nebula 离线资源包",
+      "level": "L3",
+      "specificity": 40,
+      "pathGlobs": [
+        "/data/media/0/Android/data/*/files/nebulaDownload/**"
+      ],
+      "description": "银行类 App 的 Nebula 离线资源：光大 88MB、浦发 15.9MB，删了重下"
+    },
+    {
+      "id": "g.sdk_apollo",
+      "label": "阿里 Apollo 动态框架缓存",
+      "level": "L1",
+      "specificity": 40,
+      "wholeDir": true,
+      "dirNames": [
+        ".apolloCache"
+      ],
+      "description": "阿里的 Apollo 动态化框架预置缓存（夸克 323MB，79 文件）；任何接入 Apollo 的 App 都会有此目录"
+    },
+    {
+      "id": "g.sdk_ad_cache",
+      "label": "广告 SDK 素材缓存",
+      "level": "L1",
+      "specificity": 40,
+      "wholeDir": true,
+      "dirNames": [
+        "GDTDOWNLOAD",
+        "UnityAdsCache",
+        "tad_cache",
+        "qad_cache",
+        "app_sslcache",
+        "video_front_ad_caches",
+        "default_ad_caches",
+        "image_manager_disk_cache",
+        "imageloader",
+        "http_cache",
+        "glide",
+        "splashAds",
+        "skyline_splash_cache"
+      ],
+      "description": "华为广告/聚合广告 SDK 素材（sdm_*=华为，lmb_*=联盟）：55.6MB，删了下次启动重下"
+    },
+    {
+      "id": "g.sdk_web_preload",
+      "label": "H5 预加载缓存",
+      "level": "L2",
+      "specificity": 40,
+      "wholeDir": true,
+      "dirNames": [
+        "web_preload_image",
+        "preload",
+        "preload-fmp4"
+      ],
+      "description": "WebView 预加载图片/视频：web_preload_image 127.8MB 等，删了访问时重新拉"
+    },
+    {
+      "id": "g.sdk_sogou",
+      "label": "搜狗输入法输入图/词库目录",
+      "level": "L2",
+      "specificity": 38,
+      "wholeDir": true,
+      "dirNames": [
+        "sogou"
+      ],
+      "description": "搜狗输入法 files/sogou（表情/字体/皮肤/音效，343MB，可重新下载）。"
+    },
+    {
+      "id": "g.wx_miniapp",
+      "label": "微信小程序运行缓存",
+      "level": "L2",
+      "specificity": 40,
+      "pathGlobs": [
+        "/data/media/0/Android/data/com.tencent.mm/files/wxminiapp/**"
+      ],
+      "description": "微信小程序包与运行缓存 200.4MB；下次进入小程序自动重下"
+    },
+    {
+      "id": "sys.dalvik_cache",
+      "label": "系统编译缓存 (ART)",
+      "level": "L3",
+      "pathGlobs": [
+        "/data/dalvik-cache/**"
+      ],
+      "specificity": 60,
+      "description": "ART 编译产物；删除后系统自动重编译，代价是首次启动变慢。实测 366MB。"
+    },
+    {
+      "id": "sys.blobstore",
+      "label": "系统备份数据 (blobstore)",
+      "level": "L3",
+      "pathGlobs": [
+        "/data/system/blobstore/blobs/**"
+      ],
+      "specificity": 60,
+      "description": "系统备份/恢复的 blob 存储；实测 88 个 blob / 615MB，索引引用全是抖音。删除后该应用的备份链失效。"
+    },
+    {
+      "id": "sys.pkg_cache",
+      "label": "应用图标缓存",
+      "level": "L2",
+      "pathGlobs": [
+        "/data/system/package_cache/**"
+      ],
+      "specificity": 45,
+      "description": "PackageManager 图标/资源缓存，可再生。实测 35MB。"
+    },
+    {
+      "id": "sys.telemetry",
+      "label": "系统统计/诊断文件",
+      "level": "L2",
+      "pathGlobs": [
+        "/data/system/iaware/**",
+        "/data/system/hiview/**",
+        "/data/system/behaviorrecord/**",
+        "/data/system/battery-history/**",
+        "/data/system/graphicsstats/**",
+        "/data/system/procstats/**",
+        "/data/system/batterystats.bin",
+        "/data/system/batterystats-checkin.bin"
+      ],
+      "specificity": 40,
+      "description": "系统统计与诊断上报文件（跨天可丢）。实测合计约 45MB，hiview 自 2026-10-11 未更新。"
+    },
+    {
+      "id": "sys.vendor_log",
+      "label": "vendor 日志",
+      "level": "L2",
+      "pathGlobs": [
+        "/data/vendor/log/**"
+      ],
+      "specificity": 40,
+      "description": "厂商分区滚动日志。实测 6.7MB。"
+    },
+    {
+      "id": "shell.dev_cache",
+      "label": "Termux 环境缓存/临时",
+      "level": "L3",
+      "pathGlobs": [
+        "/data/data/com.dsharnessmobile.shell/files/usr/var/cache/**",
+        "/data/data/com.dsharnessmobile.shell/files/usr/tmp/**"
+      ],
+      "specificity": 55,
+      "description": "本机 Termux 环境的 apt 缓存与临时目录（实测 var/cache 449MB、usr/tmp 829MB）；属用户环境数据，需手动解锁。"
+    },
+    {
+      "id": "shell.dev_archive",
+      "label": "Termux 环境下载件",
+      "level": "L3",
+      "pathGlobs": [
+        "/data/data/com.dsharnessmobile.shell/files/home/*.zip",
+        "/data/data/com.dsharnessmobile.shell/files/home/*.deb"
+      ],
+      "specificity": 55,
+      "description": "开发环境里下载的安装包（gradle-9.7.1-bin.zip 148MB、rust deb 125MB 等），已解压/安装的可删。"
+    },
+    {
+      "id": "g.mini_game_cache",
+      "label": "小程序/小游戏缓存",
+      "level": "L2",
+      "pathGlobs": [
+        "/data/media/0/Android/data/com.tencent.mobileqq/Tencent/mini/files/**",
+        "/data/media/0/Android/data/*/MicroMsg/wxanewfiles/*/__GAME_FILE_CACHE/**",
+        "/data/media/0/Android/data/*/Tencent/wxminiapp/**"
+      ],
+      "specificity": 35,
+      "description": "QQ/微信小游戏与小程序运行缓存（gamecaches、__GAME_FILE_CACHE），可重新下载。实测 274MB + 115MB。"
+    },
+    {
+      "id": "g.dev_build_cache",
+      "label": "构建缓存 (gradle/apktool)",
+      "level": "L3",
+      "pathGlobs": [
+        "/data/media/0/project/*/tools/gradle-home/caches/**",
+        "/data/media/0/project/*/tools/gradle-home/wrapper/dists/**",
+        "/data/media/0/project/*/.buildtmp/**",
+        "/data/media/0/project/*/*/build/**",
+        "/data/media/0/project/*/*/*/build/**"
+      ],
+      "specificity": 55,
+      "description": "本机开发目录的 Gradle 缓存/构建产物（gradle-home 7.2GB、.buildtmp 2.1GB 等），可重新构建生成；属用户工程，需手动解锁。"
+    },
+    {
+      "id": "pkg.honor.wallpaper_icon_cache",
+      "label": "壁纸主题图标缓存",
+      "level": "L1",
+      "packages": [
+        "com.hihonor.wallpapereditor"
+      ],
+      "pathGlobs": [
+        "/data/media/0/Android/data/com.hihonor.wallpapereditor/files/themes/*/icons_cache/**",
+        "/data/media/0/Android/data/com.hihonor.wallpapereditor/files/themes_icons_cache/**"
+      ],
+      "specificity": 60,
+      "description": "壁纸编辑器为每个 .hwt 主题解出的图标缓存（不是主题本体），删后可重建。实测 98MB。"
+    },
+    {
+      "id": "pkg.honor.mediamaterial",
+      "label": "图库素材包",
+      "level": "L3",
+      "packages": [
+        "com.hihonor.mediamaterial"
+      ],
+      "pathGlobs": [
+        "/data/media/0/Android/data/com.hihonor.mediamaterial/files/materials/**"
+      ],
+      "specificity": 60,
+      "description": "图库/AI 编辑的内置素材包，可重新下载。实测 203MB。"
+    },
+    {
+      "id": "pkg.microsoft.emmx.downloads",
+      "label": "Edge 下载文件",
+      "level": "L3",
+      "packages": [
+        "com.microsoft.emmx"
+      ],
+      "pathGlobs": [
+        "/data/media/0/Android/data/com.microsoft.emmx/files/Download/**"
+      ],
+      "specificity": 60,
+      "description": "Edge 浏览器下载目录，用户下载内容，需确认。实测 152MB。"
+    },
+    {
+      "id": "g.transfer_cache",
+      "label": "文件传输缓存",
+      "level": "L2",
+      "wholeDir": true,
+      "dirNames": [
+        "filecache"
+      ],
+      "specificity": 30,
+      "description": "应用内文件传输落盘缓存（实测企业微信 filecache 111MB，含历史安装包），可重新接收。"
+    },
+    {
+      "id": "g.user_media_l3",
+      "label": "相机/截图",
+      "level": "L3",
+      "pathGlobs": [
+        "/data/media/0/DCIM/Camera/**",
+        "/data/media/0/Pictures/Screenshots/**",
+        "/data/media/0/Pictures/WeiXin/**"
+      ],
+      "specificity": 10,
+      "description": "用户拍摄与截图（实测 247MB + 148MB）。不是垃圾，但属「用户内容」，需手动解锁才清。"
+    },
+    {
+      "id": "g.installer_updates",
+      "label": "应用更新包缓存",
+      "level": "L2",
+      "pathGlobs": [
+        "/data/media/0/Documents/dshdata/updates/**",
+        "/data/media/0/Android/data/*/files/*.apk"
+      ],
+      "specificity": 25,
+      "description": "应用自己下载落盘的更新包（实测 DSH 166MB、京东 78MB），装完即废。"
+    },
+    {
+      "id": "g.qq_code_cache",
+      "label": "QQ 分包热修缓存",
+      "level": "L2",
+      "pathGlobs": [
+        "/data/media/0/Android/data/com.tencent.mobileqq/files/check_unused_code/**"
+      ],
+      "specificity": 40,
+      "description": "QQ 的 dex 分包/热修校验产物（实测 23MB），按版本目录堆积，可重新拉取。"
+    },
+    {
+      "id": "g.log_files",
+      "label": "日志文件（全量）",
+      "level": "L2",
+      "extensions": [
+        "log",
+        "alog",
+        "xlog",
+        "ulog"
+      ],
+      "specificity": 26,
+      "description": "全盘 .log/.alog/.xlog/.ulog：实测 2,008 个 .log 12.09GB、159 个 xlog 116MB、19 个 ulog 55MB。日志永远可丢，1 天后即列。"
+    },
+    {
+      "id": "g.tmp_files",
+      "label": "临时/下载中间文件",
+      "level": "L2",
+      "extensions": [
+        "tmp",
+        "temp",
+        "tmpfile",
+        "part",
+        "partial",
+        "crdownload",
+        "download",
+        "downloading",
+        "swp",
+        "swo",
+        "bak",
+        "old",
+        "orig",
+        "rej"
+      ],
+      "specificity": 24,
+      "description": "临时文件：仅限 app 数据目录与 /data/local/tmp（不碰用户媒体/文档）。",
+      "pathGlobs": [
+        "/data/local/tmp/**",
+        "/data/data/**",
+        "/data/media/0/Android/data/**"
+      ]
+    },
+    {
+      "id": "g.crash_dump",
+      "label": "崩溃转储 / 采样",
+      "level": "L2",
+      "extensions": [
+        "dmp",
+        "hprof",
+        "stacktrace",
+        "dump",
+        "crash",
+        "sdmp"
+      ],
+      "specificity": 24,
+      "description": "崩溃转储与堆采样（java hprof / native dmp / 各厂 stacktrace），只对开发者有用。"
+    },
+    {
+      "id": "g.junk_names",
+      "label": "垃圾文件名模式",
+      "level": "L2",
+      "fileNamePatterns": [
+        "~$*",
+        "~WRL*",
+        "*.log.[0-9]*",
+        "*.log.gz",
+        "*.log.bak",
+        "*.log.old",
+        "*.log.zip",
+        "Thumbs.db",
+        "thumbs.db",
+        "desktop.ini",
+        ".DS_Store",
+        "core.[0-9]*",
+        "*.tmp.[0-9A-Za-z]*"
+      ],
+      "specificity": 23,
+      "description": "扩展名通道抓不到的：Office 锁文件 ~$、日志轮转 .log.1/.log.gz、缩略图库 Thumbs.db、macOS 残留 .DS_Store、core dump、随机 tmp 后缀。实测日志轮转 337 个。"
+    },
+    {
+      "id": "pkg.bilibili.ad_log",
+      "label": "B站 广告下发日志",
+      "level": "L2",
+      "packages": [
+        "tv.danmaku.bili"
+      ],
+      "pathGlobs": [
+        "/data/media/0/Android/data/tv.danmaku.bili/files/bili_ad_jsons.log",
+        "/data/media/0/Android/data/tv.danmaku.bili/files/ad/**"
+      ],
+      "specificity": 62,
+      "description": "广告 SDK 的 json 下发流水，只增不滚。实测单文件 41.6MB（43,584,225 B，2026-11-08），占 B站 全部数据 76%。"
+    },
+    {
+      "id": "pkg.bilibili.player_json",
+      "label": "B站 播放器进度条缓存",
+      "level": "L1",
+      "packages": [
+        "tv.danmaku.bili"
+      ],
+      "pathGlobs": [
+        "/data/media/0/Android/data/tv.danmaku.bili/files/player/*.json",
+        "/data/media/0/Android/data/tv.danmaku.bili/files/story/*.json",
+        "/data/media/0/Android/data/tv.danmaku.bili/files/inline/*.json"
+      ],
+      "specificity": 61,
+      "description": "seek bar（进度条缩略图/章节）按视频 id 缓存，随版本失效，不删会无限堆。实测 316KB / 4 个 player json。"
+    },
+    {
+      "id": "pkg.bilibili.telemetry",
+      "label": "B站 心跳上报缓存",
+      "level": "L1",
+      "packages": [
+        "tv.danmaku.bili"
+      ],
+      "pathGlobs": [
+        "/data/media/0/Android/data/tv.danmaku.bili/files/heartbeat_report/**"
+      ],
+      "specificity": 61,
+      "description": "播放心跳上报的待发队列，成功上报即废；卡住时会一直堆。"
+    },
+    {
+      "id": "pkg.bilibili.update",
+      "label": "B站 热修/升级包",
+      "level": "L2",
+      "packages": [
+        "tv.danmaku.bili"
+      ],
+      "pathGlobs": [
+        "/data/media/0/Android/data/tv.danmaku.bili/files/update/**",
+        "/data/media/0/Android/data/tv.danmaku.bili/files/bsdiff/**",
+        "/data/media/0/Android/data/tv.danmaku.bili/files/hotfix/**"
+      ],
+      "specificity": 61,
+      "description": "增量热修与升级残留（.zip/.so/.jar），装完即废；实测本机 update/ 为空。"
+    },
+    {
+      "id": "pkg.bilibili.game_cache",
+      "label": "B站 小游戏资源",
+      "level": "L2",
+      "packages": [
+        "tv.danmaku.bili"
+      ],
+      "pathGlobs": [
+        "/data/media/0/Android/data/tv.danmaku.bili/files/game/**"
+      ],
+      "specificity": 61,
+      "description": "B站内置小游戏下载的资源包，卸载小游戏后残留。"
+    },
+    {
+      "id": "pkg.bilibili.offline",
+      "label": "B站 离线视频缓存",
+      "level": "L3",
+      "packages": [
+        "tv.danmaku.bili"
+      ],
+      "pathGlobs": [
+        "/data/media/0/Android/data/tv.danmaku.bili/download/**",
+        "/data/media/0/Android/data/tv.danmaku.bili/files/download/**"
+      ],
+      "specificity": 61,
+      "description": "离线缓存视频（avc/flv/m4s + danmaku），每个几百 MB 到 GB 级。本机 download/ 为空=没下过离线缓存，所以总量才 55MB。"
+    },
+    {
+      "id": "pkg.bilibili.webview",
+      "label": "B站 WebView/广告缓存",
+      "level": "L1",
+      "packages": [
+        "tv.danmaku.bili"
+      ],
+      "pathGlobs": [
+        "/data/media/0/Android/data/tv.danmaku.bili/cache/**"
+      ],
+      "specificity": 61,
+      "description": "图片管道 ImagePipeLine（实测 500 文件 11.7MB）、SmallImagePipeLine、WebView 缓存；已由 g.cache 通用规则覆盖，本条只是让 B站 规则自解释。"
+    },
+    {
+      "id": "pkg.alipay.emoji_cache",
+      "label": "支付宝 表情包缓存",
+      "level": "L1",
+      "packages": [
+        "com.eg.android.AlipayGphone"
+      ],
+      "pathGlobs": [
+        "/data/media/0/Android/data/com.eg.android.AlipayGphone/files/emojiFiles/**"
+      ],
+      "specificity": 62,
+      "description": "聊天/动态表情包下载缓存（emotion 289 文件 86.1MB + emoji 846 文件 0.5MB），按需重下。"
+    },
+    {
+      "id": "pkg.alipay.sandbox",
+      "label": "支付宝 小程序沙箱",
+      "level": "L2",
+      "packages": [
+        "com.eg.android.AlipayGphone"
+      ],
+      "pathGlobs": [
+        "/data/media/0/Android/data/com.eg.android.AlipayGphone/files/Sandbox/**"
+      ],
+      "specificity": 61,
+      "description": "小程序/生活号沙箱 B_<hash> 目录（实测 4 个 24.1MB），删后下次进入对应小程序重下载，不影响主功能。"
+    },
+    {
+      "id": "pkg.alipay.models",
+      "label": "支付宝 端侧模型与字体",
+      "level": "L2",
+      "packages": [
+        "com.eg.android.AlipayGphone"
+      ],
+      "pathGlobs": [
+        "/data/media/0/Android/data/com.eg.android.AlipayGphone/files/FusionScan/**",
+        "/data/media/0/Android/data/com.eg.android.AlipayGphone/files/touchXNNModel/**",
+        "/data/media/0/Android/data/com.eg.android.AlipayGphone/files/peng_xnn_model/**",
+        "/data/media/0/Android/data/com.eg.android.AlipayGphone/files/model/**",
+        "/data/media/0/Android/data/com.eg.android.AlipayGphone/files/EmeraldEyesAssets/**"
+      ],
+      "specificity": 61,
+      "description": "扫码/触感端侧模型与表情字体（xnn/模型/字体共 9.1MB），可下发的 hot 资源，删后按需重下。"
+    },
+    {
+      "id": "pkg.jd.upgrade_apk",
+      "label": "京东 升级安装包",
+      "level": "L2",
+      "packages": [
+        "com.jingdong.app.mall"
+      ],
+      "pathGlobs": [
+        "/data/media/0/Android/data/com.jingdong.app.mall/files/*.apk"
+      ],
+      "specificity": 62,
+      "description": "应用内下载的整包升级 APK（实测 jingdong_16.2.25.apk 78.6MB），装完即废。"
+    },
+    {
+      "id": "pkg.jd.glasses_3d",
+      "label": "京东 AR 眼镜 3D 模型",
+      "level": "L2",
+      "packages": [
+        "com.jingdong.app.mall"
+      ],
+      "pathGlobs": [
+        "/data/media/0/Android/data/com.jingdong.app.mall/files/glasses3DDir/**"
+      ],
+      "specificity": 61,
+      "description": "AR 试戴 3D 模型缓存（实测 22.6MB / 多 hash 目录），按需重下。"
+    },
+    {
+      "id": "g.sdk_amap_data",
+      "label": "高德 SDK 离线地图数据",
+      "level": "L2",
+      "pathGlobs": [
+        "/data/media/0/Android/data/*/files/amap/**",
+        "/data/media/0/Android/data/*/files/amapcn/**",
+        "/data/media/0/Android/data/*/files/babel_amapcn/**"
+      ],
+      "specificity": 28,
+      "description": "应用内嵌高德 SDK 按需下载的离线地图/3D 资源（菜鸟 83.5MB、淘宝 10.4MB），删后再次使用定位/地图时重下。"
+    },
+    {
+      "id": "g.sdk_sandbox",
+      "label": "小程序/生活号沙箱",
+      "level": "L3",
+      "wholeDir": true,
+      "dirNames": [
+        "Sandbox"
+      ],
+      "specificity": 25,
+      "description": "Sandbox 安全沙箱（支付宝/券商）。虽多为临时件，但可能含会话/安全数据，锁 L3。"
+    },
+    {
+      "id": "g.sdcard_zero_file",
+      "label": "0 字节文件（/sdcard）",
+      "level": "L2",
+      "pathGlobs": [
+        "/data/media/0/**"
+      ],
+      "emptyFile": true,
+      "specificity": 36,
+      "enabled": true,
+      "description": "sdcard 上 0 字节的残留文件（.bin/.properties/finish-profile/.deleted 等标记与占位）；.nomedia 这类有语义的空标记由 keep 排除。"
+    },
+    {
+      "id": "g.sdcard_hidden",
+      "label": ". 开头的目录/文件（/sdcard）",
+      "level": "L3",
+      "pathGlobs": [
+        "/data/media/0/**"
+      ],
+      "hiddenName": true,
+      "specificity": 5,
+      "enabled": true,
+      "description": "非系统生成的隐藏项：系统已知的 .thumbnails/.photoShare/.transforms/.Gallery2 由各自 L1/L3 规则优先命中；.nomedia、.trashed-*、project 目录 keep 排除。"
+    },
+    {
+      "id": "sys.adb_logs",
+      "label": "KernelSU/LSPosed 日志",
+      "level": "L1",
+      "pathGlobs": [
+        "/data/adb/*/log/**",
+        "/data/adb/*/log.old/**",
+        "/data/adb/*/logs/**",
+        "/data/adb/modules/*/log/**"
+      ],
+      "specificity": 50,
+      "enabled": true,
+      "description": "root 框架自身的滚动日志（ksu/log 76MB、lspd/log+log.old、模块 log）。保留 modules 本体、ksu/bin、lspd/config。"
+    },
+    {
+      "id": "sys.adb_tmp",
+      "label": "/data/adb 临时文件",
+      "level": "L2",
+      "pathGlobs": [
+        "/data/adb/tmp/**",
+        "/data/adb/*/tmp/**",
+        "/data/adb/*/temp/**",
+        "/data/adb/*/cache/**"
+      ],
+      "specificity": 46,
+      "enabled": true,
+      "description": "/data/adb 下各模块的临时/缓存目录。删除后模块按需重建。"
+    },
+    {
+      "id": "pkg.sogou.learning",
+      "label": "搜狗输入法输入学习数据",
+      "level": "L3",
+      "specificity": 30,
+      "wholeDir": true,
+      "dirNames": [
+        "GInputGraph"
+      ],
+      "description": "GInputGraph（101MB）是输入行为学习数据，删了会丢词频/联想习惯，锁 L3 由用户决定。"
+    },
+    {
+      "id": "sys.ota_leftover",
+      "label": "系统升级残留",
+      "level": "L2",
+      "specificity": 50,
+      "enabled": true,
+      "pathGlobs": [
+        "/cache/recovery/**",
+        "/cache/fotapkg/**",
+        "/cache/**/*.zip",
+        "/data/ota_package/**",
+        "/data/ota/**"
+      ],
+      "description": "OTA 包与升级日志：AOSP 明确这些是临时文件，升级完成后即可丢。"
+    },
+    {
+      "id": "sys.apex_residue",
+      "label": "APEX 安装残留",
+      "level": "L2",
+      "specificity": 48,
+      "enabled": true,
+      "pathGlobs": [
+        "/data/apex/sessions/**",
+        "/data/apex/decompressed/**",
+        "/data/apex/ota_reserved/**"
+      ],
+      "description": "APEX 安装会话/解压镜像/预留空间；apexd 升级后会回收，残留即为冗余。"
+    },
+    {
+      "id": "sys.resource_cache",
+      "label": "RRO 资源缓存",
+      "level": "L2",
+      "specificity": 45,
+      "enabled": true,
+      "pathGlobs": [
+        "/data/resource-cache/**"
+      ],
+      "description": "RRO 叠层 idmap，按构建指纹重建；删除只影响首启速度。"
+    },
+    {
+      "id": "sys.art_profiles",
+      "label": "ART 编译配置",
+      "level": "L2",
+      "specificity": 45,
+      "enabled": true,
+      "pathGlobs": [
+        "/data/misc/profiles/**",
+        "/data/misc/apexdata/com.android.art/**"
+      ],
+      "description": "JIT/启动 profile 与 ART apoex 编译产物，可重建（冷启动变慢）。"
+    },
+    {
+      "id": "sys.perfetto",
+      "label": "Perfetto 追踪",
+      "level": "L1",
+      "specificity": 50,
+      "enabled": true,
+      "pathGlobs": [
+        "/data/misc/perfetto-traces/**",
+        "/data/misc/perfetto-configs/**"
+      ],
+      "description": "Perfetto/Systrace 落盘 trace，诊断产物，删了不影响系统。"
+    },
+    {
+      "id": "sys.preload",
+      "label": "预装 APK 缓存",
+      "level": "L2",
+      "specificity": 45,
+      "enabled": true,
+      "pathGlobs": [
+        "/data/preloads/file_cache/**"
+      ],
+      "description": "出厂预装 APK 缓存，AOSP 说明空间不足可删。"
+    },
+    {
+      "id": "sys.bugreport",
+      "label": "历史 bugreport",
+      "level": "L1",
+      "specificity": 50,
+      "enabled": true,
+      "pathGlobs": [
+        "/data/local/tmp/bugreport-*.zip",
+        "/data/media/0/**/bugreport-*.zip"
+      ],
+      "description": "bugreport 压缩包，诊断用，生成后即是历史。"
+    },
+    {
+      "id": "sys.usagestats",
+      "label": "使用统计",
+      "level": "L2",
+      "specificity": 40,
+      "enabled": true,
+      "pathGlobs": [
+        "/data/system/usagestats/**"
+      ],
+      "description": "系统使用统计数据库，PMS 会重建；清掉只丢历史使用时长。"
+    },
+    {
+      "id": "pkg.wechat.micromsg",
+      "label": "微信日志与缓存目录",
+      "level": "L1",
+      "enabled": true,
+      "packages": [
+        "com.tencent.mm"
+      ],
+      "specificity": 58,
+      "pathGlobs": [
+        "/data/media/0/Android/data/com.tencent.mm/MicroMsg/xlog/**",
+        "/data/media/0/Android/data/com.tencent.mm/MicroMsg/wxacache/**",
+        "/data/media/0/Android/data/com.tencent.mm/cache/wxacache/**",
+        "/data/media/0/Android/data/com.tencent.mm/cache/videocache/**"
+      ],
+      "description": "MicroMsg 下日志与缓存目录，删了会重下；不含聊天媒体"
+    },
+    {
+      "id": "pkg.wechat.wxafiles",
+      "label": "微信小程序文件缓存",
+      "level": "L2",
+      "enabled": true,
+      "packages": [
+        "com.tencent.mm"
+      ],
+      "specificity": 52,
+      "pathGlobs": [
+        "/data/media/0/Android/data/com.tencent.mm/MicroMsg/wxafiles/**",
+        "/data/media/0/Android/data/com.tencent.mm/MicroMsg/wxanewfiles/**"
+      ],
+      "description": "小程序运行期文件与分包，删了下次打开重下"
+    },
+    {
+      "id": "pkg.wechat.appbrand_pkg",
+      "label": "微信小程序代码包（历史版本）",
+      "level": "L3",
+      "enabled": true,
+      "packages": [
+        "com.tencent.mm"
+      ],
+      "specificity": 58,
+      "pathGlobs": [
+        "/data/media/0/Android/data/com.tencent.mm/MicroMsg/*/appbrand/pkg/**",
+        "/data/media/0/Android/data/com.tencent.mm/MicroMsg/*/appbrand/**/LocalCache/**",
+        "/data/data/com.tencent.mm/MicroMsg/*/appbrand/pkg/**"
+      ],
+      "description": "wxpkg 代码包与预渲染资源；保留当前 active 版本由微信自己重下，故放 L3"
+    },
+    {
+      "id": "pkg.edge.temp_download",
+      "label": "Edge 临时下载文件",
+      "level": "L2",
+      "enabled": true,
+      "packages": [
+        "com.microsoft.emmx"
+      ],
+      "specificity": 60,
+      "pathGlobs": [
+        "/data/media/0/Android/data/com.microsoft.emmx/files/Download/.com.microsoft.Edge.*"
+      ],
+      "description": "浏览器写下载用的隐藏临时文件，正常退出会清，异常残留"
+    },
+    {
+      "id": "g.storage_root_junk",
+      "label": "共享存储顶层残留",
+      "level": "L2",
+      "enabled": true,
+      "specificity": 30,
+      "pathGlobs": [
+        "/data/media/*/.LOGSAVE*",
+        "/data/media/*/rk_logs/**",
+        "/data/media/*/.OTA/**",
+        "/data/media/*/LOST.DIR/**",
+        "/data/media/*/offlinefiles/**",
+        "/data/media/*/.thumbdata*"
+      ],
+      "description": "OEM/系统在共享存储顶层的日志、OTA 包、缩略图缓存等"
+    },
+    {
+      "id": "g.app_dot_files",
+      "label": "应用 files 下的隐藏文件",
+      "level": "L3",
+      "enabled": true,
+      "specificity": 20,
+      "hiddenName": true,
+      "pathGlobs": [
+        "/data/media/*/Android/data/*/files/**",
+        "/data/data/*/files/**"
+      ],
+      "description": "SDK 写的 .xxx 标记/临时文件；可能夹带用户草稿，L3"
+    },
+    {
+      "id": "g.sdk_pangle",
+      "label": "穿山甲/字节广告缓存",
+      "level": "L1",
+      "enabled": true,
+      "specificity": 42,
+      "wholeDir": true,
+      "dirNames": [
+        "pangle_com.byted.pangle",
+        "tt_ad",
+        "tt_tmpl_pkg",
+        "TTCache",
+        "splash_ad_cache",
+        "splash_image",
+        "splash_video_cache",
+        "pangle_p",
+        "app_tt_pangle_bykv_file"
+      ],
+      "pathGlobs": [],
+      "description": "穿山甲广告 SDK 缓存/素材（按目录名，任意宿主任意深度）"
+    },
+    {
+      "id": "g.sdk_pangle_cached",
+      "label": "穿山甲广告缓存（通配目录）",
+      "level": "L1",
+      "pathGlobs": [
+        "/data/**/app_tt*/**",
+        "/data/**/cache/reward_video_cache_*/**",
+        "/data/**/files/splash_res_caches/**"
+      ],
+      "specificity": 41,
+      "description": "穿山甲按宿主随机后缀命名的缓存目录（app_tt<随机>、reward_video_cache_<id>）"
+    },
+    {
+      "id": "g.sdk_umeng",
+      "label": "友盟/统计 SDK 缓存",
+      "level": "L1",
+      "enabled": true,
+      "specificity": 40,
+      "wholeDir": true,
+      "dirNames": [
+        "umeng",
+        "growingio",
+        "hiido_statis"
+      ],
+      "pathGlobs": [],
+      "description": "行为/性能/崩溃统计临时数据，删了只丢未上报的诊断数据"
+    },
+    {
+      "id": "g.sdk_umeng_cached",
+      "label": "友盟/统计 SDK 缓存（通配目录）",
+      "level": "L1",
+      "pathGlobs": [
+        "/data/media/*/umeng_cache/**",
+        "/data/**/files/umeng*/**",
+        "/data/**/cache/umeng*/**"
+      ],
+      "specificity": 39,
+      "description": "友盟缓存目录带随机后缀（umeng_cache、files/umeng<id>）"
+    },
+    {
+      "id": "g.tbs_temp",
+      "label": "X5 内核文档预览临时目录",
+      "level": "L1",
+      "enabled": true,
+      "specificity": 44,
+      "wholeDir": true,
+      "dirNames": [
+        "TbsReaderTemp"
+      ],
+      "pathGlobs": [],
+      "description": "TBS 文档预览解压临时文件，纯垃圾；x5.tbs 内核本体与 core_share 不动"
+    },
+    {
+      "id": "g.webview_disk_cache",
+      "label": "内置 WebView 磁盘缓存",
+      "level": "L1",
+      "enabled": true,
+      "specificity": 44,
+      "pathGlobs": [
+        "/data/**/app_webview*/Cache/**",
+        "/data/**/app_webview*/HTTP Cache/**",
+        "/data/**/app_webview*/Cache_Data/**",
+        "/data/**/app_webview*/Code Cache/**",
+        "/data/**/app_webview*/GPUCache/**",
+        "/data/**/app_webview*/Service Worker/ScriptCache/**",
+        "/data/**/app_webview*/**/Cache/**",
+        "/data/**/app_webview*/**/HTTP Cache/**",
+        "/data/**/app_webview*/**/Cache_Data/**",
+        "/data/**/app_webview*/**/Code Cache/**",
+        "/data/**/app_webview*/**/GPUCache/**",
+        "/data/**/app_webview*/**/Service Worker/ScriptCache/**",
+        "/data/**/app_webview_*/Cache/**"
+      ],
+      "description": "只清 WebView 的 HTTP/资源缓存（Cache/HTTP Cache/Cache_Data/Code Cache/GPUCache/ScriptCache）；Cookies/Local Storage/IndexedDB/Databases/Service Worker 注册数据不动"
+    },
+    {
+      "id": "g.aweme_cache",
+      "label": "抖音推荐流分片缓存",
+      "level": "L1",
+      "enabled": true,
+      "specificity": 46,
+      "wholeDir": true,
+      "dirNames": [
+        "aweme_cache"
+      ],
+      "description": "files/aweme_cache 多层嵌套，常规清理扫不到"
+    },
+    {
+      "id": "g.hidden_ad_cache",
+      "label": "点开头广告缓存目录",
+      "level": "L2",
+      "enabled": true,
+      "specificity": 38,
+      "wholeDir": true,
+      "dirNames": [
+        ".weibo_ad_universal_cache",
+        ".weiboadcache",
+        ".weibo_refreshad_cache",
+        ".splash",
+        ".paho_debug"
+      ],
+      "description": "广告缓存爱用 . 前缀躲媒体扫描；.nomedia 是控制文件，已进 keep"
+    },
+    {
+      "id": "g.tbs_kernel",
+      "label": "X5/TBS 内核本体",
+      "level": "L3",
+      "enabled": true,
+      "specificity": 50,
+      "wholeDir": true,
+      "dirNames": [
+        "app_tbs",
+        "app_tbs_64",
+        "app_tbs_4"
+      ],
+      "description": "内核可在下次启动重下数百 MB，代价大；默认不勾，需人工确认"
+    },
+    {
+      "id": "g.apk_download_leftover",
+      "label": "下载目录里的安装包",
+      "level": "L2",
+      "enabled": true,
+      "specificity": 36,
+      "extensions": [
+        "apk"
+      ],
+      "pathGlobs": [
+        "/data/media/*/Download/**",
+        "/data/media/*/Documents/**",
+        "/data/local/tmp/**",
+        "/data/dev/**",
+        "/cache/**"
+      ],
+      "description": "用户/系统下载后留在公共目录的安装包；装过的版本装完即可删"
+    },
+    {
+      "id": "g.apk_app_private",
+      "label": "应用私有目录里的安装包副本",
+      "level": "L3",
+      "enabled": true,
+      "specificity": 34,
+      "extensions": [
+        "apk"
+      ],
+      "pathGlobs": [
+        "/data/data/*/files/**",
+        "/data/media/*/Android/data/*/files/**"
+      ],
+      "description": "App 自己留的安装包/插件包/游戏包副本（B站游戏 768MB、MT original.apk、企业微信收到的包）；可能有用户还在用的，L3 人工确认"
+    },
+    {
+      "id": "g.txn_residue",
+      "label": "未提交的安装会话残留",
+      "level": "L2",
+      "enabled": true,
+      "specificity": 56,
+      "pathGlobs": [
+        "/data/app/vmdl*",
+        "/data/app/vmdl*/**"
+      ],
+      "description": "PackageInstaller 的 /data/app/vmdl<session>.tmp：安装失败或被放弃后留下的完整 base.apk（实测本机 1 个 3.4KB 空壳，案例里见过 92MB×4 次重试）。它是 /data/app 保护区的唯一 ALLOW 例外。"
+    },
+    {
+      "id": "g.txn_files",
+      "label": "半截下载/写盘临时文件",
+      "level": "L2",
+      "enabled": true,
+      "specificity": 34,
+      "fileNamePatterns": [
+        "*.tmp",
+        "*.part",
+        "*.crdownload",
+        "*.partial",
+        "*~"
+      ],
+      "description": "下载器/编辑器未完成或崩溃留下的中间文件；事务未提交即无主，删了不会影响已完成的数据。"
+    },
+    {
+      "id": "g.sqlite_journal_residue",
+      "label": "SQLite 回滚日志残留",
+      "level": "L3",
+      "enabled": true,
+      "specificity": 16,
+      "fileNamePatterns": [
+        "*-journal",
+        "*.db-journal"
+      ],
+      "description": "带 -journal 的是崩溃残留的 rollback journal，可删；-wal/-shm 是活库的写前日志，删了会损坏数据库，故不收。databases/ 目录受保护区短路，本规则只覆盖它们之外的库。"
+    },
+    {
+      "id": "g.miniapp_cache",
+      "label": "小程序容器缓存",
+      "level": "L2",
+      "enabled": true,
+      "specificity": 36,
+      "wholeDir": true,
+      "dirNames": [
+        "miniapp_cache",
+        "miniapp_pkg_cache"
+      ],
+      "description": "各宿主小程序容器的分包/预下载缓存，删了下次打开会重新拉取；小程序本地用户数据（LocalCache 等）不在内。"
+    },
+    {
+      "id": "g.recycle_bin",
+      "label": "应用/文件管理器回收站",
+      "level": "L3",
+      "enabled": true,
+      "specificity": 18,
+      "wholeDir": true,
+      "dirNames": [
+        ".recycle",
+        "recyclebin",
+        ".trash"
+      ],
+      "description": "软删除层（文件管理器 .recycle、App 自己的回收站）。按定义是垃圾，但被 UI 包了一层，可能仍可还原，锁 L3 交用户确认。"
+    },
+    {
+      "id": "pkg.bilibili.plugin_apks",
+      "label": "B站 插件/小游戏安装包",
+      "level": "L2",
+      "enabled": true,
+      "specificity": 62,
+      "packages": [
+        "tv.danmaku.bili"
+      ],
+      "pathGlobs": [
+        "/data/data/tv.danmaku.bili/files/apks",
+        "/data/data/tv.danmaku.bili/files/apks/**"
+      ],
+      "description": "B站把插件与小游戏安装包下到私有 files/apks（实测 733MB：com.miHoYo.Planet.bilibili.apk 581MB + 186MB）；删了下次进对应功能会重新下载。"
+    },
+    {
+      "id": "pkg.bilibili.blog_cache",
+      "label": "B站 动态页配置缓存",
+      "level": "L2",
+      "enabled": true,
+      "specificity": 61,
+      "packages": [
+        "tv.danmaku.bili"
+      ],
+      "pathGlobs": [
+        "/data/data/tv.danmaku.bili/app_blog_v3/**"
+      ],
+      "description": "按日期滚动的动态页配置包（*.blog，实测 65MB，5 个日期版本同时存在）；当前版本会在启动时重新拉取。"
+    },
+    {
+      "id": "pkg.bilibili.tribe",
+      "label": "B站 部落/社区资源缓存",
+      "level": "L2",
+      "enabled": true,
+      "specificity": 61,
+      "packages": [
+        "tv.danmaku.bili"
+      ],
+      "pathGlobs": [
+        "/data/data/tv.danmaku.bili/app_tribe/**"
+      ],
+      "description": "社区/部落模块的图片与配置缓存（实测 138MB），可重新拉取。"
+    },
+    {
+      "id": "pkg.xhs.rn_bundle",
+      "label": "小红书 RN 页面包",
+      "level": "L2",
+      "packages": [
+        "com.xingin.xhs"
+      ],
+      "pathGlobs": [
+        "/data/data/com.xingin.xhs/files/rnbundle_*/**"
+      ],
+      "specificity": 62,
+      "description": "每个 React Native 页面一份 business.android.jsbundle.hbc（2026-12-03 实测 249 个目录共 688MB）；删了首次进对应页面要联网重下"
+    },
+    {
+      "id": "pkg.xhs.render_cache",
+      "label": "小红书 3D/搜索图缓存",
+      "level": "L1",
+      "packages": [
+        "com.xingin.xhs"
+      ],
+      "pathGlobs": [
+        "/data/data/com.xingin.xhs/files/r3dg/**",
+        "/data/data/com.xingin.xhs/files/search_history_image_cache/**"
+      ],
+      "specificity": 62,
+      "description": "3DGS 高斯泼溅分块（3dgs_* 每个 4MB，实测 88MB）+ 搜索历史缩略图（68MB），纯解码缓存，可重建"
+    },
+    {
+      "id": "pkg.xhs.plugins",
+      "label": "小红书 模板与素材包",
+      "level": "L2",
+      "packages": [
+        "com.xingin.xhs"
+      ],
+      "pathGlobs": [
+        "/data/data/com.xingin.xhs/files/dsl_template/**",
+        "/data/data/com.xingin.xhs/files/dsl_template_dir/**",
+        "/data/data/com.xingin.xhs/files/capa/**",
+        "/data/data/com.xingin.xhs/files/mini_tool/**",
+        "/data/data/com.xingin.xhs/files/material/**"
+      ],
+      "specificity": 62,
+      "description": "编辑模板 697 份（59MB+41MB）+ 美颜滤镜素材 capa（67MB）+ 小工具（48MB）+ AI 模型（28MB），都按需下发"
+    },
+    {
+      "id": "pkg.xhs.im_moji",
+      "label": "小红书 表情包缓存",
+      "level": "L2",
+      "packages": [
+        "com.xingin.xhs"
+      ],
+      "pathGlobs": [
+        "/data/data/com.xingin.xhs/files/im/im_moji/**"
+      ],
+      "specificity": 62,
+      "description": "聊天表情包下载缓存（实测 49MB），再次使用会重下"
+    },
+    {
+      "id": "pkg.xhs.webview_core",
+      "label": "小红书 WebView 内核",
+      "level": "L3",
+      "packages": [
+        "com.xingin.xhs"
+      ],
+      "pathGlobs": [
+        "/data/data/com.xingin.xhs/app_r1_webview_64/**"
+      ],
+      "specificity": 62,
+      "description": "自研 r1 WebView 内核 r1_core（实测 185MB）。删了首次用网页要重下，属引擎级资源，锁 L3"
+    },
+    {
+      "id": "pkg.xhs.petal",
+      "label": "小红书 花瓣插件框架",
+      "level": "L3",
+      "packages": [
+        "com.xingin.xhs"
+      ],
+      "pathGlobs": [
+        "/data/data/com.xingin.xhs/app_petal/**"
+      ],
+      "specificity": 62,
+      "description": "花瓣插件（地图引擎/文档预览/人脸识别，实测 68MB）。删了用到时才重下，属插件运行时，锁 L3"
+    },
+    {
+      "id": "pkg.meituan.cips",
+      "label": "美团 CIPS 资源包",
+      "level": "L2",
+      "packages": [
+        "com.sankuai.meituan"
+      ],
+      "pathGlobs": [
+        "/data/data/com.sankuai.meituan/files/cips/common/**",
+        "/data/data/com.sankuai.meituan/files/cips/user/jinrong_wasai/**"
+      ],
+      "specificity": 62,
+      "description": "CIPS 按需下发：mrn_default RN 页面包 177MB、mtplatform mtwebview 内核 171MB、ddload 140MB、外卖 wm_mach 98MB、金融容器 49MB（2026-12-03 实测共 708MB）；删了进对应页面要重下"
+    },
+    {
+      "id": "pkg.meituan.dynlib",
+      "label": "美团 动态库插件",
+      "level": "L2",
+      "packages": [
+        "com.sankuai.meituan"
+      ],
+      "pathGlobs": [
+        "/data/data/com.sankuai.meituan/files/dynlib/**",
+        "/data/data/com.sankuai.meituan/files/dynlib_cv/**"
+      ],
+      "specificity": 62,
+      "description": "运行时下载的原生库与 CV 库（实测 35MB + 15MB），用到时自动重下"
+    },
+    {
+      "id": "g.dynamic_so",
+      "label": "动态加载 so 插件",
+      "level": "L2",
+      "pathGlobs": [
+        "/data/data/*/files/dynamic_so/**"
+      ],
+      "specificity": 45,
+      "description": "运行时下载的原生插件目录（2026-12-03 实测拼多多 105MB、小红书 chopper_v2/j2v8/r1canvas 78MB）；用到时自动重下"
+    }
+  ]
+}
