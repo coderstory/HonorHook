@@ -33,6 +33,9 @@
 | [`hook-philosophy-manifesto.md`](hook-philosophy-manifesto.md) | hook 设计哲学（哲学表述版 + 工程条款版，七条原则与审计应用） |
 | [`hook-mapping.md`](hook-mapping.md) | 挂载点映射与选表器接入现状（表即真相、无生成脚本） |
 | [`lsposed-ui-spec.md`](lsposed-ui-spec.md) | LSPosed 风格 UI 规格（页面结构与交互约定） |
+| [`design/splash-anime/README.md`](design/splash-anime/README.md) | 粉色插画整图版 splash 设计稿：纯粉底 + 68% 宽插画、人物约 35% 屏高、时间轴、配色、Compose 实现方案（含可交互 `preview.html`） |
+| [`design/miku-icons/README.md`](design/miku-icons/README.md) | 19 张初音 Q 版抠像图标（512×512 透明 PNG）+ 浅/深对照图、编号与用途建议 |
+| [`design/miku-theme.md`](design/miku-theme.md) | 初音主题视觉语言：青绿/品红色板、五线谱「01」背景、卡片包边与内层几何、强调色归一、组件边界 |
 | [`review-findings-2026-10-12.md`](review-findings-2026-10-12.md) | 2026-10-12 评审意见书（挂载点四格式等历史问题来源） |
 | [`audit-remediation-2026-10-25.md`](audit-remediation-2026-10-25.md) | 2026-10-25 审计整改意见书（执行清单见 plans/） |
 | [`plans/2026-11-08-ui-overhaul.md`](plans/2026-11-08-ui-overhaul.md) | 花园晨启动效实验分支的计划快照（部分条目随后已删除，见文首注记） |

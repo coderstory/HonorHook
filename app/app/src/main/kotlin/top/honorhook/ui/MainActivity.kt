@@ -38,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -51,6 +52,11 @@ import top.honorhook.ui.component.FloatingBottomBar
 import top.honorhook.ui.component.FloatingBottomBarItem
 import top.honorhook.ui.component.ArtworkBackdrop
 import top.honorhook.ui.component.GardenBackdrop
+import top.honorhook.ui.component.MikuBackdrop
+import top.honorhook.ui.component.MikuCream
+import top.honorhook.ui.component.MikuDeep
+import top.honorhook.ui.component.MikuPink
+import top.honorhook.ui.component.MikuTeal
 import top.honorhook.ui.component.TechBackdrop
 import top.honorhook.ui.component.HonorHookTheme
 import top.honorhook.ui.component.IconBadge
@@ -226,8 +232,8 @@ private fun AppRoot() {
             // 页面 Scaffold 让出透明底才能看见它；放在 layerBackdrop 里面，玻璃药丸才会把它当成背景折射。
             // 插画背景优先于花园篱笆（2026-11-08 artwork-theme）：绿篱笆 + 紫插画同框互相打架，
             // 开插画时花园让位；关掉插画又没开花园 → 退回纯色底（rootColor）。
-            // 三套皮肤单选，优先级与 AppSettings.init 的收敛逻辑一致：插画 > 花园 > 科技蓝。
-            // 三套都关 = 纯色底（rootColor）。
+            // 四套皮肤单选，优先级与 AppSettings.init 的收敛逻辑一致：初音 > 科技蓝 > 插画 > 花园。
+            // 四套都关 = 纯色底（rootColor）。
             if (AppSettings.artworkBackdrop) {
                 ArtworkBackdrop(modifier = Modifier.fillMaxSize())
             } else if (AppSettings.gardenSkin) {
@@ -237,6 +243,11 @@ private fun AppRoot() {
                 )
             } else if (AppSettings.techSkin) {
                 TechBackdrop(
+                    modifier = Modifier.fillMaxSize(),
+                    dark = isInDarkTheme(),
+                )
+            } else if (AppSettings.mikuSkin) {
+                MikuBackdrop(
                     modifier = Modifier.fillMaxSize(),
                     dark = isInDarkTheme(),
                 )
@@ -338,6 +349,16 @@ private fun HonorHookBottomBar(
         backdrop = backdrop,
         tabsCount = items.size,
         isBlurEnabled = enableBlurSdk,
+        // 初音主题：青绿药丸 + 品红选中指示 + 青绿→品红描边。
+        // 参数留 null 时组件走 MiuixTheme 默认，其他四套主题完全不受影响。
+        accentOverride = if (AppSettings.mikuSkin) MikuTeal else null,
+        containerOverride = if (AppSettings.mikuSkin) {
+            if (isInDarkTheme()) MikuDeep else MikuCream
+        } else null,
+        pillBorder = if (AppSettings.mikuSkin) {
+            Brush.linearGradient(listOf(MikuTeal, MikuPink))
+        } else null,
+        indicatorTint = if (AppSettings.mikuSkin) MikuPink else null,
     ) { activateTab ->
         items.forEachIndexed { index, item ->
             FloatingBottomBarItem(

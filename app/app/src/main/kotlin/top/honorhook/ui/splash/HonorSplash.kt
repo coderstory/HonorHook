@@ -1,32 +1,38 @@
 package top.honorhook.ui.splash
 
 import android.app.Activity
+import android.provider.Settings
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.EaseInOutSine
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,374 +40,486 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.core.view.WindowCompat
+import androidx.compose.ui.unit.em
 import androidx.core.view.WindowInsetsControllerCompat
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import top.honorhook.BuildConfig
-import top.honorhook.ui.AppSettings
-import top.honorhook.ui.component.isInDarkTheme
-import top.yukonga.miuix.kmp.basic.Text
+import top.honorhook.R
+import kotlin.math.PI
+import kotlin.math.sin
 
 /**
- * 启动 Splash（2026-11-08 用户需求：「好看的 splash + 类似 live2d 的简单动画」）。
+ * 启动 Splash（2026-12-06 第 2 版用户定稿：粉色插画直接当背景，不再抠像）。
  *
- * 不引 Live2D SDK（体积 + 授权 + 合规都不划算），用 Canvas 手绘一只「呼吸小机器人」：
- * - **待机循环**：身体上下浮动（bob）、左右轻摆（sway）、眼睛定时眨（blink）、
- *   天线球与光晕随之呼吸、四个光点绕体缓慢公转；
- * - **入场**：整体 0.6→1.0 弹簧放大 + 淡入，文字延迟 180ms 再上浮淡入；
- * - **退场**：停留 [HOLD_MS]（2.4s，2026-11-08 用户要求拉长）后 420ms 淡出，再回调 [onFinish]，由调用方移除覆盖层。
+ * 用户要求（原话）：“这张图片当做背景。图片比例不对，人物太大，图片也是纯色底色。”
+ * 所以这一版不是把人物抠出来，而是：
+ * - 取插图本身的纯粉底 `#F8BEC6` 铺满整屏，插图按 1184×1584 原比例缩到 **68% 屏宽** 居中，
+ *   四周的粉色和页面底色同色，视觉上没有“图片矩形”边界；
+ * - 人物高度从上一版的约 43% 屏高降到约 35%，不再顶满；
+ * - 标题/字标/角标/点阵/小星沿用同一套版式语言，颜色从“奶油+深青”换成“深玫瑰 + 青绿”，
+ *   与插图的粉、白、青绿发色同一组色相。
  *
- * 配色跟随主题：浅色 = 白→浅灰绿底 + 墨绿描边；深色 = 近黑底 + 荧光绿描边（与「远程开发」悬浮球同一套语言）。
- * 动画全部走 Compose 的 infiniteTransition / Animatable，不建 Timer、不碰主线程阻塞。
+ * 动效保留：停留 [HOLD_MS] → [FADE_MS] 淡出；点画面可提前跳过（幂等，`onLeaving` 只回调一次）；
+ * 系统「减少动画」时关掉位移/缩放/闪烁，只保留静态构图与退场。
+ *
+ * 颜色取舍（代码读不到的部分）：
+ * - 页面底色必须和插图底色逐像素一致（`#F8BEC6`），所以不能用渐变 / 光晕 / 卡片；
+ *   任何透明叠色都会在插图边缘露出矩形接缝。
+ * - 插图是浅色，即使系统是深色模式，splash 也保持浅色品牌画面；系统栏图标固定深色，
+ *   退出时还原调用方原来的图标模式。
+ * - 人物、粉底、标题字号都写死，不跟随主题关键色；主界面换主题时 splash 不变。
  */
-private const val HOLD_MS = 2400L
-private const val FADE_MS = 420
+private const val HOLD_MS = 2600L
+private const val FADE_MS = 500
 
-/** 两套配色只在「线条 / 文字 / 身体」上分叉，布局与动画完全共用，改动画不会两边跑偏 */
-private data class SplashPalette(
-    val accent: Color,
-    val bgTop: Color,
-    val bgBottom: Color,
-    val bodyTop: Color,
-    val bodyBottom: Color,
-    val title: Color,
-    val subtitle: Color,
-    val shadowAlpha: Float,
-)
+/** 与插图完全一致的粉底；改这个值必须同步 values/colors.xml 的 splash_bg 与插图底色。 */
+private val PinkBg = Color(0xFFF8BEC6)
+private val Ink = Color(0xFF5A2233)
+private val Teal = Color(0xFF1E6F66)
+private val TealSoft = Color(0xFF2F8F86)
+private val SubInk = Color(0xFF7A4450)
+private val Cream = Color(0xFFFFF8F5)
 
-// 2026-11-11（用户「splash的颜色要适配主题」）：不再硬编码靛紫，两套配色都从主题关键色
-// `AppSettings.artworkKeyColor`（= 主界面 keyColor，见 Theme.kt:48）按比例混色派生，
-// 主题色变了 splash 自动跟随；布局与动画不受影响。
-private fun mix(a: Color, b: Color, t: Float): Color = Color(
-    (a.red + (b.red - a.red) * t),
-    (a.green + (b.green - a.green) * t),
-    (a.blue + (b.blue - a.blue) * t),
-    1f,
-)
+/** 小星位置相对屏宽/屏高的比例；避开人物脸和标题。 */
+private data class SparkSpec(val x: Float, val y: Float, val r: Float)
 
-private fun darkPalette(kc: Color) = SplashPalette(
-    accent = mix(kc, Color.White, 0.45f),
-    bgTop = mix(kc, Color.Black, 0.91f),
-    bgBottom = mix(kc, Color.Black, 0.96f),
-    bodyTop = mix(kc, Color.Black, 0.80f),
-    bodyBottom = mix(kc, Color.Black, 0.91f),
-    title = mix(mix(kc, Color.White, 0.45f), Color.White, 0.6f),
-    subtitle = mix(kc, Color.White, 0.62f),
-    shadowAlpha = 0.30f,
-)
-
-private fun lightPalette(kc: Color) = SplashPalette(
-    accent = kc,
-    bgTop = mix(kc, Color.White, 0.97f),
-    bgBottom = mix(kc, Color.White, 0.82f),
-    bodyTop = Color.White,
-    bodyBottom = mix(kc, Color.White, 0.86f),
-    title = mix(kc, Color.Black, 0.90f),
-    subtitle = mix(kc, Color.Black, 0.62f),
-    shadowAlpha = 0.16f,
+private val SparkSpecs = listOf(
+    SparkSpec(0.10f, 0.225f, 0.010f),
+    SparkSpec(0.90f, 0.205f, 0.009f),
+    SparkSpec(0.08f, 0.430f, 0.007f),
+    SparkSpec(0.92f, 0.405f, 0.008f),
+    SparkSpec(0.20f, 0.635f, 0.007f),
+    SparkSpec(0.80f, 0.615f, 0.008f),
+    SparkSpec(0.33f, 0.105f, 0.006f),
+    SparkSpec(0.67f, 0.095f, 0.007f),
 )
 
 /**
- * [onLeaving] = 淡出起点（2026-11-08 ui-overhaul 新增）：主界面拿它当进场闸门的开闸信号，
- * 让卡片飞入与 splash 淡出叠化。缺省空实现，不影响既有调用点。
+ * [onLeaving] = 淡出起点（主界面拿它当进场闸门信号）；缺省空实现，既有调用点不受影响。
  */
 @Composable
 fun HonorSplash(onFinish: () -> Unit, onLeaving: () -> Unit = {}) {
+    val context = LocalContext.current
+
+    // 系统「动画时长缩放 = 0」= 用户要求减少动画（无障碍设置）。读一次，不监听（splash 只有 3 秒）。
+    val reduceMotion = remember(context) {
+        runCatching {
+            Settings.Global.getFloat(
+                context.contentResolver,
+                Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f,
+            ) == 0f
+        }.getOrDefault(false)
+    }
+
     var leaving by remember { mutableStateOf(false) }
+    // 点按与计时器共用同一出口；`leaving` 兜住重复调用，`onLeaving` 只会回调一次。
+    fun leave() {
+        if (!leaving) {
+            leaving = true
+            onLeaving()
+        }
+    }
+
     LaunchedEffect(Unit) {
         delay(HOLD_MS)
-        leaving = true
-        onLeaving()
-        delay(FADE_MS.toLong())
-        onFinish()
+        leave()
+    }
+    LaunchedEffect(leaving) {
+        if (leaving) {
+            delay(FADE_MS.toLong())
+            onFinish()
+        }
     }
 
     val overlayAlpha by animateFloatAsState(
         targetValue = if (leaving) 0f else 1f,
-        animationSpec = tween(FADE_MS),
+        animationSpec = tween(if (reduceMotion) 0 else FADE_MS),
         label = "splashFade",
     )
 
-    // 跟随 App 颜色模式：浅色主题给白底墨绿描边，深色主题保留近黑 + 荧光绿。
-    // 系统启动画面那一段由 values(-night)/colors.xml 的 splash_bg 决定，两边配色必须同步改。
-    val dark = isInDarkTheme()
-    val kc = Color(AppSettings.artworkKeyColor)
-    val p = if (dark) darkPalette(kc) else lightPalette(kc)
-
-    // 系统栏图标跟着 splash 底色走（浅底要深色图标、深底要浅色图标）。
-    // Theme.kt 的 LaunchedEffect 只在 darkTheme 变化时才重设，splash 退出时不会自己纠正，故这里保存 / 还原。
-    val context = LocalContext.current
-    DisposableEffect(dark) {
+    // 系统栏图标：插图为浅粉底，固定用深色图标；退出时还原调用方原来的模式。
+    DisposableEffect(Unit) {
         val window = (context as? Activity)?.window
         val controller = window?.let { WindowInsetsControllerCompat(it, it.decorView) }
         val prevStatus = controller?.isAppearanceLightStatusBars
         val prevNav = controller?.isAppearanceLightNavigationBars
-        controller?.isAppearanceLightStatusBars = !dark
-        controller?.isAppearanceLightNavigationBars = !dark
+        controller?.isAppearanceLightStatusBars = true
+        controller?.isAppearanceLightNavigationBars = true
         onDispose {
-            controller?.isAppearanceLightStatusBars = prevStatus ?: !dark
-            controller?.isAppearanceLightNavigationBars = prevNav ?: !dark
+            controller?.isAppearanceLightStatusBars = prevStatus ?: true
+            controller?.isAppearanceLightNavigationBars = prevNav ?: true
         }
     }
 
+    // 入场：整页 1.25s 上浮 + 轻微放大；插图内部从 1.03 缩回 1（两层叠出「落位」感）。
     val enter = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { enter.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 320f)) }
+    val imgScale = remember { Animatable(1.03f) }
+    val t1 = remember { Animatable(0f) }
+    val t2 = remember { Animatable(0f) }
+    val t3 = remember { Animatable(0f) }
+    var ornamentIn by remember { mutableStateOf(false) }
+    var subIn by remember { mutableStateOf(false) }
+    var dotsIn by remember { mutableStateOf(false) }
+    val ease = remember { CubicBezierEasing(0.16f, 1f, 0.3f, 1f) }
 
-    // 在组合期读 Animatable.value 会把整页拖进每帧重组；derivedStateOf 只在跨过阈值时触发一次。
-    val entered by remember { derivedStateOf { enter.value > 0.85f } }
+    LaunchedEffect(Unit) {
+        if (reduceMotion) {
+            enter.snapTo(1f)
+            imgScale.snapTo(1f)
+            t1.snapTo(1f)
+            t2.snapTo(1f)
+            t3.snapTo(1f)
+            ornamentIn = true
+            subIn = true
+            dotsIn = true
+        } else {
+            launch { enter.animateTo(1f, tween(1250, easing = ease)) }
+            launch { delay(70); imgScale.animateTo(1f, tween(1900, easing = ease)) }
+            launch { delay(480); t1.animateTo(1f, tween(620, easing = ease)) }
+            launch { delay(580); t2.animateTo(1f, tween(620, easing = ease)) }
+            launch { delay(680); t3.animateTo(1f, tween(620, easing = ease)) }
+            launch {
+                delay(860)
+                ornamentIn = true
+                delay(90)
+                subIn = true
+                delay(170)
+                dotsIn = true
+            }
+        }
+    }
 
-    val textIn by animateFloatAsState(
-        targetValue = if (entered) 1f else 0f,
-        animationSpec = tween(420, easing = FastOutSlowInEasing),
-        label = "splashText",
+    val ornamentAlpha by animateFloatAsState(
+        targetValue = if (ornamentIn) 1f else 0f,
+        animationSpec = tween(if (reduceMotion) 0 else 700),
+        label = "ornamentIn",
+    )
+    val subAlpha by animateFloatAsState(
+        targetValue = if (subIn) 1f else 0f,
+        animationSpec = tween(if (reduceMotion) 0 else 600),
+        label = "subIn",
+    )
+    val dotsAlpha by animateFloatAsState(
+        targetValue = if (dotsIn) 1f else 0f,
+        animationSpec = tween(if (reduceMotion) 0 else 500),
+        label = "dotsIn",
     )
 
-    Box(
+    // 小星闪烁：3.6s 循环，只改星点 alpha；减少动画时定住。
+    val loop = rememberInfiniteTransition(label = "splashLoop")
+    val twinkle by loop.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(animation = tween(3600, easing = LinearEasing)),
+        label = "twinkle",
+    )
+
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
+            .background(PinkBg)
             .graphicsLayer { alpha = overlayAlpha }
-            // 吞掉点击：splash 期间不让用户点到下面的首页/底栏
-            .pointerInput(Unit) { detectTapGestures { } }
-            .background(Brush.verticalGradient(listOf(p.bgTop, p.bgBottom))),
-        contentAlignment = Alignment.Center,
+            // 吞掉点击：splash 期间不让用户点到下面的首页/底栏；点一下可提前跳过
+            .pointerInput(Unit) { detectTapGestures { leave() } },
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Mascot(
-                palette = p,
-                modifier = Modifier
-                    .size(190.dp)
-                    .graphicsLayer {
-                        val s = 0.6f + 0.4f * enter.value
-                        scaleX = s
-                        scaleY = s
-                        alpha = enter.value.coerceIn(0f, 1f)
-                    },
+        val w = maxWidth
+        val h = maxHeight
+        val density = LocalDensity.current
+        val wPx = with(density) { w.toPx() }
+        val hPx = with(density) { h.toPx() }
+        val titleSp = with(density) { (w * 0.104f).toSp() }
+        val reSp = with(density) { (w * 0.104f * 0.94f).toSp() }
+        val subSp = with(density) { (w * 0.0295f).toSp() }
+        val brandSp = with(density) { (w * 0.028f).toSp() }
+        val dots = remember(wPx, hPx) { buildDots(wPx, hPx) }
+
+        // 背景装饰：内框 / 四角 L / 底部点阵；插图背后的粉底必须保持纯净，不叠光晕或渐变。
+        Canvas(
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer { alpha = enter.value },
+        ) {
+            if (dots.isNotEmpty()) {
+                drawPoints(
+                    points = dots,
+                    pointMode = PointMode.Points,
+                    color = Ink.copy(alpha = 0.075f),
+                    strokeWidth = wPx * 0.0034f,
+                    cap = StrokeCap.Round,
+                )
+            }
+
+            val inset = wPx * 0.035f
+            val len = wPx * 0.035f
+            drawRect(
+                color = Ink.copy(alpha = 0.15f),
+                topLeft = Offset(inset, inset),
+                size = Size(wPx - inset * 2f, hPx - inset * 2f),
+                style = Stroke(width = 1.dp.toPx()),
             )
-            Spacer(Modifier.height(18.dp))
+            val corner = Ink.copy(alpha = 0.24f)
+            val cw = 1.5.dp.toPx()
+            listOf(
+                Offset(inset, inset) to Offset(inset, inset + len),
+                Offset(inset, inset) to Offset(inset + len, inset),
+                Offset(wPx - inset, inset) to Offset(wPx - inset, inset + len),
+                Offset(wPx - inset, inset) to Offset(wPx - inset - len, inset),
+                Offset(inset, hPx - inset) to Offset(inset, hPx - inset - len),
+                Offset(inset, hPx - inset) to Offset(inset + len, hPx - inset),
+                Offset(wPx - inset, hPx - inset) to Offset(wPx - inset, hPx - inset - len),
+                Offset(wPx - inset, hPx - inset) to Offset(wPx - inset - len, hPx - inset),
+            ).forEach { (a, b) -> drawLine(corner, a, b, strokeWidth = cw) }
+        }
+
+        // 顶栏字标
+        Row(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .padding(top = h * 0.045f),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Box(
+                Modifier
+                    .width(w * 0.10f)
+                    .height(1.dp)
+                    .background(Ink.copy(alpha = 0.20f)),
+            )
             Text(
-                text = "Re:荣耀",
-                fontSize = 27.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = p.title,
-                modifier = Modifier.graphicsLayer {
-                    alpha = textIn
-                    translationY = (1f - textIn) * 14f
-                },
+                text = "HONORHOOK",
+                modifier = Modifier.padding(horizontal = 10.dp),
+                color = Ink.copy(alpha = 0.42f),
+                fontSize = brandSp,
+                letterSpacing = 0.44.em,
+                fontWeight = FontWeight.Medium,
             )
-            Spacer(Modifier.height(6.dp))
+            Box(
+                Modifier
+                    .width(w * 0.10f)
+                    .height(1.dp)
+                    .background(Ink.copy(alpha = 0.20f)),
+            )
+        }
+
+        // 整张粉色插画作背景：68% 屏宽、原比例；四周粉底与页面同色，看不出矩形边。
+        // 人物高度约 35% 屏高（上一版抠像约 43%，用户要求「人物太大」→ 缩小）。
+        Image(
+            painter = painterResource(R.drawable.splash_miku_bg),
+            contentDescription = "初音未来风格插画",
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth(0.68f)
+                .aspectRatio(1184f / 1584f)
+                .offset(y = h * 0.135f)
+                .graphicsLayer {
+                    alpha = enter.value
+                    translationY = (1f - enter.value) * 24.dp.toPx()
+                    val s = (0.97f + 0.03f * enter.value) * imgScale.value
+                    scaleX = s
+                    scaleY = s
+                },
+        )
+
+        // 小星：白 / 青绿交替，避开人物脸；减少动画时定住。
+        Canvas(
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer { alpha = enter.value },
+        ) {
+            SparkSpecs.forEachIndexed { i, spec ->
+                val phase = if (reduceMotion) 0.55f else twinkle
+                val k = 0.35f + 0.4f * (0.5f + 0.5f * sin(2.0 * PI * (phase + i * 0.17f)).toFloat())
+                drawSpark(
+                    center = Offset(wPx * spec.x, hPx * spec.y),
+                    radius = wPx * spec.r,
+                    color = if (i % 2 == 0) Cream.copy(alpha = k) else TealSoft.copy(alpha = k * 0.75f),
+                )
+            }
+        }
+
+        // 底部文字区
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .padding(horizontal = w * 0.06f)
+                .padding(bottom = h * 0.105f),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    text = "Re:",
+                    modifier = Modifier
+                        .alignByBaseline()
+                        .titleIn(t1),
+                    color = Teal,
+                    fontSize = reSp,
+                    fontFamily = FontFamily.Serif,
+                    fontStyle = FontStyle.Italic,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 0.005.em,
+                )
+                Text(
+                    text = "荣",
+                    modifier = Modifier
+                        .alignByBaseline()
+                        .titleIn(t2),
+                    color = Ink,
+                    fontSize = titleSp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 0.01.em,
+                )
+                Text(
+                    text = "耀",
+                    modifier = Modifier
+                        .alignByBaseline()
+                        .titleIn(t3),
+                    color = Ink,
+                    fontSize = titleSp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 0.01.em,
+                )
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            // 线—菱形—线分隔
+            Canvas(
+                Modifier
+                    .width(w * 0.24f)
+                    .height(10.dp)
+                    .graphicsLayer { alpha = ornamentAlpha },
+            ) {
+                val cy = size.height / 2f
+                val edge = size.width * 0.10f
+                val lineColor = Ink.copy(alpha = 0.24f)
+                drawLine(
+                    color = lineColor,
+                    start = Offset(edge, cy),
+                    end = Offset(size.width * 0.44f, cy),
+                    strokeWidth = 1.dp.toPx(),
+                )
+                drawLine(
+                    color = lineColor,
+                    start = Offset(size.width * 0.56f, cy),
+                    end = Offset(size.width - edge, cy),
+                    strokeWidth = 1.dp.toPx(),
+                )
+                val half = 3.dp.toPx()
+                rotate(45f, pivot = Offset(size.width / 2f, cy)) {
+                    drawRect(
+                        color = TealSoft,
+                        topLeft = Offset(size.width / 2f - half, cy - half),
+                        size = Size(half * 2f, half * 2f),
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+
             Text(
                 text = "荣耀功能增强模块 · v${BuildConfig.VERSION_NAME}",
-                fontSize = 12.sp,
-                color = p.subtitle.copy(alpha = 0.85f * textIn),
-                modifier = Modifier.graphicsLayer { translationY = (1f - textIn) * 10f },
+                modifier = Modifier.graphicsLayer {
+                    alpha = subAlpha
+                    translationY = (1f - subAlpha) * 10.dp.toPx()
+                },
+                color = SubInk.copy(alpha = 0.78f),
+                fontSize = subSp,
+                letterSpacing = 0.16.em,
             )
-            Spacer(Modifier.height(28.dp))
-            LoadingDots(alpha = textIn, color = p.accent)
+
+            Spacer(Modifier.height(22.dp))
+
+            LoadingDots(alpha = dotsAlpha, color = Ink.copy(alpha = 0.62f), animate = !reduceMotion)
         }
     }
 }
 
-/** 待机动画参数：一个 infiniteTransition 里跑四条曲线，相位错开才有「活物」感 */
-@Composable
-private fun Mascot(palette: SplashPalette, modifier: Modifier) {
-    val accent = palette.accent
-    val loop = rememberInfiniteTransition(label = "mascot")
-
-    // 上下浮动 0..1（正弦往复，2.2s 一个来回）
-    val bob by loop.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2200, easing = EaseInOutSine),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "bob",
-    )
-
-    // 左右轻摆 -1..1（周期比浮动长，避免两种动作同步显得机械）
-    val sway by loop.animateFloat(
-        initialValue = -1f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2900, easing = EaseInOutSine),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "sway",
-    )
-
-    // 光晕呼吸
-    val glow by loop.animateFloat(
-        initialValue = 0.20f,
-        targetValue = 0.50f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1900, easing = EaseInOutSine),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "glow",
-    )
-
-    // 眨眼：3.2s 一轮，2.45s 处闭眼 170ms 再睁开；scaleY=1 表示睁眼
-    val blink by loop.animateFloat(
-        initialValue = 1f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = keyframes {
-                durationMillis = 3200
-                1f at 0
-                1f at 2450
-                0.08f at 2560
-                0.08f at 2620
-                1f at 2700
-                1f at 3200
-            },
-        ),
-        label = "blink",
-    )
-
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        val cx = w / 2f
-        // 身体中心随浮动上下移：只让身体动，阴影留在原地，才有「浮起来」的感觉
-        val cy = h * 0.55f - h * 0.03f * bob
-        val bodyW = w * 0.54f
-        val bodyH = h * 0.46f
-        val top = cy - bodyH / 2f
-        val left = cx - bodyW / 2f
-        val corner = CornerRadius(bodyW * 0.34f)
-
-        // 1) 地面阴影（不随浮动走，越浮动越淡越小）
-        drawOval(
-            color = Color.Black.copy(alpha = palette.shadowAlpha - 0.10f * bob),
-            topLeft = Offset(cx - bodyW * 0.42f, h * 0.845f),
-            size = Size(bodyW * 0.84f, h * 0.05f),
-        )
-
-        // 2) 身后光晕
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(accent.copy(alpha = glow * 0.55f), Color.Transparent),
-                center = Offset(cx, cy),
-                radius = w * 0.46f,
-            ),
-            radius = w * 0.46f,
-            center = Offset(cx, cy),
-        )
-
-        // 3) 公转光点（4 个，相位均分；随浮动微调角度，看着像被身体带动）
-        val orbitR = w * 0.42f
-        repeat(4) { i ->
-            val deg = i * 90f + bob * 26f
-            val rad = Math.toRadians(deg.toDouble())
-            val px = cx + (orbitR * Math.cos(rad)).toFloat()
-            val py = cy + (orbitR * Math.sin(rad)).toFloat() * 0.55f
-            drawCircle(
-                color = accent.copy(alpha = 0.18f + 0.22f * ((i + 1) % 3) / 2f),
-                radius = (2.2f + i * 0.7f).dp.toPx(),
-                center = Offset(px, py),
-            )
-        }
-
-        // 4) 天线：随摆动摇摆，球球上下弹
-        val antennaBase = Offset(cx, top + bodyH * 0.06f)
-        val tipX = cx + sway * 8.dp.toPx()
-        val tipY = top - h * 0.10f - 4.dp.toPx() * bob
-        drawLine(
-            color = accent.copy(alpha = 0.85f),
-            start = antennaBase,
-            end = Offset(tipX, tipY),
-            strokeWidth = 2.5.dp.toPx(),
-            cap = StrokeCap.Round,
-        )
-        drawCircle(color = accent, radius = 5.5.dp.toPx(), center = Offset(tipX, tipY))
-        drawCircle(
-            color = accent.copy(alpha = 0.25f),
-            radius = 12.dp.toPx() * (0.8f + 0.35f * bob),
-            center = Offset(tipX, tipY),
-        )
-
-        // 5) 身体：圆角块（深色近黑 / 浅色白）+ 主色描边；整体绕底部微倾
-        rotate(degrees = sway * 2.2f, pivot = Offset(cx, cy + bodyH * 0.55f)) {
-            drawRoundRect(
-                brush = Brush.verticalGradient(
-                    colors = listOf(palette.bodyTop, palette.bodyBottom),
-                    startY = top,
-                    endY = top + bodyH,
-                ),
-                topLeft = Offset(left, top),
-                size = Size(bodyW, bodyH),
-                cornerRadius = corner,
-            )
-            drawRoundRect(
-                color = accent.copy(alpha = 0.85f),
-                topLeft = Offset(left, top),
-                size = Size(bodyW, bodyH),
-                cornerRadius = corner,
-                style = Stroke(width = 2.dp.toPx()),
-            )
-
-            // 6) 眼睛：竖向缩放做眨眼；闭眼时留一条细线（不是消失）
-            val eyeW = bodyW * 0.115f
-            val eyeH = bodyH * 0.15f * blink.coerceAtLeast(0.06f)
-            val eyeY = cy - bodyH * 0.02f
-            listOf(-0.20f, 0.20f).forEach { dx ->
-                drawRoundRect(
-                    color = accent,
-                    topLeft = Offset(cx + bodyW * dx - eyeW / 2f, eyeY - eyeH / 2f),
-                    size = Size(eyeW, eyeH),
-                    cornerRadius = CornerRadius(eyeW / 2f),
-                )
-            }
-
-            // 7) 腮红
-            listOf(-0.30f, 0.30f).forEach { dx ->
-                drawCircle(
-                    color = accent.copy(alpha = 0.13f),
-                    radius = bodyW * 0.075f,
-                    center = Offset(cx + bodyW * dx, eyeY + bodyH * 0.22f),
-                )
-            }
-
-            // 8) 嘴：一段微笑弧（比横条更「活」），随浮动轻微上下，像在轻轻呼吸
-            val mouthW = bodyW * 0.26f
-            val mouthY = eyeY + bodyH * 0.20f + 1.dp.toPx() * bob
-            drawArc(
-                color = accent.copy(alpha = 0.8f),
-                startAngle = 15f,
-                sweepAngle = 150f,
-                useCenter = false,
-                topLeft = Offset(cx - mouthW / 2f, mouthY),
-                size = Size(mouthW, bodyH * 0.10f),
-                style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round),
-            )
-        }
-    }
+/** 逐字入场：位移 + 轻微缩放，在 graphicsLayer（draw 阶段）读 Animatable，不触发整页重组。 */
+private fun Modifier.titleIn(a: Animatable<Float, AnimationVector1D>): Modifier = graphicsLayer {
+    alpha = a.value
+    translationY = (1f - a.value) * 18.dp.toPx()
+    val s = 0.96f + 0.04f * a.value
+    scaleX = s
+    scaleY = s
 }
 
-/** 底部三点脉冲（相位错开 160ms），替代无限旋转的菊花，和上面柔和的待机动画更搭 */
+/** 底部点阵坐标：只在尺寸变化时重算一次；最多 2200 个点，避免超大屏。 */
+private fun buildDots(w: Float, h: Float): List<Offset> {
+    val out = ArrayList<Offset>(1800)
+    val step = w * 0.023f
+    if (step <= 1f) return out
+    var y = h * 0.56f
+    var row = 0
+    while (y < h * 0.99f && out.size < 2200) {
+        var x = w * 0.02f + if (row % 2 == 1) step / 2f else 0f
+        while (x < w * 0.98f && out.size < 2200) {
+            out.add(Offset(x, y))
+            x += step
+        }
+        y += step
+        row++
+    }
+    return out
+}
+
+/** 四角星：和背景皮肤里的星同一形状（小而尖，比五角星更「亮」）。 */
+private fun DrawScope.drawSpark(center: Offset, radius: Float, color: Color) {
+    if (radius <= 0f) return
+    val q = radius * 0.16f
+    val path = Path().apply {
+        moveTo(center.x, center.y - radius)
+        quadraticBezierTo(center.x + q, center.y - q, center.x + radius, center.y)
+        quadraticBezierTo(center.x + q, center.y + q, center.x, center.y + radius)
+        quadraticBezierTo(center.x - q, center.y + q, center.x - radius, center.y)
+        quadraticBezierTo(center.x - q, center.y - q, center.x, center.y - radius)
+        close()
+    }
+    drawPath(path, color)
+}
+
+/** 底部三点脉冲（相位错开 160ms），替代无限旋转的菊花，和这套画面更搭。 */
 @Composable
-private fun LoadingDots(alpha: Float, color: Color) {
-    val loop = rememberInfiniteTransition(label = "dots")
-    val phase by loop.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(animation = tween(1200)),
-        label = "dotPhase",
-    )
+private fun LoadingDots(alpha: Float, color: Color, animate: Boolean) {
+    val phaseState = if (animate) {
+        val loop = rememberInfiniteTransition(label = "dots")
+        loop.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(animation = tween(1200)),
+            label = "dotPhase",
+        )
+    } else {
+        null
+    }
+    val phase = phaseState?.value ?: 0f
     Row(
         modifier = Modifier.graphicsLayer { this.alpha = alpha },
         horizontalArrangement = Arrangement.spacedBy(7.dp),

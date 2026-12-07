@@ -1,11 +1,14 @@
 package top.honorhook.ui.screen
 
+import top.honorhook.R
+
 import top.honorhook.ui.AppSettings
 import top.honorhook.ui.component.AppIcons
+import top.honorhook.ui.component.MikuIconBadge
 import top.honorhook.ui.component.TechGlyph
 import top.honorhook.ui.component.ThemeShape
 import top.honorhook.ui.component.ToolIcons
-import top.honorhook.ui.component.techAccent
+import top.honorhook.ui.component.themeAccent
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -627,10 +630,12 @@ private fun HubTiles(
         // 磁贴是 3 个硬编码 Row 里的固定格子（没有循环序号），所以序号手写 0..5；
         // key 同时用序号：一个开场里每格只播一次，进子页再回 HOME 不重播。
         order: Int,
+        // 初音抠像图标（应用内功能入口）；null 时走原有的 Genshin/Tech 字形。
+        mikuRes: Int? = null,
         onClick: () -> Unit,
     ) {
-        // 科技蓝主题下磁贴强调色同样收敛（与 IconBadge 同一套映射）
-        val tint = techAccent(accent)
+        // 科技蓝/初音主题下磁贴强调色同样收敛（与 IconBadge 同一套映射）
+        val tint = themeAccent(accent)
         Card(
             modifier = Modifier
                 .width(tileWidth)
@@ -652,7 +657,11 @@ private fun HubTiles(
             Column(Modifier.padding(ThemeShape.cardPadding(16.dp))) {
                 // 底块只有科技蓝去掉（2026-11-28「我只让你去掉科技蓝的图标背景」），
                 // 插画 / 花园仍保留 accent 渐变块 + 26dp 字形 —— 这是 2026-11-08「图标要彩色」的口径。
-                if (AppSettings.techSkin) {
+                if (mikuRes != null) {
+                    // 用户 2026-12-07：功能入口图标 = 初音抠像 + 圆形奶油底徽章 + 48dp 人物；
+                    // 科技蓝走 MikuIconBadge 内部的 flat 分支（不垫底），其余主题垫奶油圆。
+                    MikuIconBadge(res = mikuRes)
+                } else if (AppSettings.techSkin) {
                     Box(Modifier.size(46.dp), contentAlignment = Alignment.Center) {
                         TechGlyph(icon = icon, size = 32.dp)
                     }
@@ -693,21 +702,21 @@ private fun HubTiles(
     Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.weight(1f)) {
-                Tile(genshinOr(AppIcons.Campaign, GenshinIcons.Pyro), "营销推荐", "11 个营销开关 · 当前开 $adsOn", accentAds, order = 0) { onOpen(HubView.PURIFY) }
+                Tile(genshinOr(AppIcons.Campaign, GenshinIcons.Pyro), "营销推荐", "11 个营销开关 · 当前开 $adsOn", accentAds, mikuRes = R.drawable.miku_tool_ads, order = 0) { onOpen(HubView.PURIFY) }
             }
             Box(Modifier.weight(1f)) {
-                Tile(genshinOr(AppIcons.AcUnit, GenshinIcons.Cryo), "应用冻结", "已冻结 $frozen · B/C 档", accentFreeze, order = 1) { onOpen(HubView.FREEZE) }
+                Tile(genshinOr(AppIcons.AcUnit, GenshinIcons.Cryo), "应用冻结", "已冻结 $frozen · B/C 档", accentFreeze, mikuRes = R.drawable.miku_tool_freeze, order = 1) { onOpen(HubView.FREEZE) }
             }
         }
         // 2026-11-08 删除「系统开关」整页后重排：4 行 8 格（营销推荐|应用冻结、MFA|远程开发、临时Root|文件整理、AI 图像工具|批量采集）
         // 2026-12-04 隐藏「临时Root」后为：文件整理|AI 图像工具、批量采集|垃圾清理。
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.weight(1f)) {
-                Tile(genshinOr(AppIcons.Password, GenshinIcons.Vision), "MFA 验证器", "TOTP 动态码 · 扫码/导入", accentMfa, order = 2) { onOpen(HubView.MFA) }
+                Tile(genshinOr(AppIcons.Password, GenshinIcons.Vision), "MFA 验证器", "TOTP 动态码 · 扫码/导入", accentMfa, mikuRes = R.drawable.miku_tool_mfa, order = 2) { onOpen(HubView.MFA) }
             }
             Box(Modifier.weight(1f)) {
                 // 远程开发（2026-11-03）：独立 Activity（扫码开网页，极简白）
-                Tile(genshinOr(AppIcons.TravelExplore, GenshinIcons.Anemo), "远程开发", "扫码打开网页 · 全屏浏览器", accentWeb, order = 3) {
+                Tile(genshinOr(AppIcons.TravelExplore, GenshinIcons.Anemo), "远程开发", "扫码打开网页 · 全屏浏览器", accentWeb, mikuRes = R.drawable.miku_tool_web, order = 3) {
                     onOpenHubActivity()
                 }
             }
@@ -717,23 +726,23 @@ private fun HubTiles(
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.weight(1f)) {
                 // 文件整理（2026-11-04）：规格 project/file-organizer-rules.md v2
-                Tile(genshinOr(AppIcons.PhotoLibrary, GenshinIcons.Dendro), "文件整理", "照片按月归档 · 垃圾清理", accentFiles, order = 4) { onOpen(HubView.FILES) }
+                Tile(genshinOr(AppIcons.PhotoLibrary, GenshinIcons.Dendro), "文件整理", "照片按月归档 · 垃圾清理", accentFiles, mikuRes = R.drawable.miku_tool_files, order = 4) { onOpen(HubView.FILES) }
             }
             Box(Modifier.weight(1f)) {
                 val accentAi = Color(0xFF9C6BFF)
-                Tile(genshinOr(AppIcons.AutoAwesome, GenshinIcons.Electro), "AI 图像工具", "AI 超清 · AI 扩图", accentAi, order = 5) { onOpen(HubView.AI_IMAGE) }
+                Tile(genshinOr(AppIcons.AutoAwesome, GenshinIcons.Electro), "AI 图像工具", "AI 超清 · AI 扩图", accentAi, mikuRes = R.drawable.miku_tool_ai, order = 5) { onOpen(HubView.AI_IMAGE) }
             }
         }
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.weight(1f)) {
                 val accentAuto = Color(0xFFFF2E4D)
                 // 批量采集（2026-11-21）：入口真身在小红书主页悬浮按钮，这里只做状态/设置页
-                Tile(genshinOr(AppIcons.Backup, ToolIcons.BatchCollect), "批量采集", "主页自动保存原图", accentAuto, order = 6) { onOpen(HubView.XHS_AUTO) }
+                Tile(genshinOr(AppIcons.Backup, ToolIcons.BatchCollect), "批量采集", "主页自动保存原图", accentAuto, mikuRes = R.drawable.miku_tool_auto, order = 6) { onOpen(HubView.XHS_AUTO) }
             }
             Box(Modifier.weight(1f)) {
                 val accentClean = Color(0xFF7E57C2)
                 // 垃圾清理（2026-12-02）：/data 全盘扫描（root），与「文件整理」的 /sdcard 归档是两件事
-                Tile(genshinOr(AppIcons.CleaningServices, ToolIcons.JunkClean), "垃圾清理", "扫描 /data · 规则引擎", accentClean, order = 7) { onOpen(HubView.CLEAN) }
+                Tile(genshinOr(AppIcons.CleaningServices, ToolIcons.JunkClean), "垃圾清理", "扫描 /data · 规则引擎", accentClean, mikuRes = R.drawable.miku_tool_clean, order = 7) { onOpen(HubView.CLEAN) }
             }
         }
     }

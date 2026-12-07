@@ -43,6 +43,20 @@ val LocalTechPulse = staticCompositionLocalOf<State<Float>?> { null }
 private val TechPrimary = Color(0xFF2E9BFF)
 
 /**
+ * 初音主题色板（2026-12-07 用户：「细节还是不够，变化太小了」）。
+ *
+ * 只换主色时开关/按钮变色了，但卡片、徽标、底栏、强调件仍是 Miuix 默认，读起来仍是
+ * 「同一套界面换了个蓝绿色」。这里把主题的第二/第三色也钉死成初音的青绿 + 品红 + 暖橙，
+ * 卡片包边、图标徽章、选中态、表单控件才能一起变。
+ */
+val MikuTeal = Color(0xFF4FC3B8)
+val MikuPink = Color(0xFFE85A9A)
+val MikuWarm = Color(0xFFE98A2B)
+val MikuCream = Color(0xFFFFF7EA)
+val MikuDeep = Color(0xFF0E1F1D)
+private val MikuPrimary = MikuTeal
+
+/**
  * 科技蓝主题的脉动相位：4.2s 一轮、线性、循环重启（卡片把它折成三角波用）。
  * 只在主题开启时才建动画；关着的用户不会为此持续重绘。
  */
@@ -86,8 +100,14 @@ fun HonorHookTheme(content: @Composable () -> Unit) {
     // 最小可靠修法：显式传 lightColors/darkColors，只覆盖 primary（及深色下调亮），其余色板
     // 用 miuix 默认——按钮/开关/卡片包边全部读 colorScheme.primary，主题色即全量生效。
     // 科技蓝主题：主色与关键色整体换成电蓝（按钮/开关/滑块/顶栏底栏都读 colorScheme.primary）
+    // 初音主题：主色换成 Miku 青绿，其它色板仍走 miuix 默认。
     val tech = AppSettings.techSkin
-    val seed = if (tech) TechPrimary else Color(AppSettings.artworkKeyColor)
+    val miku = AppSettings.mikuSkin
+    val seed = when {
+        tech -> TechPrimary
+        miku -> MikuPrimary
+        else -> Color(AppSettings.artworkKeyColor)
+    }
     val controller = ThemeController(
         colorSchemeMode = if (darkTheme) ColorSchemeMode.Dark else ColorSchemeMode.Light,
         lightColors = lightColorScheme(primary = seed),
@@ -111,10 +131,24 @@ fun HonorHookTheme(content: @Composable () -> Unit) {
             surfaceContainer = when {
                 tech && darkTheme -> Color(0xFF0C1C33).copy(alpha = 0.86f)
                 tech -> Color(0xFFF4F9FF).copy(alpha = 0.88f)
+                miku && darkTheme -> Color(0xFF0E1F1D).copy(alpha = 0.80f)
+                miku -> Color(0xFFFFF7EA).copy(alpha = 0.86f)
                 darkTheme -> baseScheme.surfaceContainer.copy(alpha = 0.72f)
                 else -> baseScheme.surfaceContainer.copy(alpha = 0.80f)
             },
-            primary = if (tech) TechPrimary else baseScheme.primary,
+            primary = when {
+                tech -> TechPrimary
+                miku -> MikuPrimary
+                else -> baseScheme.primary
+            },
+            // 初音主题：第二色品红、第二容器淡粉 / 深莓。
+            // 这些是开关、滑块、选中 chip、表单强调色实际读的槽位，不改的话只有按钮变青绿。
+            secondary = if (miku) MikuPink else baseScheme.secondary,
+            secondaryContainer = when {
+                miku && darkTheme -> Color(0xFF3A1F2B)
+                miku -> Color(0xFFFBE0EA)
+                else -> baseScheme.secondaryContainer
+            },
         )
         MiuixTheme(colors = frostedScheme) {
             CompositionLocalProvider(
@@ -153,6 +187,31 @@ fun techAccent(base: Color): Color {
 }
 
 /**
+ * 初音主题下把「每格一个语义色」收敛到青绿/品红/暖橙三段（和 [techAccent] 同一思路）：
+ * 不是把所有图标压成同一个色，而是把色相锁进初音色板，保留区分度又不出现原神紫/草绿。
+ */
+fun mikuAccent(base: Color): Color {
+    if (!AppSettings.mikuSkin) return base
+    // 按色相而不是亮度分：暖色（红/橙/黄）→ 品红，蓝/紫 → 深青，绿/青 → 标准青绿。
+    // 只按亮度会把粉/橙也压成青绿，四宫格和工具箱仍读成「一片青」，看不出是初音的双色。
+    val r = base.red
+    val g = base.green
+    val b = base.blue
+    return when {
+        r >= g && r >= b -> MikuPink
+        b > g -> Color(0xFF2E8F86)
+        else -> MikuTeal
+    }
+}
+
+/** 当前背景主题下的强调色归一：科技蓝→电蓝阶，初音→青绿/品红，其余原样。 */
+fun themeAccent(base: Color): Color = when {
+    AppSettings.mikuSkin -> mikuAccent(base)
+    AppSettings.techSkin -> techAccent(base)
+    else -> base
+}
+
+/**
  * 各主题的"版式令牌"。2026-11-27 用户：主题之间要像安卓换主题那样**完全不一样**，
  * 不是同一套界面换张背景。所以形状/密度/描边这些也跟着主题走，集中在这里取值，
  * 组件只问令牌、不写死 dp —— 加第四套主题时改这一处，而不是回头找散落各处的圆角。
@@ -160,8 +219,12 @@ fun techAccent(base: Color): Color {
 object ThemeShape {
 
     /** 卡片圆角：插画/花园是柔和大圆角；科技蓝走硬边（图上"仪表盘"的观感差一半来自这里）。 */
-    fun cardRadius(base: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp =
-        if (AppSettings.techSkin) 8.dp else base
+    fun cardRadius(base: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp = when {
+        AppSettings.techSkin -> 8.dp
+        // 初音：比默认再圆一点，接插画卡的圆润感，但不至于变成胶囊
+        AppSettings.mikuSkin -> base + 2.dp
+        else -> base
+    }
 
     /** 徽标圆角：默认接近圆形；科技蓝切成小方角。 */
     fun badgeCorner(base: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp =

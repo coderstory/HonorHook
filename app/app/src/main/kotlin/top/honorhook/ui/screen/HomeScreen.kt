@@ -50,6 +50,7 @@ import top.honorhook.ui.AppSettings
 import top.honorhook.ui.FrameworkState
 import top.honorhook.ui.component.Fireflies
 import top.honorhook.ui.component.IconBadge
+import top.honorhook.ui.component.MikuTeal
 import top.honorhook.ui.component.motion.EntranceEdge
 import top.honorhook.ui.component.motion.cardEntrance
 import top.honorhook.ui.component.motion.revealFade
@@ -171,7 +172,9 @@ fun HomeScreen(bottomInnerPadding: androidx.compose.ui.unit.Dp = 0.dp) {
     // 科技蓝主题不点萤火虫：那几十个彩色小点是"花园/插画"那套的语言，
     // 深蓝网格上飘彩点会立刻把界面拉回原来的涂鸦感（2026-11-27 用户要求整套风格切换）。
     // 科技蓝自己的动效是背景扫描线 + 卡片边缘脉冲，见 TechBackdrop / Card.cardRim。
-    if (!AppSettings.techSkin) {
+    // 初音主题也不点萤火虫：那组随机彩点是花园/插画的语言，和青绿+品红的海报语言打架；
+    // 初音的动感交给背景的五线谱/缎带（静态）与 splash，不在首页撒彩点。
+    if (!AppSettings.techSkin && !AppSettings.mikuSkin) {
         Fireflies(Modifier.fillMaxSize())
     }
     }
@@ -223,6 +226,7 @@ private fun StatusCard(
             // 插画背景 → 淡紫（用户当天要求加深过一档）；花园背景 / 纯色底 → 花园时代的嫩绿。
             // 两套色不混用，否则切回花园后首页第一张卡还是紫的，像漏改。
             AppSettings.artworkBackdrop -> if (isInDarkTheme()) Color(0xFF241D47) else Color(0xFFDDD3FA)
+            AppSettings.mikuSkin -> if (isInDarkTheme()) Color(0xFF12302C) else Color(0xFFD9F6F0)
             isInDarkTheme() -> Color(0xFF1A3825)
             else -> Color(0xFFDFFAE4)
         }
@@ -251,6 +255,7 @@ private fun StatusCard(
                     tint = when {
                         inactive -> Color(0xFF8A93A6).copy(alpha = 0.30f)
                         AppSettings.artworkBackdrop -> Color(0xFF7C6BEA).copy(alpha = 0.34f)
+                        AppSettings.mikuSkin -> MikuTeal.copy(alpha = 0.38f)
                         else -> Color(0xFF36D167).copy(alpha = 0.34f)
                     },
                     contentDescription = null,
