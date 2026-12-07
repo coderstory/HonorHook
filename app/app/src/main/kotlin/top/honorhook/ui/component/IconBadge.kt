@@ -39,7 +39,8 @@ fun IconBadge(
     iconSize: Dp = 19.dp,
     corner: Dp = 11.dp,
 ) {
-    val tint = techAccent(accent)
+    // 初音主题把「每格一个语义色」收敛到青绿/品红；科技蓝收敛到电蓝阶；其余主题原样。
+    val tint = themeAccent(accent)
     if (ThemeShape.flatBadge) {
         // 科技蓝：无底块、无描边、无高光，字形比原来大一号
         Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
@@ -54,10 +55,10 @@ fun IconBadge(
             .clip(shape)
             .background(
                 Brush.linearGradient(
-                    listOf(accent.copy(alpha = 0.34f), accent.copy(alpha = 0.12f)),
+                    listOf(tint.copy(alpha = 0.34f), tint.copy(alpha = 0.12f)),
                 ),
             )
-            .border(1.dp, accent.copy(alpha = 0.16f), shape),
+            .border(1.dp, tint.copy(alpha = 0.16f), shape),
         contentAlignment = Alignment.Center,
     ) {
         // 顶部高光：白 16% → 透明，模拟光源从上方打下来的玻璃面
@@ -73,7 +74,7 @@ fun IconBadge(
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = accent,
+            tint = tint,
             modifier = Modifier.size(iconSize),
         )
     }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 冷启动底色：与 Compose splash 顶部渐变同色（亮色主题下为纯白），系统启动画面→自绘 splash 之间无缝。
-         深色主题走 values-night/colors.xml；系统启动画面只认系统夜间模式，App 内手动切主题时这一帧可能与
-         Compose 那层差一点色，但两者都是「同色系纯色」，肉眼不可辨。 -->
-    <color name="splash_bg">#FBFAFF</color>
+    <!-- 冷启动底色：与 Compose splash 的粉底完全一致（#F8BEC6），系统启动画面→自绘 splash 无缝。
+         深色主题也走同一个粉底：splash 是固定的浅色品牌画面（插图本身是粉底），不跟随系统深浅。
+         改这个值必须同步 HonorSplash.kt 的 PinkBg 和插图边缘色，否则插图矩形边会露出来。 -->
+    <color name="splash_bg">#F8BEC6</color>
 </resources>

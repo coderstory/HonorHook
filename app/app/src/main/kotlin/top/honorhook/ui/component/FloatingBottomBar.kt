@@ -8,6 +8,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -219,13 +220,19 @@ fun FloatingBottomBar(
     backdrop: Backdrop,
     tabsCount: Int,
     isBlurEnabled: Boolean = true,
+    // 主题覆盖：默认都走 Miuix 色板；初音主题传青绿/品红，让底栏药丸、选中指示器和图标徽章
+    // 跟页面背景是一套语言，而不是「页面换了、底栏还是旧的」。
+    accentOverride: Color? = null,
+    containerOverride: Color? = null,
+    pillBorder: androidx.compose.ui.graphics.Brush? = null,
+    indicatorTint: Color? = null,
     content: @Composable RowScope.((Int) -> Unit) -> Unit
 ) {
     val isInDark = isInDarkTheme()
     val pillShape = remember { CircleShape }
-    val accentColor = MiuixTheme.colorScheme.primary
+    val accentColor = accentOverride ?: MiuixTheme.colorScheme.primary
     val tabContentColor = MiuixTheme.colorScheme.onSurface
-    val surfaceContainer = MiuixTheme.colorScheme.surfaceContainer
+    val surfaceContainer = containerOverride ?: MiuixTheme.colorScheme.surfaceContainer
     val containerColor = if (isBlurEnabled) surfaceContainer.copy(0.4f) else surfaceContainer
 
     val tabsBackdrop = rememberLayerBackdrop()
@@ -389,6 +396,11 @@ fun FloatingBottomBar(
                     }
                 )
                 .then(
+                    if (pillBorder != null) {
+                        Modifier.border(1.5.dp, pillBorder, pillShape)
+                    } else Modifier
+                )
+                .then(
                     if (isBlurEnabled) {
                         interactiveHighlight.modifier.then(interactiveHighlight.gestureModifier)
                     } else Modifier
@@ -471,7 +483,8 @@ fun FloatingBottomBar(
                             onDrawSurface = {
                                 val progress = dampedDragAnimation.pressProgress
                                 drawRect(
-                                    color = if (!isInDark) Color.Black.copy(alpha = 0.1f) else Color.White.copy(alpha = 0.1f),
+                                    color = indicatorTint?.copy(alpha = 0.16f)
+                                        ?: if (!isInDark) Color.Black.copy(alpha = 0.1f) else Color.White.copy(alpha = 0.1f),
                                     alpha = 1f - progress,
                                 )
                                 drawRect(Color.Black.copy(alpha = 0.03f * progress))

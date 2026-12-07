@@ -302,7 +302,8 @@ internal fun ThemeSettingsPage(
 
                 // 背景主题（2026-11-27 用户：「三个主题，改成下拉框选择」）：
                 // 原来三行互斥 SwitchPreference 改成一行"当前主题 + 点开选"。
-                // 存储仍是三个互斥布尔（键不变、不迁移），第 4 档「纯色」= 三套全关（原有能力保留）。
+                // 存储仍是互斥布尔（键不变、不迁移），「纯色」= 全部关（原有能力保留）。
+                // 2026-12-06 加第 5 档「初音」（miku_skin）。
                 val skin = currentBackdropSkin()
                 Card(
                     modifier = Modifier
@@ -360,7 +361,7 @@ internal fun ThemeSettingsPage(
         WindowDialog(
             show = true,
             title = "选择背景主题",
-            summary = "四选一，切换后立即生效",
+            summary = "五选一，切换后立即生效",
             onDismissRequest = { backdropPickerOpen = false },
         ) {
             val current = currentBackdropSkin()
@@ -406,15 +407,16 @@ internal fun ThemeSettingsPage(
 }
 
 /**
- * 背景主题四档（2026-11-27 用户「三个主题，改成下拉框选择」）。
+ * 背景主题五档（2026-11-27 用户「三个主题，改成下拉框选择」；2026-12-06 加「初音」）。
  *
- * 状态仍由 `AppSettings` 的三个互斥布尔承载（键、互斥规则、落盘都不变），这里只是把它们
- * 收成"单选"的交互外壳。第 4 档「纯色」= 三套全关，是原有能力，不能删。
+ * 状态仍由 `AppSettings` 的互斥布尔承载（键、互斥规则、落盘都不变），这里只是把它们
+ * 收成"单选"的交互外壳。「纯色」= 全部关，是原有能力，不能删。
  */
 private enum class BackdropSkin(val label: String, val summary: String) {
     ARTWORK("插画", "蓝紫插画背景"),
     GARDEN("花园", "花草篱笆背景"),
     TECH("科技蓝", "深空网格与线框图标"),
+    MIKU("初音", "奶油深青 + 初音角色"),
     PLAIN("纯色", "不叠背景图"),
 }
 
@@ -422,6 +424,7 @@ private fun currentBackdropSkin(): BackdropSkin = when {
     AppSettings.artworkBackdrop -> BackdropSkin.ARTWORK
     AppSettings.gardenSkin -> BackdropSkin.GARDEN
     AppSettings.techSkin -> BackdropSkin.TECH
+    AppSettings.mikuSkin -> BackdropSkin.MIKU
     else -> BackdropSkin.PLAIN
 }
 
@@ -430,6 +433,7 @@ private fun applyBackdropSkin(skin: BackdropSkin) {
         BackdropSkin.ARTWORK -> AppSettings.setArtworkBackdrop(true)
         BackdropSkin.GARDEN -> AppSettings.setGardenSkin(true)
         BackdropSkin.TECH -> AppSettings.setTechSkin(true)
+        BackdropSkin.MIKU -> AppSettings.setMikuSkin(true)
         BackdropSkin.PLAIN -> AppSettings.setPlainBackdrop()
     }
 }
@@ -439,6 +443,7 @@ private val BackdropSkin.accent: Color
         BackdropSkin.ARTWORK -> Color(0xFF9B84FF)
         BackdropSkin.GARDEN -> Color(0xFF35C77E)
         BackdropSkin.TECH -> Color(0xFF2F6BFF)
+        BackdropSkin.MIKU -> Color(0xFF39C5BB)
         BackdropSkin.PLAIN -> Color(0xFF8A8F98)
     }
 
@@ -447,6 +452,8 @@ private fun BackdropSkin.badge(): ImageVector = when (this) {
     BackdropSkin.ARTWORK -> genshinOr(AppIcons.Wallpaper, GenshinIcons.Vision)
     BackdropSkin.GARDEN -> genshinOr(AppIcons.LocalFlorist, GenshinIcons.Dendro)
     BackdropSkin.TECH -> AppIcons.Bolt
+    // 初音：青绿小星（AppIcons.Flare 已存在，不引新图标依赖）
+    BackdropSkin.MIKU -> AppIcons.Flare
     BackdropSkin.PLAIN -> AppIcons.BlurOn
 }
 

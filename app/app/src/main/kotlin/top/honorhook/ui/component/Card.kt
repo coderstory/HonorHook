@@ -203,10 +203,16 @@ private fun Modifier.cardRim(cornerRadius: Dp): Modifier {
     // 科技蓝主题（2026-11-27）：包边改青→蓝→青渐变，投影换成同色系外发光，
     // 亮度由主题层共享的脉动相位驱动（LocalTechPulse，读在 draw 阶段 ⇒ 每帧只重绘不重组）。
     val tech = AppSettings.techSkin
+    val miku = AppSettings.mikuSkin
     val pulseState = LocalTechPulse.current
     val rim = primary.copy(alpha = if (dark) RimAlphaDark else RimAlphaLight)
     val techRimColors = listOf(TechRimCyan, TechRimBlue, TechRimCyan)
-    val shadow = if (dark) ShadowDark else primary
+    val mikuRimColors = listOf(MikuTeal, MikuPink, MikuTeal)
+    val shadow = when {
+        miku -> if (dark) MikuDeep else MikuTeal
+        dark -> ShadowDark
+        else -> primary
+    }
     val sheenAlpha = if (isInDarkTheme()) SheenAlphaDark else SheenAlphaLight
     val squircle = isSquircleEnabled()
     return this.drawWithCache {
@@ -247,7 +253,20 @@ private fun Modifier.cardRim(cornerRadius: Dp): Modifier {
                 end = Offset(size.width, size.height),
             )
         } else null
-        val techSheen = if (tech) Color(0xFFB7ECFF) else Color.White
+        val techSheen = when {
+            tech -> Color(0xFFB7ECFF)
+            miku -> Color(0xFFD8FFF8)
+            else -> Color.White
+        }
+        // 初音：包边青绿→品红→青绿，沿对角线铺；卡片内再叠一层很淡的「五线谱 + 音符」，
+        // 让 44 张卡在换主题后不是只换了一条边。
+        val mikuRim = if (miku) {
+            Brush.linearGradient(
+                colors = mikuRimColors,
+                start = Offset.Zero,
+                end = Offset(size.width, size.height),
+            )
+        } else null
         val sheen = Brush.verticalGradient(
             colorStops = arrayOf(
                 0f to techSheen.copy(alpha = sheenAlpha),
@@ -288,13 +307,24 @@ private fun Modifier.cardRim(cornerRadius: Dp): Modifier {
                     }
                 }
             }
+            if (miku && drawable) {
+                translate(half, half) {
+                    clipPath(path) {
+                        drawMikuGeometry(dark = dark)
+                    }
+                }
+            }
             drawContent()
             if (drawable) {
                 translate(half, half) {
                     clipPath(path) {
                         drawRect(brush = sheen, size = cardSize)
                     }
-                    drawPath(path = path, color = rim, style = Stroke(width = widthPx))
+                    if (mikuRim != null) {
+                        drawPath(path = path, brush = mikuRim, alpha = if (dark) 0.62f else 0.48f, style = Stroke(width = widthPx))
+                    } else {
+                        drawPath(path = path, color = rim, style = Stroke(width = widthPx))
+                    }
                 }
             }
         }
@@ -311,6 +341,83 @@ private fun Modifier.cardRim(cornerRadius: Dp): Modifier {
  *
  * `pulse` 来自主题层共享时钟（0..1 三角波），只用来让节点轻微呼吸 —— 不引入新的动画。
  */
+/**
+ * 初音卡片内层装饰（画在内容之下、裁剪在卡片轮廓内）。
+ *
+ * 与科技蓝的「电路几何」同一位置，但语言换成初音：顶部青绿→品红细带、五线谱 + 两个八分音符、
+ * 右上角三颗像素点。全部用低透明度（0.04~0.12）做材质，不抢卡内文字；没有位图、没有离屏层。
+ */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawMikuGeometry(dark: Boolean) {
+    val w = size.width
+    val h = size.height
+    if (w <= 0f || h <= 0f) return
+    val teal = MikuTeal
+    val pink = MikuPink
+    val alpha = if (dark) 1f else 1f
+
+    // ① 顶部 2dp 主题细带：青绿 → 品红 → 青绿
+    val strip = 2.dp.toPx()
+    drawRect(
+        brush = Brush.horizontalGradient(
+            listOf(teal.copy(alpha = 0.55f * alpha), pink.copy(alpha = 0.42f * alpha), teal.copy(alpha = 0.18f * alpha)),
+        ),
+        size = androidx.compose.ui.geometry.Size(w, strip),
+    )
+
+    // ② 五线谱：顶部 10~26dp 四条发丝线，右侧短一点，给音符留位置
+    val lineColor = teal.copy(alpha = if (dark) 0.11f else 0.075f)
+    val staffTop = 10.dp.toPx()
+    val staffGap = 3.2.dp.toPx()
+    val staffLeft = 14.dp.toPx()
+    val staffRight = w - 14.dp.toPx()
+    repeat(4) { i ->
+        val y = staffTop + staffGap * i
+        drawLine(lineColor, Offset(staffLeft, y), Offset(staffRight - w * 0.025f, y), strokeWidth = 1f)
+    }
+
+    // ③ 两个八分音符：右下、低透明度，浮在点阵/文字之外的空白区
+    val noteColor = pink.copy(alpha = if (dark) 0.16f else 0.11f)
+    drawMikuNote(centerX = w - 34.dp.toPx(), baseY = 22.dp.toPx(), scale = 1f, color = noteColor)
+    drawMikuNote(centerX = w - 22.dp.toPx(), baseY = 17.dp.toPx(), scale = 1f, color = noteColor)
+
+    // ④ 右上角三颗像素点（初音的「01」数字感）：2×2 小方块
+    val dotColor = teal.copy(alpha = if (dark) 0.18f else 0.12f)
+    val dot = 2.dp.toPx()
+    drawRect(dotColor, topLeft = Offset(w - 17.dp.toPx(), 9.dp.toPx()), size = androidx.compose.ui.geometry.Size(dot, dot))
+    drawRect(pink.copy(alpha = if (dark) 0.20f else 0.14f), topLeft = Offset(w - 13.dp.toPx(), 11.dp.toPx()), size = androidx.compose.ui.geometry.Size(dot, dot))
+    drawRect(dotColor, topLeft = Offset(w - 9.dp.toPx(), 13.dp.toPx()), size = androidx.compose.ui.geometry.Size(dot, dot))
+}
+
+/** 一个八分音符：椭圆符头 + 符干 + 一条符尾。`baseY` 是符头中心。 */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawMikuNote(
+    centerX: Float,
+    baseY: Float,
+    scale: Float,
+    color: Color,
+) {
+    val headW = 5.2.dp.toPx() * scale
+    val headH = 3.8.dp.toPx() * scale
+    val stem = 9.dp.toPx() * scale
+    drawOval(
+        color = color,
+        topLeft = Offset(centerX - headW / 2f, baseY - headH / 2f),
+        size = androidx.compose.ui.geometry.Size(headW, headH),
+    )
+    drawLine(
+        color = color,
+        start = Offset(centerX + headW / 2f - 0.6f, baseY - headH / 2f),
+        end = Offset(centerX + headW / 2f - 0.6f, baseY - headH / 2f - stem),
+        strokeWidth = 1.3.dp.toPx() * scale,
+    )
+    val flagEnd = Offset(centerX + headW / 2f + 3.4.dp.toPx() * scale, baseY - headH / 2f - stem * 0.72f)
+    drawLine(
+        color = color,
+        start = Offset(centerX + headW / 2f - 0.6f, baseY - headH / 2f - stem),
+        end = flagEnd,
+        strokeWidth = 1.3.dp.toPx() * scale,
+    )
+}
+
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawTechGeometry(dark: Boolean, pulse: Float) {
     val w = size.width
     val h = size.height

@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HonorHook Splash · 粉色插画整图版</title>
+<style>
+  :root {
+    --pink: #F8BEC6;
+    --ink: #5A2233;
+    --teal: #1E6F66;
+    --teal-soft: #2F8F86;
+    --sub: #7A4450;
+    --cream: #FFF8F5;
+    --sans: "Noto Sans CJK SC", "Noto Sans CJK JP", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --serif: "Noto Serif CJK SC", "Noto Serif", "Songti SC", serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: grid; place-items: center;
+    background: radial-gradient(circle at 50% 0%, #2a1a21, #120c0f 70%);
+    font-family: var(--sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .stage {
+    width: min(94vw, calc(94vh * 9 / 16));
+    aspect-ratio: 9 / 16;
+    border-radius: 2.2vw;
+    box-shadow: 0 24px 80px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.04);
+    overflow: hidden;
+  }
+  .screen {
+    position: relative;
+    width: 100%; height: 100%;
+    container-type: size;
+    overflow: hidden;
+    background: var(--pink);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* ---------- 背景装饰 ---------- */
+  .frame { position: absolute; inset: 3.5cqw; border: 1px solid rgba(90,34,51,.15); pointer-events: none; }
+  .corner { position: absolute; width: 3.5cqw; height: 3.5cqw; border: 0 solid rgba(90,34,51,.24); pointer-events: none; }
+  .c1 { top: 3.5cqw; left: 3.5cqw; border-top-width: 2px; border-left-width: 2px; }
+  .c2 { top: 3.5cqw; right: 3.5cqw; border-top-width: 2px; border-right-width: 2px; }
+  .c3 { bottom: 3.5cqw; left: 3.5cqw; border-bottom-width: 2px; border-left-width: 2px; }
+  .c4 { bottom: 3.5cqw; right: 3.5cqw; border-bottom-width: 2px; border-right-width: 2px; }
+
+  .dots {
+    position: absolute; left: 2cqw; right: 2cqw; top: 56cqh; bottom: 1cqh;
+    background-image: radial-gradient(circle, rgba(90,34,51,.075) 1.5px, transparent 1.6px);
+    background-size: 2.3cqw 2.3cqw;
+    background-position: 0 0;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 100%);
+    pointer-events: none;
+  }
+
+  .spark {
+    position: absolute; left: var(--x); top: var(--y);
+    width: calc(var(--r) * 2.6); height: calc(var(--r) * 2.6);
+    margin: calc(var(--r) * -1.3) 0 0 calc(var(--r) * -1.3);
+    background: var(--c, var(--cream));
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    opacity: .8;
+    animation: twinkle 3.6s ease-in-out infinite;
+    animation-delay: var(--d, 0s);
+    pointer-events: none;
+  }
+  .s2, .s4, .s6, .s8 { --c: var(--teal-soft); opacity: .55; }
+  .s1 { --x: 10%;  --y: 22.5%; --r: 1.00cqw; --d: -.2s; }
+  .s2 { --x: 90%;  --y: 20.5%; --r: .90cqw; --d: -1.1s; }
+  .s3 { --x: 8%;   --y: 43.0%; --r: .70cqw; --d: -.6s; }
+  .s4 { --x: 92%;  --y: 40.5%; --r: .80cqw; --d: -2.0s; }
+  .s5 { --x: 20%;  --y: 63.5%; --r: .70cqw; --d: -1.5s; }
+  .s6 { --x: 80%;  --y: 61.5%; --r: .80cqw; --d: -.9s; }
+  .s7 { --x: 33%;  --y: 10.5%; --r: .60cqw; --d: -2.4s; }
+  .s8 { --x: 67%;  --y: 9.5%;  --r: .70cqw; --d: -.4s; }
+
+  /* ---------- 顶栏 ---------- */
+  .brand {
+    position: absolute; top: 5.2cqh; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: center; gap: 1.4cqw;
+    color: rgba(90,34,51,.42);
+    font-size: 2.8cqw; font-weight: 500;
+    letter-spacing: .44em;
+    text-indent: .44em;
+    pointer-events: none;
+  }
+  .brand .rule { width: 10cqw; height: 1px; background: rgba(90,34,51,.20); }
+
+  /* ---------- 插画：整图当背景，底色与页面同色 ---------- */
+  .hero {
+    position: absolute; top: 13.5cqh; left: 50%;
+    width: 68cqw;
+    aspect-ratio: 1184 / 1584;
+    transform: translateX(-50%);
+    will-change: transform, opacity;
+  }
+  .hero img {
+    display: block; width: 100%; height: 100%;
+    transform-origin: 50% 45%;
+    will-change: transform;
+  }
+
+  /* ---------- 底部文字 ---------- */
+  .title {
+    position: absolute; left: 0; right: 0; bottom: 10.5cqh;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .title-row { display: flex; align-items: baseline; line-height: 1; }
+  .re {
+    font-family: var(--serif); font-style: italic; font-weight: 600;
+    font-size: 9.78cqw; color: var(--teal);
+    letter-spacing: .005em;
+    margin-right: .35cqw;
+  }
+  .han {
+    font-size: 10.4cqw; font-weight: 900; color: var(--ink);
+    letter-spacing: .01em;
+  }
+  .orn {
+    width: 24cqw; height: 1.2cqh;
+    margin: 1.2cqh 0 1.4cqh;
+    display: flex; align-items: center; gap: 1.2cqw;
+  }
+  .orn .line { flex: 1; height: 1px; background: rgba(90,34,51,.24); }
+  .orn .dia { width: 1.1cqw; height: 1.1cqw; background: var(--teal-soft); transform: rotate(45deg); }
+  .sub {
+    font-size: 2.95cqw; letter-spacing: .16em;
+    color: rgba(122,68,80,.78);
+    white-space: nowrap;
+  }
+  .load { display: flex; gap: 1.4cqw; margin-top: 2.2cqh; }
+  .load i {
+    width: 1.0cqw; height: 1.0cqw; border-radius: 50%;
+    background: rgba(90,34,51,.62);
+    animation: dotPulse 1.2s ease-in-out infinite;
+  }
+  .load i:nth-child(2) { animation-delay: -.96s; }
+  .load i:nth-child(3) { animation-delay: -.80s; }
+
+  /* ---------- HUD ---------- */
+  .hud {
+    position: absolute; top: 2.0cqh; right: 2.4cqw; z-index: 10;
+    display: flex; gap: 1.2cqw;
+  }
+  .hud button {
+    font: inherit; font-size: 2.6cqw; line-height: 1;
+    color: var(--ink); cursor: pointer;
+    padding: .9cqw 1.6cqw; border-radius: 999px;
+    background: rgba(255,248,245,.58);
+    border: 1px solid rgba(90,34,51,.16);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .hud button[aria-pressed="true"] { background: rgba(255,248,245,.92); border-color: rgba(90,34,51,.34); }
+
+  /* ---------- 入场 ---------- */
+  .screen.run .hero { animation: heroIn 1.25s cubic-bezier(.16,1,.3,1) both; }
+  .screen.run .hero img { animation: imgIn 1.9s cubic-bezier(.16,1,.3,1) both; }
+  .screen.run .brand { animation: chromeIn .9s ease-out .12s both; }
+  .screen.run .frame, .screen.run .corner { animation: chromeIn .9s ease-out .08s both; }
+  .screen.run .dots { animation: chromeIn 1s ease-out .20s both; }
+  .screen.run .title .re { animation: titleIn .62s cubic-bezier(.16,1,.3,1) .48s both; }
+  .screen.run .title .h1 { animation: titleIn .62s cubic-bezier(.16,1,.3,1) .58s both; }
+  .screen.run .title .h2 { animation: titleIn .62s cubic-bezier(.16,1,.3,1) .68s both; }
+  .screen.run .orn { animation: chromeIn .7s ease-out .86s both; }
+  .screen.run .sub { animation: subIn .6s cubic-bezier(.16,1,.3,1) .95s both; }
+  .screen.run .load { animation: chromeIn .5s ease-out 1.12s both; }
+
+  /* ---------- 退场 ---------- */
+  .screen.leaving .hero { animation: heroOut .5s ease-in both !important; }
+  .screen.leaving .title .re,
+  .screen.leaving .title .h1,
+  .screen.leaving .title .h2 { animation: titleOut .5s ease-in both !important; }
+  .screen.leaving .brand,
+  .screen.leaving .frame,
+  .screen.leaving .corner,
+  .screen.leaving .dots,
+  .screen.leaving .spark,
+  .screen.leaving .orn,
+  .screen.leaving .sub,
+  .screen.leaving .load { animation: fadeOut .5s ease-in both !important; }
+
+  /* ---------- 减少动画 ---------- */
+  .screen.reduce .hero,
+  .screen.reduce .hero img,
+  .screen.reduce .brand,
+  .screen.reduce .frame,
+  .screen.reduce .corner,
+  .screen.reduce .dots,
+  .screen.reduce .title .re,
+  .screen.reduce .title .h1,
+  .screen.reduce .title .h2,
+  .screen.reduce .orn,
+  .screen.reduce .sub,
+  .screen.reduce .load,
+  .screen.reduce .spark { animation: none !important; opacity: 1; transform: none; }
+  .screen.reduce .hero { transform: translateX(-50%); }
+
+  @keyframes heroIn {
+    from { opacity: 0; transform: translate(-50%, 2.2cqh) scale(.97); }
+    to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  }
+  @keyframes imgIn {
+    from { transform: scale(1.03); }
+    to   { transform: scale(1); }
+  }
+  @keyframes titleIn {
+    from { opacity: 0; transform: translateY(2.2cqh) scale(.96); filter: blur(5px); }
+    to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  }
+  @keyframes subIn {
+    from { opacity: 0; transform: translateY(1.2cqh); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes chromeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes fadeOut {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+  }
+  @keyframes heroOut {
+    from { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    to   { opacity: 0; transform: translate(-50%, -1.6cqh) scale(1.01); }
+  }
+  @keyframes titleOut {
+    from { opacity: 1; transform: translateY(0); filter: blur(0); }
+    to   { opacity: 0; transform: translateY(-2.4cqh); filter: blur(6px); }
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: .22; transform: scale(.72) rotate(0deg); }
+    50%      { opacity: .90; transform: scale(1.0) rotate(45deg); }
+  }
+  @keyframes dotPulse {
+    0%, 100% { opacity: .28; transform: scale(.9); }
+    50%      { opacity: .92; transform: scale(1.18); }
+  }
+  @media (max-width: 520px) {
+    .stage { width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="screen" id="screen" role="img" aria-label="HonorHook 启动页：粉色初音插画背景，标题 Re:荣耀">
+      <div class="frame"></div>
+      <div class="corner c1"></div><div class="corner c2"></div>
+      <div class="corner c3"></div><div class="corner c4"></div>
+      <div class="dots"></div>
+      <span class="spark s1"></span><span class="spark s2"></span>
+      <span class="spark s3"></span><span class="spark s4"></span>
+      <span class="spark s5"></span><span class="spark s6"></span>
+      <span class="spark s7"></span><span class="spark s8"></span>
+
+      <div class="brand"><span class="rule"></span>HONORHOOK<span class="rule"></span></div>
+
+      <div class="hero"><img src="miku-pink.webp" alt=""></div>
+
+      <div class="title">
+        <div class="title-row">
+          <span class="re">Re:</span>
+          <span class="han h1">荣</span>
+          <span class="han h2">耀</span>
+        </div>
+        <div class="orn"><span class="line"></span><span class="dia"></span><span class="line"></span></div>
+        <div class="sub">荣耀功能增强模块 · v1.4.1</div>
+        <div class="load"><i></i><i></i><i></i></div>
+      </div>
+
+      <div class="hud" id="hud">
+        <button type="button" id="speedBtn" aria-pressed="false">0.4×</button>
+        <button type="button" id="loopBtn" aria-pressed="true">循环</button>
+        <button type="button" id="replayBtn">重播</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const screen = document.getElementById('screen');
+  const hud = document.getElementById('hud');
+  const speedBtn = document.getElementById('speedBtn');
+  const loopBtn = document.getElementById('loopBtn');
+  const replayBtn = document.getElementById('replayBtn');
+
+  const T_EXIT = 2600;
+  const FADE = 500;
+  const GAP = 720;
+
+  let speed = 1;
+  let loopOn = true;
+  let leaving = false;
+  let timers = [];
+
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) screen.classList.add('reduce');
+
+  function clearTimers() {
+    timers.forEach(clearTimeout);
+    timers = [];
+  }
+
+  // 与 CSS 同速：CSS 动画走 playbackRate，JS 计时器按同一倍率换算
+  function syncRates() {
+    document.getAnimations().forEach((a) => {
+      try { a.playbackRate = speed; } catch (e) { /* 个别浏览器不支持 */ }
+    });
+  }
+
+  function at(ms, fn) {
+    timers.push(setTimeout(fn, ms / speed));
+  }
+
+  function leave() {
+    if (leaving) return;
+    leaving = true;
+    screen.classList.add('leaving');
+    syncRates();
+    at(FADE, () => {
+      if (loopOn) {
+        at(GAP, start);
+      }
+    });
+  }
+
+  function start() {
+    clearTimers();
+    leaving = false;
+    screen.classList.remove('leaving', 'run');
+    // 强制回流：让 CSS 动画从 0 重新开始
+    void screen.offsetWidth;
+    screen.classList.add('run');
+    syncRates();
+    // 退场动画是新创建的，rAF 再补一次倍率
+    requestAnimationFrame(syncRates);
+    at(T_EXIT, leave);
+  }
+
+  screen.addEventListener('click', (e) => {
+    if (e.target.closest('#hud')) return;
+    leave();
+  });
+
+  speedBtn.addEventListener('click', () => {
+    speed = speed === 1 ? 0.4 : 1;
+    speedBtn.textContent = speed === 1 ? '0.4×' : '1×';
+    speedBtn.setAttribute('aria-pressed', String(speed !== 1));
+    start();
+  });
+
+  loopBtn.addEventListener('click', () => {
+    loopOn = !loopOn;
+    loopBtn.setAttribute('aria-pressed', String(loopOn));
+    loopBtn.textContent = loopOn ? '循环' : '单次';
+  });
+
+  replayBtn.addEventListener('click', start);
+
+  start();
+})();
+</script>
+</body>
+</html>

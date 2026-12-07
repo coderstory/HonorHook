@@ -1,6 +1,7 @@
 package top.honorhook.ui.screen
 
-import top.honorhook.ui.component.AppIcons
+import top.honorhook.R
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
@@ -48,11 +49,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import top.honorhook.ui.component.genshin.GenshinIcons
-import top.honorhook.ui.component.genshin.genshinOr
 import top.honorhook.FeatureCatalog
 import top.honorhook.ui.FeatureStore
-import top.honorhook.ui.component.IconBadge
+import top.honorhook.ui.component.MikuIconBadge
 import top.honorhook.ui.scope.ScopeRestarter
 import top.honorhook.BuildConfig
 import top.honorhook.ui.update.UpdateChecker
@@ -160,9 +159,8 @@ private fun SettingsMain(
                             summary = "把相关应用关掉后重新打开",
                             startAction = {
                                 // 2026-11-08 图标统一成 IconBadge（淡色底 + 同色字形，同工具箱磁贴的观感）
-                                IconBadge(
-                                    icon = genshinOr(AppIcons.RestartAlt, GenshinIcons.Pyro),
-                                    accent = Color(0xFFF0A93B),
+                                MikuIconBadge(
+                                    res = R.drawable.miku_set_restart,
                                     contentDescription = "重启目标应用",
                                     modifier = Modifier.padding(end = 10.dp),
                                 )
@@ -182,9 +180,8 @@ private fun SettingsMain(
                             title = "主题设置",
                             summary = "主题色、深浅色与液态玻璃",
                             startAction = {
-                                IconBadge(
-                                    icon = genshinOr(AppIcons.Palette, GenshinIcons.Electro),
-                                    accent = Color(0xFF9B84FF),
+                                MikuIconBadge(
+                                    res = R.drawable.miku_set_theme,
                                     contentDescription = "主题设置",
                                     modifier = Modifier.padding(end = 10.dp),
                                 )
@@ -206,9 +203,8 @@ private fun SettingsMain(
                             title = "检查更新",
                             summary = updateSummary,
                             startAction = {
-                                IconBadge(
-                                    icon = genshinOr(AppIcons.SystemUpdateAlt, GenshinIcons.Anemo),
-                                    accent = Color(0xFF4FA8FF),
+                                MikuIconBadge(
+                                    res = R.drawable.miku_set_update,
                                     contentDescription = "检查更新",
                                     modifier = Modifier.padding(end = 10.dp),
                                 )
@@ -229,9 +225,8 @@ private fun SettingsMain(
                         ArrowPreference(
                             title = "关于",
                             startAction = {
-                                IconBadge(
-                                    icon = genshinOr(AppIcons.Info, GenshinIcons.Primogem),
-                                    accent = Color(0xFF2BB3C0),
+                                MikuIconBadge(
+                                    res = R.drawable.miku_set_about,
                                     contentDescription = "关于",
                                     modifier = Modifier.padding(end = 10.dp),
                                 )
