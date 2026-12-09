@@ -1187,3 +1187,39 @@ dex 解析器（header → string/type/proto/method_ids → class_defs → class
   后台 logcat 捕获再操作
 - 重试路径疑绕 hook：11:40/11:48 图标重试、12:39 字体下载均零 DOWNLOAD_TYPE_ROUTE
   日志（resumeDownload 链不经过 addDownloadItem 读点）——无实证，仅记录
+
+## 2026-12-09 · 20.1.72.301 适配（MT MCP dex 直查，未跑真机判据）
+
+设备 2026-12-09 OTA 到 **20.1.72.301**（支持集合止于 71.301）。未登记 ⇒ 按基线表盲挂，
+`tools/mt-adapt-com.hihonor.android.thememanager.txt` 报 ALIVE 48/68（该 68 含 systemui/cloud
+跨包残留点，**不是** theme 覆盖率；theme 真实点表 = 55 点）。
+
+**旧坐标在 72.301 被「复用」而非消失**（71.301 四个混淆名全部落到无关类，直接按方法名核对会假命中）：
+
+| 71.301 | 72.301 实际类 | 证据 |
+|---|---|---|
+| zh5（Sharepref） | `zh5` = **ShapePathParser** | outline：source=ShapePathParser.java，仅 `<clinit>/<init>` |
+| k73（LiveWallpaperHelper） | `k73` = **ListViewAutoScrollHelper** | outline：source=ListViewAutoScrollHelper.java，canTargetScroll* |
+| ma1（DownloadItemIfVip） | `ma1` = **DownloadItemIfAudit** | outline：source=DownloadItemIfAudit.java，**同名 downloadItem()V / productSendFinish(I,String,String,Pair)V 仍在** ⇒ 按方法名判 ALIVE 必错，必须按 source/锚串 |
+| y16（ThemeCheckTool） | `y16` = **TextureAttribute** | outline：source=TextureAttribute.java，createAmbient/createBump |
+
+**新坐标（逐点，MT MCP `mt_apk_dex_read_class_outline` 实证）**：
+
+| 源名 | 71.301 | **72.301** | 方法签名（参数个数核对表内点） | 定位锚 |
+|---|---|---|---|---|
+| SharepreferenceUtils（云控读点） | zh5 | **ii5** | `getBoolean(Ljava/lang/String;)Z` / `getBoolean(Ljava/lang/String;Z)Z`，均 public static | 串 `themename` 命中 22 类，其中唯一 source=SharepreferenceUtils.java 且带双 getBoolean 重载的是 ii5 |
+| LiveWallpaperHelper | k73 | **a83** | `createApplyWallPaper(Lcom/hihonor/android/thememanager/common/WallPaperInfo;)V` public static；`getDecryWallpaperPath(Ljava/lang/String;)Ljava/lang/String;` public static | 串 `applyWallpaper path = ` 全 dex 唯一宿主 a83；source=LiveWallpaperHelper.java |
+| DownloadItemIfVip | ma1 | **ta1** | `downloadItem()V` public；`productSendFinish(ILjava/lang/String;Ljava/lang/String;Lkotlin/Pair;)V` public | 串 `Start to download vip product` 全 dex 唯一宿主 ta1；source=DownloadItemIfVip.java |
+| ThemeCheckTool | y16 | **k26** | `getDecryptTheme(String,String,String,Z)ThemeInfo` public static declared-synchronized；`getDecryptFile(String,File)File` public static；`getDecryptWallpaperFile(String,File)File` public static | 方法名 `getDecryptWallpaperFile` 全 dex 唯一持有者 k26；source=ThemeCheckTool.java |
+
+**全表复核**：把 63.305 表（55 点）按「u15→ii5 / bz2→a83 / f71→ta1 / e26→k26」替换后，逐点按
+「类存在 + 方法名 + 参数个数」在 72.301 outline 复核 = **55/55 ALIVE**（27 个类，一次 workspace
+open 后 1.1s 跑完；脚本 `/tmp/verify_theme.py`，口径同 `tools/adapt_mt.py`）。未发现其它 CLASS_MISSING。
+
+**本轮工具事实（省下次时间）**：MT MCP 建 workspace 0.8s；`dex_strings` 搜串 ~9s/次；
+`dex_names` 大 limit（400）会挂死（≥3min），`smaliq` 全库 smali 搜索 >4min 超时——一律用
+「单串 dex_strings → outline 核对 source+签名」两步，别用全库 smali/名字扫。
+
+**落表动作（hooker）**：新建 `ThemeStoreMap_20_1_72_301.kt`（= 71.301 表换上述四个类名）→
+`ThemeStoreHook.versionTables` 注册 → `decryptToolClass` 覆盖 **k26**（W2 付费壁纸解密）→
+`FeatureCatalog.extraVersions` 加 `20.1.72.301`。判据期望 `installed 55/55`（真机由用户/builder 采）。

@@ -200,7 +200,7 @@ object FeatureCatalog {
                 Feature(KEY_THEME_AD_OFF, R.string.feature_theme_ad_off_title, R.string.feature_theme_ad_off_desc),
             ),
             baselineVersion = "20.1.63.305",   // aapt2 实证（原 ThemeStoreHook 私有常量上提）
-            extraVersions = setOf("20.1.65.302", "20.1.67.302", "20.1.67.303", "20.1.69.311", "20.1.71.301"),   // 65.302 = 10-23（3 混淆类改名）；67.302 = 11-02（f71→wb1）；67.303 = 11-07 实装（4 混淆类改名，ThemeStoreMap_20_1_67_303）；69.311 = 11-24 OTA 实装（4 混淆类改名，ThemeStoreMap_20_1_69_311；盲挂判据 installed 51/54）；71.301 = 12-04 实装（4 混淆类改名，ThemeStoreMap_20_1_71_301；盲挂判据 installed 52/55）
+            extraVersions = setOf("20.1.65.302", "20.1.67.302", "20.1.67.303", "20.1.69.311", "20.1.71.301", "20.1.72.301"),   // 65.302 = 10-23（3 混淆类改名）；67.302 = 11-02（f71→wb1）；67.303 = 11-07 实装（4 混淆类改名，ThemeStoreMap_20_1_67_303）；69.311 = 11-24 OTA 实装（4 混淆类改名，ThemeStoreMap_20_1_69_311；盲挂判据 installed 51/54）；71.301 = 12-04 实装（4 混淆类改名，ThemeStoreMap_20_1_71_301；盲挂判据 installed 52/55）；72.301 = 12-09 实装（4 混淆类改名 zh5→ii5 / k73→a83 / ma1→ta1 / y16→k26，旧名被无关类复用，ThemeStoreMap_20_1_72_301；63.305 表 55 点替换后 MT MCP 逐点核 55/55 ALIVE，见 docs/reverse/theme-store.md 2026-12-09 节）
         ),
         Target(
             "com.android.packageinstaller", R.string.target_name_installer,
@@ -253,8 +253,8 @@ object FeatureCatalog {
                 Feature(KEY_WALLPAPER_LOOP, R.string.feature_wallpaper_loop_title, R.string.feature_wallpaper_loop_desc),
             ),
             baselineVersion = "18.0.0.234",  // dumpsys package 实证（原 LauncherHook 私有常量上提）
-            extraVersions = setOf("18.0.0.259", "18.0.0.331"),  // 259 = 2026-10-20 设备升级版（5/5 挂载点全活，10-20/10-27 两轮真机判据）；331 = 2026-11-11 实装：N2 收口换 SystemUiProxy.removeHnAllTask（LauncherMap_18_0_0_234 同表更新），其余 4 点零漂移（adapt_mt ALIVE 4/5→换点后 5/5）
-            versionsSharingBaseline = setOf("18.0.0.259", "18.0.0.331"),  // 同一默认套：331 起 N2 收口点已随版更新（SystemUiProxy.removeHnAllTask），仍共用一张表
+            extraVersions = setOf("18.0.0.259", "18.0.0.331", "18.0.0.363"),  // 259 = 2026-10-20 设备升级版（5/5 挂载点全活，10-20/10-27 两轮真机判据）；331 = 2026-11-11 实装：N2 收口换 SystemUiProxy.removeHnAllTask（LauncherMap_18_0_0_234 同表更新），其余 4 点零漂移（adapt_mt ALIVE 4/5→换点后 5/5）；363 = 2026-12-09 实装：MT MCP adapt_mt ALIVE 5/5（零漂移，纯登记）
+            versionsSharingBaseline = setOf("18.0.0.259", "18.0.0.331", "18.0.0.363"),  // 同一默认套：331 起 N2 收口点已随版更新（SystemUiProxy.removeHnAllTask），仍共用一张表
         ),
         Target(
             "com.android.systemui", R.string.target_name_systemui,
@@ -281,7 +281,7 @@ object FeatureCatalog {
                 Feature(KEY_OTA_BLOCK, R.string.feature_ota_block_title, R.string.feature_ota_block_desc),
             ),
             baselineVersion = "18.0.3.230",  // 2026-10-13 荣耀 OTA（真机日志 dumpsys 实证）；挂载点 11/11 全活（manifest 稳定组件名）
-            extraVersions = setOf("18.0.4.115"),  // 2026-11-11 实装：11/11 ALIVE（tools/adapt_mt.py，MT MCP 精准校验）
+            extraVersions = setOf("18.0.4.115", "18.0.4.126"),  // 115 = 2026-11-11 实装：11/11 ALIVE；126 = 2026-12-09 实装：MT MCP adapt_mt ALIVE 11/11（零漂移，纯登记）
         ),
         // 升级引导（2026-10-25 归并）：与 ouc 同键（KEY_OTA_BLOCK）——UI 侧两个开关控同一状态本就冗余，
         // 入口并入「系统更新」卡；Target 留壳供 scope 页与 baselineVersionOf 查表（壁纸壳同款）。
@@ -297,7 +297,7 @@ object FeatureCatalog {
                 Feature(KEY_MMS_AD_OFF, R.string.feature_mms_ad_off_title, R.string.feature_mms_ad_off_desc),
             ),
             baselineVersion = "19.0.9.306",  // dumpsys 实证 2026-10-19（设备 AAK-AN00；原 MmsHook 私有常量上提）；304→306 挂载点零漂移，adapt 双侧核对（宿主+插件 10.0.41.308）
-            extraVersions = setOf("19.0.10.310"),  // 2026-11-07 实装：宿主侧 2 点 ALIVE；插件侧 3 点（com.ted.sms.*）base.apk 无类属既有设计，随插件加载
+            extraVersions = setOf("19.0.10.310", "19.0.10.320"),  // 310 = 2026-11-07 实装：宿主侧 2 点 ALIVE；320 = 2026-12-09 实装：宿主侧 2/2 ALIVE（4 个 com.ted.sms.* 点 base.apk 无类属既有设计，随插件加载）
         ),
         Target(
             "com.sohu.inputmethod.sogou.honor", R.string.target_name_ime,
@@ -325,7 +325,7 @@ object FeatureCatalog {
                 Feature(KEY_JD_SPLASH, R.string.feature_jd_splash_title, R.string.feature_jd_splash_desc),
             ),
             baselineVersion = "16.1.0",  // dumpsys 实证 2026-10-12（dex 级锚点核对见 docs/reverse/jd.md §二·2）
-            extraVersions = setOf("16.1.50", "16.2.0"),  // 16.1.50 = 2026-10-23 升级版；单点开屏跳过跨版本成立，installed 1/1×6 进程（2026-10-27 真机判据）；16.2.0 = 2026-11-25 复核，未登记时已 installed 1/1×6 进程（零漂移，纯登记）
+            extraVersions = setOf("16.1.50", "16.2.0", "16.2.27"),  // 16.1.50 = 2026-10-23 升级版；单点开屏跳过跨版本成立，installed 1/1×6 进程（2026-10-27 真机判据）；16.2.0 = 2026-11-25 复核，未登记时已 installed 1/1×6 进程（零漂移，纯登记）；16.2.27 = 2026-12-09 MT MCP ALIVE：JDHomeManager#a(BaseActivity,int)void 逐点命中（证据 tools/mt-adapt-com.jingdong.app.mall.txt）
         ),
         Target(
             "com.aimazhishi.mfa.authenticator", R.string.target_name_mfa,
@@ -402,7 +402,7 @@ object FeatureCatalog {
                 Feature(KEY_SYSMGR_ANTIVIRUS, R.string.feature_sysmgr_antivirus_title, R.string.feature_sysmgr_antivirus_desc),
             ),
             baselineVersion = "17.0.0.414",  // jadx 反编译产物实证（sysmgrsvc-jadx，2026-10-13）
-            extraVersions = setOf("17.0.0.455", "17.0.0.457", "17.0.0.473", "17.0.0.583", "17.0.0.584"),  // 455 = 10-20 真机 3/3；457 = 10-27 OTA 后 3/3；473 = 11-07 实装 3/3；583 = 11-11 实装 3/3；584 = 11-12 实装 3/3（均无独立版本表，同套挂载点）
+            extraVersions = setOf("17.0.0.455", "17.0.0.457", "17.0.0.473", "17.0.0.583", "17.0.0.584", "17.0.0.620"),  // 455 = 10-20 真机 3/3；457 = 10-27 OTA 后 3/3；473 = 11-07 实装 3/3；583 = 11-11 实装 3/3；584 = 11-12 实装 3/3；620 = 12-09 实装 MT MCP ALIVE 3/3（均无独立版本表，同套挂载点）
         ),
         Target(
             "com.xingin.xhs", R.string.target_name_xhs,
@@ -424,6 +424,7 @@ object FeatureCatalog {
                 Feature(KEY_PHOTOS_AI, R.string.feature_photos_ai_title, R.string.feature_photos_ai_desc),
             ),
             baselineVersion = "153.0.0.582",  // dumpsys 实证 2026-11-10；无挂载点（能力注入型），版本只作记录
+            extraVersions = setOf("153.0.0.646"),  // 2026-12-09 MT MCP ALIVE：无挂载点，核的是 visionkit 反射面 27/27 全中（ImageEnhancer/ImageExtender/VisionImage/Builder/Result 全链）；证据 tools/mt-adapt-com.hihonor.photos.txt
         ),
         // 壁纸两宿主：功能入口已归并到「系统桌面」卡（见 launcher Target），此处留壳供
         // scope 页与 baselineVersionOf 查表——hidden 且 features 为空，UI 不出卡。
@@ -431,14 +432,14 @@ object FeatureCatalog {
             "com.hihonor.wallpapereditor", R.string.target_name_wallpapereditor,
             listOf(),
             baselineVersion = "153.0.0.423",  // dumpsys 实证 2026-10-16（docs/reverse/wallpaper-editor.md §一）
-            extraVersions = setOf("153.0.0.502", "153.0.0.567"),  // 502 = 2026-11-06 设备升级版 3/3 ALIVE；567 = 2026-11-11 实装 3/3 ALIVE（tools/adapt_mt.py，MT MCP 精准校验）
+            extraVersions = setOf("153.0.0.502", "153.0.0.567", "153.0.0.637"),  // 502 = 2026-11-06 设备升级版 3/3 ALIVE；567 = 2026-11-11 实装 3/3 ALIVE（tools/adapt_mt.py，MT MCP 精准校验）；637 = 2026-12-09 实装：3 点全活零坐标变更（W16 VideoTranscoder#startTranscode、W18 setLeft/RightCropPosition(J)，MT MCP outline 复核，见 docs/reverse/wallpaper-editor.md §十二）
             hidden = true,
         ),
         Target(
             "com.hihonor.livewallpaper.paradise", R.string.target_name_livewallpaper,
             listOf(),
             baselineVersion = "11.0.0.252",  // dumpsys 实证 2026-10-16（docs/reverse/wallpaper-editor.md §一）
-            extraVersions = setOf("11.0.0.262", "11.0.0.300"),  // 262 = 2026-11-06 设备升级版 3/3 ALIVE；300 = 2026-11-11 实装：VisionControllerImpl l3.l→z3.o（运行期按 VisionController 类型名反射定位，代码零改动；adapt 静态表已同步）
+            extraVersions = setOf("11.0.0.262", "11.0.0.300", "11.0.0.330"),  // 262 = 2026-11-06 设备升级版 3/3 ALIVE；300 = 2026-11-11 实装：VisionControllerImpl l3.l→z3.o（运行期按 VisionController 类型名反射定位，代码零改动；adapt 静态表已同步）；330 = 2026-12-09 实装：受体 z3.o→k6.o（DexKit 串锚原样存活，运行期反射定位，代码零改动），见 docs/reverse/livewallpaper-paradise.md §2026-12-09
             hidden = true,
         ),
         // ---- 新增游戏套件目标（极客模式自动关闭的源头）----
@@ -450,6 +451,7 @@ object FeatureCatalog {
                 Feature(KEY_GAMEKIT_RESTART_PERSISTENT, R.string.feature_gamekit_restart_persistent_title, R.string.feature_gamekit_restart_persistent_desc),
             ),
             baselineVersion = "12.0.0.023",  // system-files/gamekit-jadx 反编译实证（/system/app/GameKit/GameKit.apk，dumpsys 12.0.0.023）
+            extraVersions = setOf("12.0.0.028"),  // 2026-12-09 MT MCP ALIVE：b0#g(String) / Y0#onReceive(Context,Intent) / Y0.a 字段 / c0#c(Context) 三点全中（证据 tools/mt-adapt-com.hihonor.game.kitserver.txt）
         ),
         // GameService 实际跑在 com.hihonor.iaware 进程里（2026-11-30 dumpsys 实证）——scope 侧别名宿主，
         // 功能仍归上面的「游戏套件」卡，这里留壳（hidden + 空 features），只在 scope 页与版本查表里出现。
