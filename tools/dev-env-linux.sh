@@ -12,6 +12,10 @@ if [ -x "$ROOT/tools/jdk-21/bin/jlink" ]; then
   export JAVA_HOME="$ROOT/tools/jdk-21"
 elif [ -x "${PREFIX:-/data/user/0/com.dsharnessmobile.shell/files/usr}/lib/jvm/java-21-openjdk/bin/jlink" ]; then
   export JAVA_HOME="${PREFIX:-/data/user/0/com.dsharnessmobile.shell/files/usr}/lib/jvm/java-21-openjdk"   # Termux/DSH 包管理器装的 JDK
+elif [ -x /usr/lib/jvm/java-21-openjdk/bin/jlink ]; then
+  export JAVA_HOME=/usr/lib/jvm/java-21-openjdk   # Ubuntu proot / 桌面 Linux 系统包 JDK 21
+elif [ -x /usr/lib/jvm/java-21-openjdk-arm64/bin/jlink ]; then
+  export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-arm64
 else
   export JAVA_HOME="$ROOT/tools/jdk-21"   # 均缺失：保留原路径，由 require 报出明确错误
 fi
