@@ -96,6 +96,47 @@ settings 14.0.0.210 / ouc 18.0.3.230 / mms 19.0.9.306 / systemui 17.0.0.1）。
 
 ## 五、应验判据
 
+### 判据快照（2026-12-09 OTA 复核：未适配清零 + 真机判据已采 15:51–16:25）
+
+> **2026-12-09 11:40–11:50 MT MCP 实装扫描 + 12:15 复核**（`mt_apk_list_installed_apps` 逐包取 versionName，23 个 target = 22 个带版本集合 + `com.hihonor.iaware` 通杀）：**未适配 0 / 已适配 21 / 未安装 2**。11:50 首扫是 10 未适配；lead 先登记 launcher **18.0.0.363** / ouc **18.0.4.126** / mms **19.0.10.320** / sysmgr **17.0.0.620**（MT MCP `adapt_mt` ALIVE：launcher 5/5、ouc 11/11、sysmgr 3/3；mms base 2/2、另 4 点在插件包），12:15 前后 theme **20.1.72.301** / 壁纸编辑器 **153.0.0.637** / 动态壁纸 **11.0.0.330** / photos **153.0.0.646** / jd **16.2.27** / kitserver **12.0.0.028** 全部登记，未适配清零。
+>
+> **真机判据已采（2026-12-09 15:51–16:25）**：MT 装 1.4.1 后，用模块自带「重启目标应用」+ Shizuku shell `su -c 'am force-stop <pkg>'` 冷启，直接读 `/data/adb/lspd/log/modules_*.log` **文件**。⚠️ 不要用 LSPosed 2.2.2 自带「日志」页当证据：16:23 已读到 theme 55/55 时该页仍停在 12-08 旧快照。逐包见下表 N/M 列；未触发的保持「待触发」，不算失效。
+>
+> | 状态 | 宿主包 | 实装 versionName | 本轮实测 N/M |
+> |---|---|---|---|
+> | 已适配 | `com.hihonor.android.thememanager` | 20.1.72.301 | **ThemeStoreHook 55/55**（主进程 + `:data` 两进程各一行，16:23；新表 `ThemeStoreMap_20_1_72_301` 55 点全中，静态预期命中） |
+> | 已适配 | `com.hihonor.wallpapereditor` | 153.0.0.637 | 待触发（无 launcher 入口；相册编辑壁纸 / 设置设动态壁纸时自然注入） |
+> | 已适配 | `com.hihonor.livewallpaper.paradise` | 11.0.0.330 | 待触发（同上；受体 `z3.o`→`k6.o` 静态已核对） |
+> | 已适配 | `com.hihonor.photos` | 153.0.0.646 | 无判据（无挂载点、无入口；visionkit 反射面 27/27 静态） |
+> | 已适配 | `com.jingdong.app.mall` | 16.2.27 | **JdHook 1/1**（16:25） |
+> | 已适配 | `com.hihonor.game.kitserver` | 12.0.0.028 | 无判据（无挂载点、无入口；静态 4 点全中） |
+> | 已适配 | `com.android.packageinstaller` | 14.0.41.301 | **InstallerHook 11/11** |
+> | 已适配 | `com.android.settings` | 14.0.0.210 | **SettingsHook 2/2** |
+> | 已适配 | `com.android.systemui` | 17.0.0.1 | **SystemUiHook 5/5** |
+> | 已适配 | `com.hihonor.android.launcher` | 18.0.0.363 | **LauncherHook 5/5**（16:24） |
+> | 已适配 | `com.hihonor.android.totemweather` | 18.1.7.324 | **HonorAds 2/2 + HonorTracking 3/3** |
+> | 已适配 | `com.hihonor.android.upgradeguide` | 16.0.0.005 | 待触发（引导页不出现即不注入） |
+> | 已适配 | `com.hihonor.appmarket` | 16.1.12.303 | **AppMarketHook 7/7 + Tamer 全家**（Wake 9/9 / Push 8/8 / Dialog 5/5 / Splash 2/2 / SearchAd 6/6 / UiMisc 3/3 / TabStripper 1/1 / MineSection 8/8 / Feed 9/9 / ActivityBlocker 2/2） |
+> | 已适配 | `com.hihonor.mms` | 19.0.10.320 | **MmsHook 2/2**（15:51；基线 WARN 属预期。另 4 个 `com.ted.sms.*` 点在**插件**包内、不在 base APK） |
+> | 已适配 | `com.hihonor.ouc` | 18.0.4.126 | **OucHook 11/11**（16:23，基线 WARN 属预期） |
+> | 已适配 | `com.hihonor.search` | 10.0.38.300 | 待触发（本轮未冷启） |
+> | 已适配 | `com.hihonor.systemmanager` | 17.0.0.620 | **SysmgrHook 3/3**（16:18，带「基线 414 不一致」WARN 属预期） |
+> | 已适配 | `com.honor.browser` | 3.10.1.303 | **HonorAds 2/2 + HonorTracking 3/3 + BrowserHook 2/2** |
+> | 已适配 | `com.sohu.inputmethod.sogou.honor` | 10.32.44.202610291747 | **ImeHook 11/11** |
+> | 已适配 | `com.xingin.xhs` | 9.54.0 | 待触发（本轮未冷启） |
+> | 已适配 | `com.hihonor.iaware` | 11.0.1.001 | 待触发（通杀类，本轮未冷启） |
+> | 未安装 | `com.exam8.chengrenGK` | — | 无法采 |
+> | 未安装 | `com.aimazhishi.mfa.authenticator` | — | 无法采 |
+>
+> **本轮判据补充（不在上表逐包内）**：日历（scope 包）**HonorAds 2/2 + HonorOpsAd 1/1 + HonorTracking 3/3**。所有 WARN 均为宿主版本超基线自检，不影响挂载 N。
+>
+> **用户验证清单（2026-12-09，装机后自执行）**：
+> 1. `bash tools/dev.sh install-local` 装 debug/release 包；装完必跑 `bash tools/dev.sh enable-module`（覆盖安装后 LSPosed 会停用模块）。
+> 2. 冷启动这 6 个宿主再采判据：主题商店、系统管家、文件管理/图库（photos）、京东、壁纸编辑器、动态壁纸；launcher/ouc/mms 也要各拉起一次（本轮登记的四包）。
+> 3. 逐包看 `bash tools/dev.sh hook-status`，或 `bash tools/dev.sh modlog-grep 'installed'` 读 `/data/adb/lspd/log/modules_*.log`；判据行格式 `HookName[包名]: installed N/M`，N/M 对照本表逐 hook 行。
+> 4. theme 72.301 已实测 **55/55**（16:23）；壁纸编辑器 / 动态壁纸无 launcher 入口——相册里编辑壁纸、系统设置里设动态壁纸时自然注入，之后按 `installed N/M` 复核。
+> 5. 开关变更多在下轮注入生效：改完开关要 `bash tools/dev.sh stop-app <pkg>` 再冷启动。
+
 ### 判据快照（**逐 hook 应 M / 最近实测 N 的单一事实源**；最新 2026-11-30 三包适配，2026-11-22/11-07 段落保留为历史）
 
 > **2026-11-30 三包 OTA 适配（已完成，判据全绿）**：11-26/27 OTA 带来 installer **14.0.39.301** / 天气 **18.1.7.324** / appmarket **16.1.12.303**。11-29 22:48 判据：installer **9/11**（两死点 ly1.h 联网安全检测、qf2.g 指纹校验；DexKit 宽松轨救回 6 点运行期漂移）；天气全绿（纯登记）；appmarket **掉 13 点**（AppMarket 4/7、TamerPush 6/8、TamerDialog 4/5、TamerSearchAd 4/6、TamerFeed 4/9，零救援）。当日适配：installer 建精确表 `InstallerMap_14_0_39_301`（11 点，vt1.x0 指纹 + md1/qd1.b 安全检测）；appmarket 13 点重定位（MARKET_POINTS 3 点走 versionTables 精确套 q0/m0/i + Tamer 家族 10 点原位改坐标：topZ→N、updnotify g4b.i、opdialog l0、srad G1/p1、feed q2/p/F1/I1、detail 桥搬进 `RecommendDataController$requestMiddle$1$1` + VM 链经控制器字段 a→wc3.c()→Activity）。**装机复判（11:15/11:17，本机 KernelSU 直通 bash su 装机+杀进程重注入）全绿**：installer **11/11**（宿主=基线，无失败清单）；appmarket **AppMarketHook 7/7、TamerPush 8/8、TamerDialog 5/5、TamerSearchAd 6/6、TamerFeed 9/9**、Wake 9/9、ActivityBlocker 2/2、Splash 2/2、UiMisc 3/3、TabStripper 1/1、MineSection 8/8（主/lite/service 三进程一致）；天气 Ads 2/2 + Tracking 3/3 + 运行期生效行。

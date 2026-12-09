@@ -620,3 +620,50 @@ keyguard 态只切模板段（`AVPlayer`=锁屏带 position / `AVPlayer_desk`=�
    字段漂移靠 modlog `No field` 兜底。宿主 OTA 后的核对入口 =
    `python3 tools/adapt_new_version.py <新APK> --expect-pkg <包名>`（jadx rc=1 属正常，加
    `--reuse .buildtmp/adapt_jadx_<名>` 复跑）
+
+## 十二、2026-12-09 OTA 适配（editor 153.0.0.637 + paradise 11.0.0.330）
+
+设备 2026-12-09 OTA：editor **153.0.0.637**（登记集合止于 567）、paradise **11.0.0.330**
+（登记集合止于 300）。MT MCP（`mt://installed-app/<pkg>`，workspace open 后单次查询 <0.4s）定向核对，
+未跑真机判据。
+
+### 1. wallpapereditor 153.0.0.637：三点全活，零坐标变更
+
+`tools/mt-adapt-com.hihonor.wallpapereditor.txt` 报 ALIVE 3/6 + CLASS_MISSING 3（z3.o×3），
+其中 **z3.o 三行是 paradise 的静态代理点**（`tools/adapt_new_version.py` 的 `WALLPAPER_STATIC`
+登记在 paradise 名下；`adapt_mt.files_for_pkg` 的「同目录兄弟文件」归属规则把 wallpaper/ 三个
+hook 文件算给了两个包 ⇒ editor 报告混入 paradise 行、paradise 报告混入 editor 的
+SingleCut/VideoTranscoder 行）。**editor 真实点 = 3 点，3/3 全活**：
+
+| 点 | 72.301/637 坐标 | 证据 |
+|---|---|---|
+| W16 转码码率 | `com.hihonor.mcs.media.codec.frameextractor.VideoTranscoder#startTranscode(TranscodeConfig)V` public | outline 实证方法在；依赖 `TranscodeConfig` 字段 `outWidth/outHeight/fps/bitrate` 均 `public int` 存活（W16 的 getField/getInt 全通） |
+| W18 左柄 | `com.hihonor.gallery.wallpaper.ui.SingleCutProgressView#setLeftCropPosition(J)V` private | outline 实证 |
+| W18 右柄 | 同类 `setRightCropPosition(J)V` private | outline 实证 |
+
+W18 的反射依赖同时复核：字段 `j/k/f` 均为 `public long`、重画方法 `p()V`/`r()V` 均
+`public final` 存活 ⇒ 637 上 W16/W18 无需任何代码或坐标变更，只差把 `153.0.0.637` 登记进
+`FeatureCatalog.extraVersions`。
+
+### 2. livewallpaper.paradise 11.0.0.330：锚点全活，仅静态受体类换名
+
+`tools/mt-adapt-com.hihonor.livewallpaper.paradise.txt` 报 ALIVE 0/6——6 行里有 3 行是 editor
+的类（错配，原因同上），真实漂移只有 **z3.o×3**（W17/W19 的静态代理受体）：
+
+| 项 | 11.0.0.300 | **11.0.0.330** | 证据 |
+|---|---|---|---|
+| VisionControllerImpl 实现类 | `z3.o` | **`k6.o`** | outline：implements `com.hihonor.wallpaperpluginsdk.capability.VisionController`；`start()V` / `pause()V` / `seekTo(I)V` / `isPlaying()Z` / `isPlayerReleased()Z` / `getCurrentPosition()J` / `getVideoDuration()J` 全在；旧 `z3.o` outline 报 Class not found |
+
+W17/W19 真正依赖的 DexKit 锚串**原样存活**（330 实测）：
+- `onPlayerCompleted goingToSleep = %b, which = %d ` → `n7.e0$a` / `n7.o$a` / `n7.y$a`（listener 变体）
+- `onVisibilityChanged: v = %b, firstApply = %b` → `n7.e0` / `n7.k0` / `n7.y`（player 变体）
+（包前缀 300 的 `b5/e4/f4` 漂到 330 的 `n7`，但 hook 走「串锚点全挂 + 按字段类型名含
+`VisionController` 反射找受体」，不写死混淆名 ⇒ **代码零改动**。）
+
+### 3. 落表动作
+
+- paradise：`FeatureCatalog.extraVersions` 加 `11.0.0.330`（零代码改动）；`tools/adapt_new_version.py`
+  的 `WALLPAPER_STATIC` 三行 `z3.o` 改 `k6.o`（静态代理表，归 builder/tools 写面），否则下轮
+  adapt 仍报假 CLASS_MISSING。
+- editor：`extraVersions` 加 `153.0.0.637`（同样零代码改动）。
+- 判据：两宿主 `installed` 汇总 + W16/W17/W18/W19 judge 行，真机由用户/builder 采。

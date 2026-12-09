@@ -82,6 +82,15 @@ done
 - 依赖排查别信 `ldd`：本机 ldd 对 aapt2 报「无缺失」，实际缺 `libfmt.so`。用 `readelf -d <bin> | grep NEEDED` 再逐个 `[ -e $PREFIX/lib/<lib> ]` 判定
 - AGP 不读 PATH，只认 `android.aapt2FromMavenOverride` 或 SDK build-tools 路径 ⇒ 二进制放 `$PREFIX/bin` 后**必须**确认 properties 指向它
 
+## 2026-12-09 真机通道实测（MT 装机 + Shizuku shell 采判据）
+
+DSH 的 `mcp__phone__android_shell`（Shizuku 通道）可直接在本机跑 Android 命令，配合 MT 装机即可完整走「装包 → 冷启 → 读判据」，**不依赖 adb**：
+
+1. **判据只认 `/data/adb/lspd/log/modules_*.log` 文件**。LSPosed 2.2.2 自带「日志」页会显示**旧快照**（2026-12-09 16:23 已从文件读到 theme `installed 55/55` 时，该页仍停在 12-08）⇒ 别用 UI 页当证据，一律 `grep 'installed'` 文件。
+2. **Shizuku 通道下 `su -c` 可用**（KernelSU，进程域 `u:r:ksu:s0`）：`su -c 'am force-stop <pkg>'` 正常强停；但 **`lspctl` 会报 `Android runtime environment is unavailable`**（缺 BOOTCLASSPATH）⇒ `dev.sh enable-module` 的 lspctl 路径在该通道不可用，启用模块只能桌面手动点；强停 / 读日志走 `am` / `grep` 即可。
+
+流程参考：MT 装 APK → 模块自带「重启目标应用」（或 `su -c 'am force-stop <pkg>'` 后 `am start`）→ `su -c "grep -h 'installed' /data/adb/lspd/log/modules_*.log"` → 对照 `docs/hook-inventory-audit.md` §五。
+
 ## 环境调用坑（每次都踩过的记这）
 
 - `/storage/emulated/0` 挂载 **noexec**：一切脚本（gradlew、jadx 启动器）必须经 `bash <脚本>` 调用；`adapt_new_version.py` 已打补丁（os.access X_OK 为假时自动经 bash 调 jadx）
