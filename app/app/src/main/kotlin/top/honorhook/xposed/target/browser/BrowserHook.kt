@@ -10,7 +10,7 @@ import top.honorhook.xposed.target.TargetHook
 import top.honorhook.xposed.target.logDisabled
 
 /**
- * 荣耀浏览器 `com.honor.browser` 开屏广告收口（逆向实证见 `docs/reverse/browser.md` §五，基线 3.10.1.303）。
+ * 荣耀浏览器 `com.honor.browser` 开屏广告收口（逆向实证见 `docs/reverse/browser.md` §五/§六，基线 3.9.1.303；3.10.1.303 同名接口仅混淆类名不同）。
  *
  * 3.10.1.303 起广告不再走 adsdk `BaseAdView`（HonorAdsHook 2/2 挂上但 0 命中），开屏自建 provider 层：
  * **`kx20`（SplashProviderWrapper，implements ISplashAdProvider）是请求与分发的唯一枢纽**——
@@ -46,8 +46,9 @@ object BrowserHook : TargetHook {
     /** 判据日志前缀（便于按前缀过滤真机日志）。 */
     private const val JUDGE_PREFIX = "browser-hook"
 
-    /** SplashProviderWrapper（R8 混淆名，3.10.1.303 实证；单例 `static a:Lkx20;`）。 */
-    private const val CLS_SPLASH_WRAPPER = "kx20"
+    /** SplashProviderWrapper（R8 混淆名，版本绑定：3.10.1.303 = kx20，3.9.1.303 = ny6）。
+     *  直连按当前基线名；换版本改名时直连 miss 由下方 DexHint 内容锚点兜底（漂移 WARN 留痕）。 */
+    private const val CLS_SPLASH_WRAPPER = "ny6"
 
     override fun install(module: XposedModule, param: XposedModuleInterface.PackageLoadedParam) {
         if (!RemoteConfig.isEnabled(FeatureCatalog.KEY_BROWSER_SPLASH)) {

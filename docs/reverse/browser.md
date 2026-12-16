@@ -110,3 +110,23 @@ request failed, finish splash"` 可在 logcat 侧对照）。
 installed 2/2`（Ads 2/2 + Tracking 3/3 伴生全绿）；冷启动运行期生效行实证——`browser:splash.request
 开屏广告请求总闸恒返 false … （requestSplash 短路，开屏广告请求不发起）`（modlog 11:15:30）。
 行为层由用户日常使用确认（开屏页不再出现）。
+
+## 六、3.9.1.303 适配（2026-12-14，system 版重装）
+
+设备上浏览器由 3.10.1.303（应用市场更新版）回到 **3.9.1.303**（`/product_h/region_comm/china/app/HonorBrowser/HonorBrowser.apk`，
+2026-12-12 重装；APK 327 MB / 43 个 dex）。开屏链路与 §二/§五 同构，**唯一漂移是 R8 混淆类名**：
+
+| 项 | 3.10.1.303 | 3.9.1.303 |
+|---|---|---|
+| SplashProviderWrapper（implements `ISplashAdProvider`） | `kx20` | **`ny6`**（classes10.dex） |
+| `requestSplash(Intent, 回调, 回调)` | `boolean`，3 参 | 同（`Z(Landroid/content/Intent;LUs2;LUs2;)`） |
+| `obtainSplash(IObtainRequest, ISplashLoadListener)` | `void`，2 参 | 同 |
+| DexHint 方法体锚点串 | 见 §五 | 均仍存在（`requestSplash is beta rom, return false` / `obtain splash start, waiting for channel result`） |
+
+代码改动（本次）：`BrowserHook.CLS_SPLASH_WRAPPER` `kx20` → `ny6`；`FeatureCatalog` browser
+baselineVersion `3.10.1.303` → `3.9.1.303`。DexHint 内容锚点保持不动 ⇒ 以后再改名仍走 DexKit 兜底
+（直连 miss 会留「挂载点漂移命中」WARN）。接口成员名未混淆，是本链路跨版本最稳的锚。
+
+取证通道（本次）：MT 管理器 MCP（`127.0.0.1:8523/mcp`，Home = `system-files/`）——
+`mt_apk_workspace_open`（APK 先 cp 进 Home）→ `mt_apk_dex_list_classes prefix="Lny6;"` →
+`mt_apk_dex_read_class_outline`。比整包 jadx 快，且能直接核对 smali 签名。
