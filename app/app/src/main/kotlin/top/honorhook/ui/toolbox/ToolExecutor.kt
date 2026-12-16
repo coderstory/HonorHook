@@ -10,7 +10,7 @@ sealed interface ToolAction {
     /** 冻结 = pm disable-user --user 0（12 号首选机制，/data 持久）。 */
     data class Freeze(val pkg: String) : ToolAction
 
-    /** 解冻 = pm enable。临时 root 环境下解冻同样需 root 在场（12 号红线注）。 */
+    /** 解冻 = pm enable。当前 root 环境下解冻同样需 root 在场（12 号红线注）。 */
     data class Unfreeze(val pkg: String) : ToolAction
 
     /**

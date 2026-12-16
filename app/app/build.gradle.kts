@@ -10,11 +10,6 @@ android {
     namespace = "top.honorhook"
     compileSdk = 37
 
-    // 漏洞载荷不入库（「源码里不要塞二进制」）：tools/ghostlock-payloads.sh 在每次构建前
-    // 从 app/third_party/ 的 C 源码现编到 build/generated/ghostlockAssets，这里挂成额外 assets 源。
-    // 目录不存在时 Gradle 只当作空源（不报错），但 APK 里就不会有 cve98260/cve99491-aoki 资产。
-    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/ghostlockAssets").get().asFile)
-
     defaultConfig {
         applicationId = "io.github.coderstory.honorhook"
         minSdk = 26
@@ -156,10 +151,6 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     // 批量采集驱动要点宿主的列表（compileOnly：类由宿主提供，不随模块打包）
     compileOnly("androidx.recyclerview:recyclerview:1.3.2")
-
-    // ---- GhostLock 集成（2026-11-03）：Shizuku 授权/绑定，坐标照 ghostlock app/build.gradle.kts:187-188 ----
-    implementation(libs.shizuku.api)
-    implementation(libs.shizuku.provider)
 
     // ---- MFA 验证器扫码（2026-11-03）：zxing 解码 + CameraX 取景 ----
     implementation(libs.zxing.core)

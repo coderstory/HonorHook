@@ -112,9 +112,7 @@ import top.yukonga.miuix.kmp.window.WindowDialog
  * 工具箱 v1.3.5（2026-10-25 用户拍板：工作台模式）：状态摘要 + 2 列功能磁贴 + 两级页面。
  * - 首页：运行状态摘要卡（root/LSPosed/OTA chips）+ 八磁贴（营销推荐/
  *   应用冻结/MFA/远程开发/文件整理/AI 图像工具/批量采集/垃圾清理，副标题实时计数）。
- * - 2026-11-27 用户指令恢复「临时Root」（revert f3f6b874：GhostLock CVE 提权整链 + Shizuku 通道 + payload assets）。
- * - 2026-12-04 用户指令隐藏「临时Root」入口：只撤磁贴，GhostLockScreen / 提权链路与载荷资产原样保留，
- *   要从头恢复只改本文件 HubTiles 的格子行。
+ * - 2026-12-16 用户指令删除「临时Root」模块（GhostLock/Shizuku 整链，入口与源码一并移除）。
  * - 二级页：磁贴点进、返回栏回台；冻结沿用 v1.3.1 组件，营销页 = 一键卡。
  * - 2026-11-08 用户指令删除「系统开关」整页（连同 18 条非营销开关），不留入口。
  * - 开关行只显「标题 + 功能描述」——key=value 属面板数据不上屏（2026-10-25 拍板：用户看不懂）。
@@ -203,9 +201,6 @@ fun ToolboxScreen(bottomInnerPadding: androidx.compose.ui.unit.Dp = 0.dp) {
         if (view == HubView.MFA) {
             // MFA 验证器（2026-11-03）：自带 LazyColumn/心跳/对话框的整页，接住返回键回工作台
             MfaScreen(bottomInnerPadding = bottomInnerPadding, onBack = { view = HubView.HOME }, topInset = innerPadding.calculateTopPadding())
-        } else if (view == HubView.GHOSTLOCK) {
-            // GhostLock 临时提权（2026-11-03）：极简整页，接住返回键回工作台
-            GhostLockScreen(bottomInnerPadding = bottomInnerPadding, onBack = { view = HubView.HOME }, topInset = innerPadding.calculateTopPadding())
         } else if (view == HubView.FILES) {
             // 文件整理（2026-11-04）：规则引擎 + 页面见 ui/toolbox/FileOrganizer.kt（规格 project/file-organizer-rules.md v2）
             // FILES 页无顶栏：Miuix Scaffold 不渲染 TopAppBar 时 innerPadding 仍按顶栏高度预留 → 改用纯状态栏高度
@@ -286,8 +281,6 @@ fun ToolboxScreen(bottomInnerPadding: androidx.compose.ui.unit.Dp = 0.dp) {
                 HubView.MFA -> {}
                 HubView.AI_IMAGE -> {}
                 HubView.XHS_AUTO -> {}
-                // GhostLock 页走独立整页分支（见 when 外层）
-                HubView.GHOSTLOCK -> {}
             }
 
             item {
@@ -453,7 +446,7 @@ private fun describeAction(a: ToolAction): String = when (a) {
 /** 工具箱二级视图（v1.3.4）：顶栏标题随视图切换（FeatureListScreen 同款导航）。 */
 private enum class HubView(val title: String) {
     HOME("工具箱"), PURIFY("营销推荐"), FREEZE("应用冻结"), MFA("MFA 验证器"),
-    GHOSTLOCK("临时Root"), FILES("文件整理"), AI_IMAGE("AI 图像工具"), XHS_AUTO("批量采集"),
+    FILES("文件整理"), AI_IMAGE("AI 图像工具"), XHS_AUTO("批量采集"),
     CLEAN("垃圾清理"),
 }
 
@@ -708,8 +701,7 @@ private fun HubTiles(
                 Tile(genshinOr(AppIcons.AcUnit, GenshinIcons.Cryo), "应用冻结", "已冻结 $frozen · B/C 档", accentFreeze, mikuRes = R.drawable.miku_tool_freeze, order = 1) { onOpen(HubView.FREEZE) }
             }
         }
-        // 2026-11-08 删除「系统开关」整页后重排：4 行 8 格（营销推荐|应用冻结、MFA|远程开发、临时Root|文件整理、AI 图像工具|批量采集）
-        // 2026-12-04 隐藏「临时Root」后为：文件整理|AI 图像工具、批量采集|垃圾清理。
+        // 2026-11-08 删除「系统开关」整页后重排：4 行 8 格（营销推荐|应用冻结、MFA|远程开发、文件整理|AI 图像工具、批量采集|垃圾清理）
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.weight(1f)) {
                 Tile(genshinOr(AppIcons.Password, GenshinIcons.Vision), "MFA 验证器", "TOTP 动态码 · 扫码/导入", accentMfa, mikuRes = R.drawable.miku_tool_mfa, order = 2) { onOpen(HubView.MFA) }
@@ -722,7 +714,6 @@ private fun HubTiles(
             }
         }
         // 一行两格，成对排布（2026-11-27 修：revert 合并后这里曾挤成三格一行 —— 水位等宽断言被破坏）
-        // 2026-12-04 用户指令隐藏「临时Root」入口：撤磁贴后不留空占位，剩余 8 格按原阅读顺序两两成行。
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.weight(1f)) {
                 // 文件整理（2026-11-04）：规格 project/file-organizer-rules.md v2

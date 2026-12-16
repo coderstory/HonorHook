@@ -44,7 +44,6 @@
 - 可做：离线构建（`:app:assembleDebug` 全量 1m04s）、JVM 单测（264 个全绿）、反编译/静态分析、源码改动。
 - 不可做：无 adb / 无 `/dev/binder` / 无 `/data/adb` ⇒ 装机、`app-version`、`modlog`、`hook-status`、真机 `installed N/M` 采集全部不可用；`dev.sh versions` 会输出「0/0/23 未知」并 exit 0——**这是环境不可达，不是「未适配」**。
 - 无 release keystore（`app/app/signing.properties` 不存在）⇒ 本机只出 debug 签名包；正式发布走 CI / 用户主开发机。
-- `dev.sh build` 的 GhostLock 载荷预编在无 clang/NDK 时阻断；临时验证用 `bash tools/dev.sh exec bash ./app/gradlew -p app :app:assembleDebug`，不要改载荷纪律。
 - 真机判据只能由 `builder` 在有 binder/adb 的执行面或用户本机采集后回填。
 
 ## 五、设备铁律（不可协商）

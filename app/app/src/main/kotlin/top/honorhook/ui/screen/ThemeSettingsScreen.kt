@@ -356,7 +356,7 @@ internal fun ThemeSettingsPage(
         }
     }
 
-    // 背景主题下拉（与 GhostLock 的「漏洞版本」选择同一套行式弹窗：选中行浅底 + 行尾 ✓）
+    // 背景主题下拉（行式弹窗：选中行浅底 + 行尾 ✓）
     if (backdropPickerOpen) {
         WindowDialog(
             show = true,
