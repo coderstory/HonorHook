@@ -137,6 +137,30 @@ object XhsPoints {
             "albumCopy.e0" to null,
             "albumCopy.videoStore" to "u89.s",
         ),
+        // 9.58.1（2026-12-14，宿主重装版；MT MCP 串锚 + outline 逐点实证，workpsace 1spvtuqv）：
+        // - saveClick：串锚 "onDownloadClick, noteId=" 唯一宿主 → pt9.b，invoke(Object)→Object 不变
+        // - x2b：串锚 disableAiWaterMark + andr_image_save_white_bg_optimized → bo8.j，
+        //   b(Context,Z)Bitmap 仍在（同类 a(Bitmap×4,ZZ) 是白底合成，勿挂错；同 9.54 口径）
+        // - noteSaveEntry：串锚 "save video failed:" 落内部类 dm9.s1$a，真身外层 dm9.s1#b，
+        //   9 参 (Z,Activity,r7b/f1,NoteFeed,I,Z,ViewGroup,Function1,Function0)V 不变
+        // - aigcEditLaunch：串锚 tag_video_edit_download_loading 全 dex 未见（download_loading /
+        //   video_edit_download_loading 同样 0 命中）⇒ 该版 AIGC 编辑下载 loading 通路已下线/改名，
+        //   诚实置 null（勿回落基线 mg4.b，同名类在 9.5x 已被 R8 重用过）
+        // - downloaderEntry：串锚 addDownloadTask → cj5.h，static e 13 参形状不变
+        // - albumCopy.videoStore：串锚 "saveVideo start copy file." → n99.s，
+        //   static a(self,String,String,Uri,Z) 5 参 void 不变
+        // - videoClick / albumCopy.h0 / albumCopy.e0：仍无家 → null（原因同 9.51~9.54，勿回落基线）
+        "9.58.1" to mapOf(
+            "saveClick" to "pt9.b",
+            "videoClick" to null,
+            "x2b" to "bo8.j",
+            "noteSaveEntry" to "dm9.s1",
+            "aigcEditLaunch" to null,
+            "downloaderEntry" to "cj5.h",
+            "albumCopy.h0" to null,
+            "albumCopy.e0" to null,
+            "albumCopy.videoStore" to "n99.s",
+        ),
     )
 
     /**

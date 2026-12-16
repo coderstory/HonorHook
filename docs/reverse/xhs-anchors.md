@@ -69,3 +69,19 @@ exit 1 = 有冲突需人工；落表前必审 diff——锚命中 ≠ 点正确�
 1. 读本表 → 2. 按 xhs.md §八头部定向反编译命令出产物 → 3. 逐锚 grep →
    4. 命中=核对签名零漂；miss=按锚行语义找新包名 → 5. 更新本表两处（表+验证版本列）
    6. `adapt_new_version.py` 只做辅助（xhs 点会被误归 thememanager 包，报告仅供人读，见 2026-10-19 实证）
+
+## 9.58.1 坐标（2026-12-14，MT MCP 实证；findings-2026-12-14-xhs-9581）
+
+| 点 | 9.58.1 | 备注 |
+|---|---|---|
+| saveClick | `pt9.b` | `invoke(Object)→Object` 不变 |
+| x2b | `bo8.j` | `b(Context,Z)Bitmap`；同类 `a(Bitmap×4,ZZ)` 是白底合成勿挂 |
+| noteSaveEntry | `dm9.s1` | 锚落 `$a`，真身外层 `#b` 9 参不变 |
+| downloaderEntry | `cj5.h` | static `e` 13 参不变 |
+| albumCopy.videoStore | `n99.s` | static `a(self,String,String,Uri,Z)V` 不变 |
+| 短链定位器（非表内） | `chc.d` | ogc/z smali `sget Lcompanion` → e(Class)→ShareService |
+| 注解类 kd.c（非表内） | `od.c` | ImageBean smali `.annotation runtime Lod/c; disable_ai` |
+| aigcEditLaunch | **null** | `tag_video_edit_download_loading` 全 dex 未见（该通路下线/改名） |
+| videoClick / albumCopy.h0 / albumCopy.e0 | null | 仍无家，勿回落基线 |
+
+工具链：MT MCP 0.2.0 移除 `mt_apk_search` 后 `tools/mtmcp.py` 已改 `mt_apk_search_structured`/outline 新参数。
