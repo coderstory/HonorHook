@@ -17,6 +17,8 @@ import java.util.Locale
  * - mtime 阈值分级：删除类 24h，移动类 60s
  * - 月份三级回退：L1 锚定文件名正则 → L2 前缀 → L3 mtime；失败不静默，进滞留清单
  * - 豁免/黑名单字段化（obb、标记文件、排除区、点目录 allow/deny）
+ * - 扫描期排除全部规则的落点目录（2026-12-12 用户指令）：MERGE = mergeDir 子树，
+ *   ARCHIVE = dirPattern 模板解析出的目录（见 targetDirSkips）
  * - 媒体刷新只用 MediaScannerConnection（广播方案已废除）
  * - dry-run 零副作用（冲突检测用内存 Set 模拟已占用目标路径）
  */
@@ -95,6 +97,81 @@ object FileOrganizer {
         "Pictures/.Gallery2/",
     )
 
+    // ---------- 目标目录排除（扫描期，2026-12-12 用户指令） ----------
+
+    /**
+     * 扫描源里必须跳过所有规则的落点目录，否则已归档/已合并的文件下一轮又被当成源：
+     * 递归的自定义 ARCHIVE 规则会把自己的产出再搬一层（目录深度无限增长），不同规则之间也会互相搬。
+     * - MERGE：mergeDir 是确定目录 → 整棵子树按前缀排除
+     * - ARCHIVE：dirPattern 是模板（"DCIM/Camera/{YYYYMM}"）→ 只排除模板解析后的目录。
+     *   不能用字面前缀直接排除：R2 的作用域本身就是 "DCIM/Camera"，字面前缀会把源文件一起排掉。
+     */
+
+    private val REGEX_META = setOf('\\', '.', '[', ']', '(', ')', '{', '}', '*', '+', '?', '^', '$', '|')
+
+    /** dirPattern → (目录正则, 段数)；未知占位符返回 null（该规则不参与排除，扫描口径保持原样） */
+    private fun dirPatternRegex(pattern: String): Pair<Regex, Int>? {
+        val sb = StringBuilder("^")
+        var i = 0
+        while (i < pattern.length) {
+            val c = pattern[i]
+            if (c == '{') {
+                val end = pattern.indexOf('}', i + 1)
+                if (end < 0) return null
+                sb.append(when (pattern.substring(i + 1, end)) {
+                    "YYYYMM" -> "\\d{6}"
+                    "YYYY" -> "\\d{4}"
+                    "MM" -> "\\d{2}"
+                    "EXT" -> "[^/]+"
+                    else -> return null
+                })
+                i = end + 1
+            } else {
+                if (c in REGEX_META) sb.append('\\')
+                sb.append(c)
+                i++
+            }
+        }
+        sb.append('$')
+        val re = runCatching { Regex(sb.toString()) }.getOrNull() ?: return null
+        return re to (pattern.count { it == '/' } + 1)
+    }
+
+    /** 规则里的目录/模板统一成相对 /sdcard（编辑器允许直接粘贴绝对路径） */
+    private fun relDir(s: String): String {
+        var t = s.trim()
+        for (p in listOf("/storage/emulated/0/", "/sdcard/")) t = t.removePrefix(p)
+        return t.trim('/')
+    }
+
+    /** 扫描期排除谓词，入参 = 相对 /sdcard 的文件路径（internal：单测钉住模板解析契约） */
+    internal fun targetDirSkips(rules: List<Rule>): List<(String) -> Boolean> {
+        val out = mutableListOf<(String) -> Boolean>()
+        for (r in rules) when (r.action) {
+            ActionType.MERGE -> {
+                val d = relDir(r.mergeDir)
+                if (d.isNotEmpty()) out.add { rel -> rel.startsWith("$d/") }
+            }
+            ActionType.ARCHIVE -> {
+                val pat = relDir(r.dirPattern)
+                if (pat.isEmpty()) continue
+                val (re, depth) = dirPatternRegex(pat) ?: continue
+                val literal = pat.substringBefore('{')   // 便宜的前缀短路，非该前缀的路径不做正则
+                out.add { rel ->
+                    if (!rel.startsWith(literal)) false
+                    else {
+                        val segs = rel.split('/')
+                        // 只比「段数 = 模板段数」的那级祖先：命中即整棵子树排除。
+                        // 文件直接躺在模板目录里时段数 = depth + 1，同样命中。
+                        segs.size > depth && re.matches(segs.subList(0, depth).joinToString("/"))
+                    }
+                }
+            }
+            ActionType.DELETE -> Unit   // 删除类没有落点目录
+        }
+        return out
+    }
+
     // ---------- 内置规则（rules v2 §1/§2，共 11 条） ----------
 
     fun builtinRules(): List<Rule> = listOf(
@@ -143,9 +220,9 @@ object FileOrganizer {
         val now = System.currentTimeMillis()
 
         val enabled = rules.filter { it.enabled }
-        val protectedTargets = enabled
-            .flatMap { if (it.action == ActionType.MERGE) listOf(it.mergeDir) else emptyList() }
-            .map { File(ROOT, it).absolutePath }.toSet()
+        // 全部规则的落点目录都不当源（2026-12-12）：旧实现只收 MERGE，且拿文件全路径跟目录路径
+        // 精确相等比较，恒不命中；ARCHIVE 的 dirPattern 落点则完全没排除
+        val targetSkips = targetDirSkips(enabled)
 
         fun prune(rel: String): Boolean =
             EXCLUDES.any { rel.startsWith(it) || rel == it.trimEnd('/') }
@@ -224,7 +301,7 @@ object FileOrganizer {
                     val scope = rule.scopeDirs.firstOrNull { rel == it || rel.startsWith("$it/") } ?: continue
                     if (rule.topOnly && !rule.recursive && rel.removePrefix("$scope/").contains('/')) continue
                 }
-                if (protectedTargets.contains(path) || seenSrc.contains(path)) continue
+                if (seenSrc.contains(path) || targetSkips.any { skip -> skip(rel) }) continue
                 // MediaStore Files 表在部分 ROM 会把【目录】也索引成 size=0 的行（用户实测：
                 // G2 计划删除 Pictures/DCIM/Download 等顶层目录）→ 一律先判目录并跳过
                 val f = java.io.File(path)
