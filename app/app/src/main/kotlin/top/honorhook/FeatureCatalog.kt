@@ -280,8 +280,8 @@ object FeatureCatalog {
                 Feature(KEY_WALLPAPER_LOOP, R.string.feature_wallpaper_loop_title, R.string.feature_wallpaper_loop_desc),
             ),
             baselineVersion = "18.0.0.234",  // dumpsys package 实证（原 LauncherHook 私有常量上提）
-            extraVersions = setOf("18.0.0.259", "18.0.0.331", "18.0.0.363"),  // 259 = 2026-10-20 设备升级版（5/5 挂载点全活，10-20/10-27 两轮真机判据）；331 = 2026-11-11 实装：N2 收口换 SystemUiProxy.removeHnAllTask（LauncherMap_18_0_0_234 同表更新），其余 4 点零漂移（adapt_mt ALIVE 4/5→换点后 5/5）；363 = 2026-12-09 实装：MT MCP adapt_mt ALIVE 5/5（零漂移，纯登记）
-            versionsSharingBaseline = setOf("18.0.0.259", "18.0.0.331", "18.0.0.363"),  // 同一默认套：331 起 N2 收口点已随版更新（SystemUiProxy.removeHnAllTask），仍共用一张表
+            extraVersions = setOf("18.0.0.259", "18.0.0.331", "18.0.0.363", "18.0.0.364"),  // 259 = 2026-10-20 设备升级版（5/5 挂载点全活，10-20/10-27 两轮真机判据）；331 = 2026-11-11 实装：N2 收口换 SystemUiProxy.removeHnAllTask（LauncherMap_18_0_0_234 同表更新），其余 4 点零漂移（adapt_mt ALIVE 4/5→换点后 5/5）；363 = 2026-12-09 实装：MT MCP adapt_mt ALIVE 5/5（零漂移，纯登记）；364 = 2026-12-16 实装：真机 LSPosed 日志 LauncherHook installed 5/5（宿主 18.0.0.364 基线与 18.0.0.234 不一致仍挂满，零漂移，纯登记）
+            versionsSharingBaseline = setOf("18.0.0.259", "18.0.0.331", "18.0.0.363", "18.0.0.364"),  // 同一默认套：331 起 N2 收口点已随版更新（SystemUiProxy.removeHnAllTask），仍共用一张表
         ),
         Target(
             "com.android.systemui", R.string.target_name_systemui,
@@ -343,7 +343,7 @@ object FeatureCatalog {
                 Feature(KEY_TRACK_BLOCK, R.string.feature_tracking_block_title, R.string.feature_tracking_block_desc),
             ),
             baselineVersion = "18.1.6.312",  // dumpsys 实证 2026-10-19（设备 AAK-AN00）；Tracking Ex 点在本版 SDK 无实现类属预期（a.d() return null），判据仍看 installed N/M
-            extraVersions = setOf("18.1.7.314", "18.1.7.321", "18.1.7.324"),  // 314：2026-11-07 实装：5/6 ALIVE，Ex.Builder 已删（HonorTrackingHook 运行时探测回落 getInstanceEx，设计内）；321：2026-11-17 实装，真机判据 Ads installed 2/2 + Tracking 3/3 全绿（选点零漂移，纯版本登记）；324：2026-11-27 OTA 实装，2026-11-30 复判 Ads 2/2 + Tracking 3/3 全绿（零漂移，纯登记）
+            extraVersions = setOf("18.1.7.314", "18.1.7.321", "18.1.7.324", "18.1.8.318"),  // 314：2026-11-07 实装：5/6 ALIVE，Ex.Builder 已删（HonorTrackingHook 运行时探测回落 getInstanceEx，设计内）；321：2026-11-17 实装，真机判据 Ads installed 2/2 + Tracking 3/3 全绿（选点零漂移，纯版本登记）；324：2026-11-27 OTA 实装，2026-11-30 复判 Ads 2/2 + Tracking 3/3 全绿（零漂移，纯登记）；318 = 2026-12-16 实装：真机 LSPosed 日志 Ads 2/2 + Tracking 3/3（零漂移，纯登记；这俩 hook 不传 expectedHostVersion，无版本 WARN）
             iconKey = "shield",
         ),
         Target(
@@ -352,7 +352,7 @@ object FeatureCatalog {
                 Feature(KEY_JD_SPLASH, R.string.feature_jd_splash_title, R.string.feature_jd_splash_desc),
             ),
             baselineVersion = "16.1.0",  // dumpsys 实证 2026-10-12（dex 级锚点核对见 docs/reverse/jd.md §二·2）
-            extraVersions = setOf("16.1.50", "16.2.0", "16.2.27"),  // 16.1.50 = 2026-10-23 升级版；单点开屏跳过跨版本成立，installed 1/1×6 进程（2026-10-27 真机判据）；16.2.0 = 2026-11-25 复核，未登记时已 installed 1/1×6 进程（零漂移，纯登记）；16.2.27 = 2026-12-09 MT MCP ALIVE：JDHomeManager#a(BaseActivity,int)void 逐点命中（证据 tools/mt-adapt-com.jingdong.app.mall.txt）
+            extraVersions = setOf("16.1.50", "16.2.0", "16.2.27", "16.2.50"),  // 16.1.50 = 2026-10-23 升级版；单点开屏跳过跨版本成立，installed 1/1×6 进程（2026-10-27 真机判据）；16.2.0 = 2026-11-25 复核，未登记时已 installed 1/1×6 进程（零漂移，纯登记）；16.2.27 = 2026-12-09 MT MCP ALIVE：JDHomeManager#a(BaseActivity,int)void 逐点命中（证据 tools/mt-adapt-com.jingdong.app.mall.txt）；16.2.50 = 2026-12-16 实装：真机 LSPosed 日志 JdHook installed 1/1×多进程（宿主 16.2.50 基线与 16.1.0 不一致仍命中，零漂移，纯登记）
         ),
         Target(
             "com.aimazhishi.mfa.authenticator", R.string.target_name_mfa,

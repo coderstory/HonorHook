@@ -1,5 +1,7 @@
 # 荣耀天气 com.hihonor.android.totemweather 逆向记录
 
+> 版本登记：**18.1.8.318**（2026-12-16 实装登记；真机 LSPosed 日志 2026-12-16T03:42:44 `HonorAdsHook installed 2/2`、`HonorTrackingHook installed 3/3`，挂载点零漂移，纯登记。两个 hook 均不向 `MountEngine.open` 传 `expectedHostVersion`，故无版本基线 WARN）。
+
 ## 机型/设备门控审计（2026-11-19，初步）
 
 **状态：初步结论。** 审计中途 MT MCP 服务挂死（tools/mtmcp.py 全部子命令超时于

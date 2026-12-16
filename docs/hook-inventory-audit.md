@@ -108,13 +108,13 @@ settings 14.0.0.210 / ouc 18.0.3.230 / mms 19.0.9.306 / systemui 17.0.0.1）。
 > | 已适配 | `com.hihonor.wallpapereditor` | 153.0.0.637 | 待触发（无 launcher 入口；相册编辑壁纸 / 设置设动态壁纸时自然注入） |
 > | 已适配 | `com.hihonor.livewallpaper.paradise` | 11.0.0.330 | 待触发（同上；受体 `z3.o`→`k6.o` 静态已核对） |
 > | 已适配 | `com.hihonor.photos` | 153.0.0.646 | 无判据（无挂载点、无入口；visionkit 反射面 27/27 静态） |
-> | 已适配 | `com.jingdong.app.mall` | 16.2.27 | **JdHook 1/1**（16:25） |
+> | 已适配 | `com.jingdong.app.mall` | 16.2.50 | **JdHook 1/1**（多进程，2026-12-16T09:23；零漂移纯登记） |
 > | 已适配 | `com.hihonor.game.kitserver` | 12.0.0.028 | 无判据（无挂载点、无入口；静态 4 点全中） |
 > | 已适配 | `com.android.packageinstaller` | 14.0.41.301 | **InstallerHook 11/11** |
 > | 已适配 | `com.android.settings` | 14.0.0.210 | **SettingsHook 2/2** |
 > | 已适配 | `com.android.systemui` | 17.0.0.1 | **SystemUiHook 5/5** |
-> | 已适配 | `com.hihonor.android.launcher` | 18.0.0.363 | **LauncherHook 5/5**（16:24） |
-> | 已适配 | `com.hihonor.android.totemweather` | 18.1.7.324 | **HonorAds 2/2 + HonorTracking 3/3** |
+> | 已适配 | `com.hihonor.android.launcher` | 18.0.0.364 | **LauncherHook 5/5**（2026-12-16T00:39:40；基线 WARN 属预期，零漂移纯登记） |
+> | 已适配 | `com.hihonor.android.totemweather` | 18.1.8.318 | **HonorAds 2/2 + HonorTracking 3/3**（2026-12-16T03:42:44；零漂移纯登记） |
 > | 已适配 | `com.hihonor.android.upgradeguide` | 16.0.0.005 | 待触发（引导页不出现即不注入） |
 > | 已适配 | `com.hihonor.appmarket` | 16.1.13.301 | **AppMarketHook 7/7 + Tamer 全家**（Wake 9/9 / Push 8/8 / Dialog 5/5 / Splash 2/2 / SearchAd 6/6 / UiMisc 3/3 / TabStripper 3/3 / MineSection 9/9 / Feed 9/9 / ActivityBlocker 2/2；2026-12-16 13:31） |
 > | 已适配 | `com.hihonor.mms` | 19.0.10.320 | **MmsHook 2/2**（15:51；基线 WARN 属预期。另 4 个 `com.ted.sms.*` 点在**插件**包内、不在 base APK） |
@@ -127,6 +127,8 @@ settings 14.0.0.210 / ouc 18.0.3.230 / mms 19.0.9.306 / systemui 17.0.0.1）。
 > | 已适配 | `com.hihonor.iaware` | 11.0.1.001 | 待触发（通杀类，本轮未冷启） |
 > | 未安装 | `com.exam8.chengrenGK` | — | 无法采 |
 > | 未安装 | `com.aimazhishi.mfa.authenticator` | — | 无法采 |
+>
+> **2026-12-16 新版本补登（纯登记，真机日志证据）**：launcher 18.0.0.364（`LauncherHook installed 5/5`，00:39:40，基线 WARN 属预期）、totemweather 18.1.8.318（`HonorAds 2/2 + HonorTracking 3/3`，03:42:44）、jd 16.2.50（`JdHook 1/1`，09:23:45–58，多进程）。均未改 hook 代码；`bash tools/dev.sh versions` 实测「已适配 21 / 未适配 0 / 未安装或未知 2」。
 >
 > **本轮判据补充（不在上表逐包内）**：日历（scope 包）**HonorAds 2/2 + HonorOpsAd 1/1 + HonorTracking 3/3**。所有 WARN 均为宿主版本超基线自检，不影响挂载 N。
 >

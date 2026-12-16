@@ -70,6 +70,10 @@ Xposed 检测由**服务端 mobile config** 驱动（`lsposedCheck`/`hookkeys`/`
 本机实测未命中其多数探针（`/proc/<pid>/maps` 零 `lspd|lspatch|xposed|riru`、无 `/sbin/.magisk`、无 `/data/misc/riru`）。
 检测地图、上报链、分档对抗方案与风险见 [`jd-hook-detect.md`](jd-hook-detect.md)。
 
+## 五·3、16.2.50 实装登记（2026-12-16）
+
+2026-12-16 实装 `16.2.50`（versionCode 103168，lastUpdateTime 2026-12-11）。真机 LSPosed 日志 2026-12-16T09:23:45–58 在 `com.jingdong.app.mall` 及其 `:widgetProcess`/`:jdpush`/`:privileged_dong_process0..2`/`:mantoProcess`/`:manto0` 等多进程均有 `JdHook installed 1/1`，并带基线自检 WARN（宿主 16.2.50 vs 基线 16.1.0）。签名锚点 `JDHomeManager#a(BaseActivity,int)void` 跨版本继续命中，挂载点零漂移，`FeatureCatalog` 已登记为纯版本。
+
 ## 六、落地接线（新目标接入，依 `CLAUDE.md` §3.2）
 
 `TargetRegistry` 新建 target（抄最像的现有实现）→ `scope.list` 加 `com.jingdong.app.mall` → `FeatureCatalog` 加开关条目 → 远端 prefs 默认开。挂载点实现放 target 内，混淆方法用「遍历 declaredMethods 按签名匹配」模式（项目已有 DexKit 兜底纪律：签名匹配 = 弱锚点，失败必须 NOT_RESOLVED 显式记日志，不许静默）。

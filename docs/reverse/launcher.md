@@ -218,6 +218,8 @@ launcher-hook 生效: launcher:themeUtil.isHiddenTitle — L1 卡片标题隐藏
 
 视觉结果：卡片标题行文本消失、桌面应用图标名保留（用户确认「没问题了」）。
 
+**2026-12-16 版本登记 18.0.0.364**：`lastUpdateTime` 2026-10-20；真机日志 2026-12-16T00:39:40 `LauncherHook: installed 5/5`，仅基线自检 WARN（宿主 18.0.0.364 vs 基线 18.0.0.234），挂载点零漂移，属纯版本登记。`FeatureCatalog` 已把 `18.0.0.364` 同时加入 `extraVersions` 与 `versionsSharingBaseline`（LauncherHook 只有默认套）。
+
 **残余影响（低）**：`com.hihonor.appmarket.topapps.impl.c`（IThemeProxy）也读 `ITheme.isHiddenTitle()`，
 置 true 后其 `a()` 返回 `"0"`（= 已隐藏）—— 仅影响 appmarket topapps 的标题态上报/布局，无破坏性。
 
