@@ -77,7 +77,9 @@ class Apk:
             raise SystemExit(f"workspace_open 失败: {(r or {}).get('error')}")
         self.wid = r["data"]["workspaceId"]
         self.apk = r["data"].get("apkFileName", apk_path)
-        self._session()
+        # 只读操作（搜索/outline/读文本）editSessionId 传空串即可，不必开编辑会话
+        # （MT MCP 0.2.0：session_create 只为写操作准备）。
+        self.eid = ""
 
     def _session(self):
         r = _post("tools/call", {"name": "mt_apk_session_create",
@@ -104,12 +106,19 @@ class Apk:
         """类大纲，自动翻页合并（outline 有 window 截断，曾造成 shouldBlockDetailAd 假阴性）。"""
         loc = cls if cls.startswith("dex_class:") else (
             "dex_class:L%s;" % cls.replace(".", "/"))
-        data = self._call("mt_apk_dex_read_class_outline",
-                          {"locator": loc, "limit": 400})
+        args = {"locator": loc, "members": "methods", "view": "compact",
+                "limit": 400, "maxChars": 131072, "cursor": ""}
+        data = self._call("mt_apk_dex_read_class_outline", args)
         while data.get("pagination", {}).get("hasMore"):
-            cur = data["pagination"]["nextCursor"]
-            more = self._call("mt_apk_continue",
-                              {"nextCursor": cur, "limit": 400})
+            cur = data["pagination"].get("nextCursor") or ""
+            if not cur:
+                # MT MCP 0.2.0 的续页参数在 nextActions 里（tool=mt_apk_dex_read_class_outline）
+                nxt = (data.get("nextActions") or [{}])[0]
+                cur = ((nxt.get("arguments") or {}).get("cursor") or "")
+            if not cur:
+                break
+            args = dict(args, cursor=cur)
+            more = self._call("mt_apk_dex_read_class_outline", args)
             data["methods"].extend(more.get("methods", []))
             data["pagination"] = more.get("pagination", {"hasMore": False})
         return data
@@ -118,16 +127,25 @@ class Apk:
         loc = cls if cls.startswith("dex_class:") else (
             "dex_class:L%s;" % cls.replace(".", "/"))
         out = self._call("mt_apk_read_text",
-                         {"locator": loc, "limit": 2000, "maxChars": max_chars})
-        return out["textWindow"]["text"]
+                         {"locator": loc, "targetVersion": "", "encoding": "",
+                          "limit": 2000, "maxChars": max_chars,
+                          "startLine": 0, "startColumn": 0})
+        win = out.get("textWindow") or {}
+        return win.get("text") or out.get("text") or ""
 
     def search(self, target, query, limit=50, prefix="", case_sensitive=True):
-        """统一搜素：target ∈ dex_strings / dex_names / smali / resource_table_names…"""
-        out = self._call("mt_apk_search", {
-            "target": target, "query": query, "queryType": "literal",
-            "caseSensitive": case_sensitive, "matchMode": "contains",
+        """统一搜素：target ∈ dex_strings / dex_names / smali / resource_table_names…
+
+        2026-12-14：MT MCP 0.2.0 把 mt_apk_search 拆成 mt_apk_search_structured /
+        mt_apk_search_text（旧工具已 Unknown tool）。结构化口径下 dex_strings 按
+        「字符串常量所属类」给 locator，正好就是要挂载的宿主类。
+        """
+        out = self._call("mt_apk_search_structured", {
+            "target": target,
+            "query": {"pattern": query, "patternType": "literal",
+                      "caseSensitive": case_sensitive, "matchMode": "contains"},
             "prefix": prefix, "includeMatchOffsets": False,
-            "limit": limit, "snippetMaxChars": 240,
+            "limit": limit, "snippetMaxChars": 240, "cursor": "",
         })
         hits = out.get("hits", [])
         return sorted({h["locator"] for h in hits})
@@ -171,7 +189,9 @@ def main():
         d = apk.outline(a.cls)
         print("source:", d.get("source"), "| super:", d.get("super"))
         for m in d["methods"]:
-            print(" ", m["name"], "|", m.get("access"), "|", m.get("sig"))
+            sig = m.get("sig") or ""
+            name = sig.split("(")[0] if "(" in sig else sig
+            print(" ", name, "|", m.get("access"), "|", sig)
     elif a.cmd == "smali":
         print(apk.smali(a.cls))
     elif a.cmd == "strings":
