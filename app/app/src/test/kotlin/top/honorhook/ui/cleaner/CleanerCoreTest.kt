@@ -53,12 +53,26 @@ class CleanerCoreTest {
         // 普通应用缓存与临时目录不在保护面
         assertFalse(CleanRules.isProtected("/data/data/com.x/cache/a.bin"))
         assertFalse(CleanRules.isProtected("/data/local/tmp/x.log"))
+        // 2026-12-13 事故：聊天库不在 databases/ 下（微信在 MicroMsg/<hash>/EnMicroMsg.db），
+        // L3 的 g.big_file（>200MB 任意文件）会把它当垃圾清掉 → 数据库文件一律进保护面。
+        assertTrue(CleanRules.isProtected("/data/data/com.tencent.mm/MicroMsg/6b14/EnMicroMsg.db"))
+        assertTrue(CleanRules.isProtected("/data/data/com.tencent.mm/MicroMsg/6b14/EnMicroMsg.db-wal"))
+        assertTrue(CleanRules.isProtected("/data/data/com.tencent.mm/MicroMsg/6b14/EnMicroMsg.db-shm"))
+        assertTrue(CleanRules.isProtected("/data/media/0/Android/data/com.tencent.mm/MicroMsg/6b14/x.db"))
+        // 2026-12-13 事故的直接命中项：微信 FTS 索引与优先级库的 -journal 曾被列进 L3 候选
+        assertTrue(CleanRules.isProtected("/data/data/com.tencent.mm/MicroMsg/6b14/FTS5IndexMicroMsg_encrypt.db-journal"))
+        assertTrue(CleanRules.isProtected("/data/user_de/0/com.android.providers.settings/databases/hnsettings.db-journal"))
+        // 2026-12-14 用户拍板：微信整目录排除（私有域 + 外部域），cache 也不再清
+        assertTrue(CleanRules.isProtected("/data/data/com.tencent.mm/cache"))
+        assertTrue(CleanRules.isProtected("/data/media/0/Android/data/com.tencent.mm/cache/wxacache/x"))
+        assertTrue(CleanRules.isProtected("/data/media/0/Android/data/com.tencent.mm/files/wxminiapp/x"))
     }
 
     @Test
     fun `保护面按实测裁定 可再生缓存与统计文件可口`() {
         // 2026-12-02 逐目录实测后的例外（见计划文档 §18）：删了能重建的就不再一刀切保护
-        assertFalse(CleanRules.isProtected("/data/dalvik-cache/arm64/system@app@X.apk@classes.vdex"))
+        // 2026-12-14 用户拍板：ART 编译缓存不扫也不清（重建＝全机首次启动变慢）⇒ 从例外转保护
+        assertTrue(CleanRules.isProtected("/data/dalvik-cache/arm64/system@app@X.apk@classes.vdex"))
         assertFalse(CleanRules.isProtected("/data/system/blobstore/blobs/5101970069071901681"))
         assertFalse(CleanRules.isProtected("/data/system/package_cache/86daf3"))
         assertFalse(CleanRules.isProtected("/data/system/batterystats.bin"))
@@ -261,6 +275,10 @@ class CleanerCoreTest {
         assertTrue(rs.rules.any { it.id == "g.cache" })
         assertTrue(rs.rules.any { it.id == "g.big_file" && it.level == Level.L3 })
         assertTrue(JSONObject(text).optString("version").isNotBlank())
+        // 微信默认白名单（2026-12-13 事故）：清理误伤聊天库后，整包默认不成项；
+        // 用户确实要清微信缓存时，只能手动加规则/从白名单移除。
+        assertTrue(rs.keep.any { it.startsWith("/data/data/com.tencent.mm") })
+        assertTrue(rs.keep.any { it.startsWith("/data/media/0/Android/data/com.tencent.mm") })
     }
 }
 

@@ -59,7 +59,11 @@ object CleanerEngine {
         val skipped = ArrayList<String>()
         val guarded = ArrayList<CleanItem>(targets.size)
         for (item in targets) {
-            if (CleanRules.isProtected(item.path) || UserKeep.isKept(item.path, keep)) {
+            if (CleanRules.isProtected(item.path) || UserKeep.isKept(item.path, keep) ||
+                CleanerScanner.keepInside(item.path, keep)
+            ) {
+                // 最后一道：旧快照（本改动之前扫的）里可能还留着「内部含白名单的整目录」项，
+                // 那时扫描层还不会剔掉它；这里按同一条口径拦住，绝不 rm -rf 掉白名单子树。
                 skipped.add(item.path)
             } else {
                 guarded.add(item)
@@ -209,8 +213,7 @@ object CleanerEngine {
         "/data/media/0/DCIM/.thumbnails" to (UnitKind.MEDIA_CACHE to "相册缩略图(旧)"),
         "/data/media/0/Movies" to (UnitKind.MEDIA_USER to "视频 / 下载影片"),
         "/data/media/0/Download" to (UnitKind.MEDIA_USER to "下载目录"),
-        // 2026-12-02 逐目录实测后纳入（此前被 /data/system、/data/dalvik-cache 整目录保护挡掉）
-        "/data/dalvik-cache" to (UnitKind.SYSTEM_DIR to "系统编译缓存 (ART)"),
+        // 2026-12-02 逐目录实测后纳入；2026-12-14 起 /data/dalvik-cache（ART）按用户要求整目录排除，不再建扫描单元。
         "/data/system/blobstore" to (UnitKind.SYSTEM_DIR to "系统备份 blob (blobstore)"),
         "/data/system/package_cache" to (UnitKind.SYSTEM_DIR to "应用图标缓存"),
         "/data/system/iaware" to (UnitKind.SYSTEM_DIR to "系统统计 (iaware)"),

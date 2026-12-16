@@ -19,19 +19,14 @@ class CleanerAppDomainTest {
     private fun rule(id: String): Rule = ruleSet.rules.first { it.id == id }
 
     @Test
-    fun `微信三类数据按可重建性分级`() {
-        val micromsg = rule("pkg.wechat.micromsg")
-        assertEquals(Level.L1, micromsg.level)
-        assertTrue(micromsg.packages.contains("com.tencent.mm"))
-        assertTrue(micromsg.pathGlobs.any { it.contains("MicroMsg/xlog") })
-
-        val wxafiles = rule("pkg.wechat.wxafiles")
-        assertEquals(Level.L2, wxafiles.level)
-        assertTrue(wxafiles.pathGlobs.any { it.endsWith("wxanewfiles/**") })
-
-        val pkg = rule("pkg.wechat.appbrand_pkg")
-        assertEquals("当前 active 版本可能还在用，必须锁定", Level.L3, pkg.level)
-        assertTrue(pkg.pathGlobs.any { it.contains("appbrand/pkg/**") })
+    fun `微信整目录排除 规则表不再有任何微信条目`() {
+        // 2026-12-14 用户拍板：微信不再做任何清理动作 ⇒ 规则删除、DENY 兜底（isProtected 单测在 CleanerCoreTest）
+        val wechat = ruleSet.rules.filter { r ->
+            r.packages.contains("com.tencent.mm") || r.pathGlobs.any { it.contains("com.tencent.mm") } ||
+                r.id.contains("wechat") || r.id.contains("tencent.mm") || r.id == "g.wx_miniapp"
+        }
+        assertEquals("规则表不应再有微信条目", emptyList<Rule>(), wechat)
+        assertTrue("keep 名单仍保留微信兜底", ruleSet.keep.any { it.startsWith("/data/data/com.tencent.mm") })
     }
 
     @Test

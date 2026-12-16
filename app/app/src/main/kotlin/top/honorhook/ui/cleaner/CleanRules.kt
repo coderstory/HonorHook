@@ -24,8 +24,10 @@ object CleanRules {
 
     // 保护区 = 2026-12-02 逐目录实测后定的「删了会坏东西」清单，不是按顶层目录一刀切
     // （用户 m01139 质疑「保护区压根没分析」）。判据见 docs/plans/2026-12-02-junk-cleaner.md §18。
-    // 实测中被排除在保护面之外的：/data/dalvik-cache（可重建）、/data/system 的统计/备份子项、
-    // /data/vendor/log（6.7MB 滚动日志）、Termux 环境自己的 usr/var/cache 与 home 下载件。
+    // 实测中被排除在保护面之外的：/data/system 的统计/备份子项、/data/vendor/log（6.7MB 滚动日志）、
+    // Termux 环境自己的 usr/var/cache 与 home 下载件。
+    // 2026-12-14 用户拍板：ART 编译缓存（/data/dalvik-cache）不再扫、不再清（重建代价＝全机首次启动变慢）；
+    // 微信（com.tencent.mm）私有域与外部域整目录排除——聊天库事故后不再对它做任何清理动作。
     private val DENY = listOf(
         "/data/adb/**",                  // LSPosed/KernelSU 模块本体
         "/data/app/**",                  // 已安装应用的 apk+so+vdex 载荷（实测 26.4GB，删 = 应用损坏）
@@ -42,6 +44,25 @@ object CleanRules {
         "/data/data/*/shared_prefs/**",
         "/data/data/*/app_*/**",
         "/data/data/*/no_backup/**",
+        // 数据库文件：g.big_file（L3，>200MB 任意文件）会把它当大文件删。2026-12-13 事故：
+        // 微信聊天库 MicroMsg/<hash>/EnMicroMsg.db 不在 databases/ 下，被清后界面无历史、
+        // 只剩备份导出可读。DB 与其写前/回滚日志一律不动，不管它长在哪个目录。
+        "/data/**/*.db",
+        "/data/**/*.db-wal",
+        "/data/**/*.db-shm",
+        // 回滚日志同理，而且更危险：清理前不强停 App，扫到的 -journal 多半是**活库正在写**的那份；
+        // 删掉后进程再重启，SQLite 回滚不了 → 库停在半提交状态（2026-12-13 实证：微信
+        // FTS5IndexMicroMsg_encrypt.db-journal / MicroMsgPriority.db-journal 被列入 L3 候选）。
+        "/data/**/*-journal",
+        // 微信：2026-12-13 聊天库误清事故后用户拍板「整目录排除」，私有域与外部域一律不扫/不清。
+        // 这两条使 clean_rules.json 里任何 WeChat 规则都命中不了（规则已同步删除）。
+        "/data/data/com.tencent.mm",
+        "/data/data/com.tencent.mm/**",
+        "/data/media/0/Android/data/com.tencent.mm",
+        "/data/media/0/Android/data/com.tencent.mm/**",
+        // ART 编译缓存：删除后系统要全量重编译（首次启动明显变慢），用户明确要求不扫描。
+        "/data/dalvik-cache",
+        "/data/dalvik-cache/**",
         "/data/media/0/Android/obb/**",
         "/data/media/0/Android/media/**",
         "/metadata/**",                  // 仅 1MB，存元数据加密密钥 = 挂载 /data 的钥匙，绝不能清
@@ -99,7 +120,6 @@ object CleanRules {
         "/data/data/*/app_webview*/**/Code Cache/**",
         "/data/data/*/app_webview*/**/GPUCache/**",
         "/data/data/*/app_webview*/**/Service Worker/ScriptCache/**",
-        "/data/dalvik-cache/**",              // ART 编译缓存 366MB：删除后系统自动重编译（代价=首次启动慢）
         "/data/system/blobstore/**",          // 系统备份 blob：实测 88 blob / 615MB，索引里全是抖音的备份
         "/data/system/package_cache/**",      // 应用图标/资源缓存 35MB，可再生
         "/data/system/iaware/**",             // 以下均为统计/诊断文件，跨天可丢
@@ -154,9 +174,6 @@ object CleanRules {
         }
         return !hit(ALLOW) && hit(DENY)
     }
-
-    fun isKept(path: String, keep: List<String>): Boolean =
-        keep.any { Glob.matches(it, path) }
 
     fun load(context: Context): RuleSet = runCatching {
         val text = context.assets.open(ASSET).bufferedReader().use { it.readText() }

@@ -1,6 +1,10 @@
 {
-  "version": "2026-12-08.3",
+  "version": "2026-12-14.1",
   "keep": [
+    "/data/data/com.tencent.mm",
+    "/data/data/com.tencent.mm/**",
+    "/data/media/0/Android/data/com.tencent.mm",
+    "/data/media/0/Android/data/com.tencent.mm/**",
     "/data/media/0/Android/data/*/files/jieba/**",
     "/data/media/0/Android/data/*/files/wwse/**",
     "/data/media/0/Android/data/*/files/sdmap/**",
@@ -18,21 +22,6 @@
     "/data/media/*/**/.nomedia"
   ],
   "rules": [
-    {
-      "id": "pkg.tencent.mm.cache",
-      "label": "微信缓存（应用专属）",
-      "level": "L1",
-      "packages": [
-        "com.tencent.mm"
-      ],
-      "pathGlobs": [
-        "/data/data/com.tencent.mm/cache/**",
-        "/data/media/0/Android/data/com.tencent.mm/cache/**",
-        "/data/media/0/Android/data/com.tencent.mm/files/**/*.log"
-      ],
-      "specificity": 60,
-      "description": "应用专属规则优先于 generic；按实测这两条是微信的缓存与日志主体"
-    },
     {
       "id": "pkg.xingin.xhs.cache",
       "label": "小红书缓存（应用专属）",
@@ -487,26 +476,6 @@
         "sogou"
       ],
       "description": "搜狗输入法 files/sogou（表情/字体/皮肤/音效，343MB，可重新下载）。"
-    },
-    {
-      "id": "g.wx_miniapp",
-      "label": "微信小程序运行缓存",
-      "level": "L2",
-      "specificity": 40,
-      "pathGlobs": [
-        "/data/media/0/Android/data/com.tencent.mm/files/wxminiapp/**"
-      ],
-      "description": "微信小程序包与运行缓存 200.4MB；下次进入小程序自动重下"
-    },
-    {
-      "id": "sys.dalvik_cache",
-      "label": "系统编译缓存 (ART)",
-      "level": "L3",
-      "pathGlobs": [
-        "/data/dalvik-cache/**"
-      ],
-      "specificity": 60,
-      "description": "ART 编译产物；删除后系统自动重编译，代价是首次启动变慢。实测 366MB。"
     },
     {
       "id": "sys.blobstore",
@@ -1115,54 +1084,6 @@
       "description": "系统使用统计数据库，PMS 会重建；清掉只丢历史使用时长。"
     },
     {
-      "id": "pkg.wechat.micromsg",
-      "label": "微信日志与缓存目录",
-      "level": "L1",
-      "enabled": true,
-      "packages": [
-        "com.tencent.mm"
-      ],
-      "specificity": 58,
-      "pathGlobs": [
-        "/data/media/0/Android/data/com.tencent.mm/MicroMsg/xlog/**",
-        "/data/media/0/Android/data/com.tencent.mm/MicroMsg/wxacache/**",
-        "/data/media/0/Android/data/com.tencent.mm/cache/wxacache/**",
-        "/data/media/0/Android/data/com.tencent.mm/cache/videocache/**"
-      ],
-      "description": "MicroMsg 下日志与缓存目录，删了会重下；不含聊天媒体"
-    },
-    {
-      "id": "pkg.wechat.wxafiles",
-      "label": "微信小程序文件缓存",
-      "level": "L2",
-      "enabled": true,
-      "packages": [
-        "com.tencent.mm"
-      ],
-      "specificity": 52,
-      "pathGlobs": [
-        "/data/media/0/Android/data/com.tencent.mm/MicroMsg/wxafiles/**",
-        "/data/media/0/Android/data/com.tencent.mm/MicroMsg/wxanewfiles/**"
-      ],
-      "description": "小程序运行期文件与分包，删了下次打开重下"
-    },
-    {
-      "id": "pkg.wechat.appbrand_pkg",
-      "label": "微信小程序代码包（历史版本）",
-      "level": "L3",
-      "enabled": true,
-      "packages": [
-        "com.tencent.mm"
-      ],
-      "specificity": 58,
-      "pathGlobs": [
-        "/data/media/0/Android/data/com.tencent.mm/MicroMsg/*/appbrand/pkg/**",
-        "/data/media/0/Android/data/com.tencent.mm/MicroMsg/*/appbrand/**/LocalCache/**",
-        "/data/data/com.tencent.mm/MicroMsg/*/appbrand/pkg/**"
-      ],
-      "description": "wxpkg 代码包与预渲染资源；保留当前 active 版本由微信自己重下，故放 L3"
-    },
-    {
       "id": "pkg.edge.temp_download",
       "label": "Edge 临时下载文件",
       "level": "L2",
@@ -1402,18 +1323,6 @@
         "*~"
       ],
       "description": "下载器/编辑器未完成或崩溃留下的中间文件；事务未提交即无主，删了不会影响已完成的数据。"
-    },
-    {
-      "id": "g.sqlite_journal_residue",
-      "label": "SQLite 回滚日志残留",
-      "level": "L3",
-      "enabled": true,
-      "specificity": 16,
-      "fileNamePatterns": [
-        "*-journal",
-        "*.db-journal"
-      ],
-      "description": "带 -journal 的是崩溃残留的 rollback journal，可删；-wal/-shm 是活库的写前日志，删了会损坏数据库，故不收。databases/ 目录受保护区短路，本规则只覆盖它们之外的库。"
     },
     {
       "id": "g.miniapp_cache",

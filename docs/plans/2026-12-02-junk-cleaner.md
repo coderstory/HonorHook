@@ -1204,7 +1204,8 @@ PackageInstaller 的会话暂存目录，安装失败/放弃后留下完整 base
 ### 32.3 实时生效路径
 
 1. 展示层：`CleanerScreen` 用 `visSnapshot = snapshot.copy(items = items.filterNot { UserKeep.isKept(...) })`，列表、L1/L2 计数、L3 汇总、底部「已选 X」同源。加入后该项**立即从列表消失**并从选中集移除；移除后**立即回到列表**——全程不重扫。
-2. 引擎层：`CleanerEngine.scan` 把 `rules.keep + UserKeep.load(context)` 一起下推 `CleanerIndex.snapshot`，下次扫描直接不产生这些候选，SQL 粗筛阶段就过滤掉。
+2. 引擎层：`CleanerEngine.scan` 把 `rules.keep + UserKeep.load(context)` 一起下推扫描器，下次扫描直接不产生这些候选。
+3. 遍历层（2026-12-10）：**字面量白名单目录下推成 `find -path … -prune`**，整棵子树不进 find——既不浪费遍历，也不会把白名单里的字节算进上层候选目录（`**`/`*` 这类 Glob 条目不下推，由逐条判定负责）。另外：候选目录 / 卸载残骸目录里只要**含有**白名单条目（目录子树或 Glob 静态前缀），该目录整项不成项——删除是 `rm -rf 父目录`，否则会把白名单内容一起带走；代价是父目录里没被白名单覆盖的部分也列不出来。
 
 ### 32.4 UI
 
@@ -1535,3 +1536,45 @@ su -c 'nsenter -t 1 -m -- /system/bin/find /data -maxdepth 3 -type f -printf "F\
 - 装包后进「垃圾清理」→ 扫描开始即出现通知「正在扫描垃圾文件」；
 - 切到别的 App 等 1 分钟回来：进度数字应继续增长（不被冻结）；
 - 扫完清单非空；若 45s 无输出则报「扫描卡住」，不再静默等 600 秒。
+
+## 41. 微信被清成「界面无历史、导出还能读」+ 默认白名单 + 数据库保护（2026-12-13 真机事故）
+
+**现象**（用户真机）：清理后微信打不开/自动退出，界面看不到任何历史聊天记录；只有刚收到新消息的会话
+能在导出界面里选中，选中后可导出该会话全部历史。
+
+**归因（2026-12-13 用真机扫描快照定案）**：事发前那次扫描（`scan-1797171843261.json`，12-13 22:24）
+里，微信命中的 L3 项是**两个活库回滚日志**：
+`MicroMsg/<hash>/FTS5IndexMicroMsg_encrypt.db-journal`（FTS 全文索引库）、
+`MicroMsg/<hash>/MicroMsgPriority.db-journal`（消息优先级库）。
+`g.big_file` 那次只命中 Telegram `cache4.db` 与 QQ 安装包，**没有命中微信主库**——与「导出仍能读出历史」一致
+（正文没丢）。链条：`g.sqlite_journal_residue` 在清理前不强停微信，扫到的 `-journal` 正是活库正在写的那份
+→ 删掉 → 微信重启时 SQLite 回滚不了 → 库停在半提交状态 ⇒ 启动闪退 / 会话列表异常（新消息能重建该会话，
+老会话不出现）。**同类风险是全局的**：那次扫描共列出 217 个系统/应用库的 `-journal`。
+
+**修法（三层，缺一不可）**：
+
+1. **删掉 `g.sqlite_journal_residue` 规则**（资产 v2026-12-13.2）：`-journal` 不是「崩溃残留」，
+   扫到它时多半正是活库的事务日志。
+2. **微信默认白名单**（产品决定）：`clean_rules.json` 的 `keep` 加
+   `/data/data/com.tencent.mm`、`/data/data/com.tencent.mm/**`、
+   `/data/media/0/Android/data/com.tencent.mm`、`/data/media/0/Android/data/com.tencent.mm/**`。
+   整包默认不成项（含外部域）；要清微信只能手动移除白名单。
+3. **数据库家族直接进保护区**（安全边界，`CleanRules.DENY`）：`/data/**/*.db`、`*.db-wal`、`*.db-shm`、
+   `*-journal`。目录级缓存规则不受影响（`cache` 目录照旧可整目录清），但任何库文件不论长在哪都不再成为删除项。
+
+**已删除（2026-12-16 用户指令）**：原工具箱「微信修复」页（`ui/toolbox/WeChatRepair.kt` + `ui/screen/WeChatRepairScreen.kt`）
+整模块移除——入口、路由、命令引擎与对应单测一并删除；微信目录仍保持默认白名单/保护区。
+
+**未做**：数据级恢复。清理收尾执行过 `fstrim -v /data`，被删块已回收；本次按用户口径走「备份/导出」恢复。
+**验证**：`CleanerStateRulesTest`（journal 不再成项 + 数据库家族受保护）、`CleanerCoreTest`（微信库/journal 保护
+与白名单）全绿；真机判据待装包后补。
+
+## 2026-12-14 口径调整（用户拍板）
+
+- **微信整目录排除**：`/data/data/com.tencent.mm/**` 与 `/data/media/0/Android/data/com.tencent.mm/**`
+  进 `CleanRules.DENY`；`clean_rules.json` 里 5 条微信规则（`pkg.tencent.mm.cache`、`g.wx_miniapp`、
+  `pkg.wechat.micromsg/wxafiles/appbrand_pkg`）全部删除——规则表不再有任何微信条目，通用规则也命中不了。
+- **ART 编译缓存不扫**：`/data/dalvik-cache/**` 从 `ALLOW` 移入 `DENY`，`sys.dalvik_cache` 规则与
+  `CleanerEngine.FIXED_KINDS` 的 `/data/dalvik-cache` 扫描单元一并删除（重建代价＝全机首次启动变慢）。
+- 预筛 `CleanerScanner.matchRule` 现在先走 `CleanRules.isProtected`（与 `RuleMatcher.match` 同口径），
+  避免「预筛给规则、精确判给 null」的对拍不一致。

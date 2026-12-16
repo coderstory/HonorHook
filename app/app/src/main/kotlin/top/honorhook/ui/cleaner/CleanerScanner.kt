@@ -141,8 +141,10 @@ object CleanerScanner {
                 compiled, path, isDir, isEmptyDir, bytes, mtimeMs, unitFor(pkg), now,
             ) ?: return null
             // 保护区/白名单在这里只判一次：命中项很少，避免每条候选都跑保护面。
+            // 白名单用 UserKeep.isKept（目录条目覆盖整棵子树）；字面条目还有 find -prune 兜在前面，
+            // 这里负责 Glob 条目和 prune 没生效的场景。
             if (CleanRules.isProtected(path)) return null
-            if (keep.isNotEmpty() && CleanRules.isKept(path, keep)) return null
+            if (keep.isNotEmpty() && UserKeep.isKept(path, keep)) return null
             return rule
         }
 
@@ -157,6 +159,7 @@ object CleanerScanner {
         runFinds(
             su = su,
             shards = shardPaths(su),
+            prune = prunable(keep),
             onProgress = ::emitPassProgress,
         ) { kind, size, mtimeMs, path ->
             if (kind == 'D' || kind == 'E') {
@@ -223,6 +226,12 @@ object CleanerScanner {
 
         // 目录项：体积在遍历中随时累加；空缓存目录（0 字节）也保留，交给 UI 的零碎项收纳。
         for (cand in candidates.values) {
+            // 白名单在候选目录内部时整目录不成项：`rm -rf <目录>` 会连白名单子树一起删掉。
+            // 里面没被白名单覆盖的垃圾因此也列不出来——宁可少清，不删白名单。
+            if (keepInside(cand.path, keep)) {
+                dbg(context, "skip candidate ${cand.path}: whitelist inside")
+                continue
+            }
             val unitId = cand.pkg ?: unitOf(cand.path)
             items.add(
                 CleanItem(
@@ -232,7 +241,7 @@ object CleanerScanner {
             )
         }
         // 卸载残骸：Android/data|obb|media 下没有装机包对应的目录（L3，可能有用户文件）。
-        runCatching { orphanItems(su, orphanDirs, items) }
+        runCatching { orphanItems(su, orphanDirs, keep, items) }
 
         val held = heldDeleted()
         onProgress(ScanProgress(items.size, items.size, "扫描完成 · ${items.size} 项候选"))
@@ -263,6 +272,9 @@ object CleanerScanner {
         unit: ScanUnit,
         nowMillis: Long,
     ): Rule? {
+        // 与 RuleMatcher.match 同口径：保护区（含 2026-12-14 起整目录排除的微信/ART）先否决，
+        // 否则预筛会给出「精确判却是 null」的不一致结果（CleanerScannerMatchTest 对拍）。
+        if (CleanRules.isProtected(path)) return null
         val name = path.substringAfterLast('/')
         val ext = if (isDir) "" else name.substringAfterLast('.', "").lowercase()
         val entry = FsEntry(path, isDir, bytes, mtimeMs, isProtected = false)
@@ -282,6 +294,42 @@ object CleanerScanner {
             if (RuleMatcher.fitsRule(entry, unit, r, nowMillis)) return r
         }
         return null
+    }
+
+    /**
+     * 能下推成 `find -path … -prune` 的白名单条目：只收**字面量绝对路径**。
+     *
+     * 带 Glob 的条目不下推：`find -path` 也是 glob，但语义与 [Glob] 不完全一致（`**`、字符组），
+     * 推错就会漏扫（该扫的没扫）。Glob 条目由 [decide] 逐条判。
+     */
+    internal fun prunable(keep: List<String>): List<String> {
+        if (keep.isEmpty()) return emptyList()
+        val literal = LinkedHashSet<String>()
+        for (raw in keep) {
+            val p = UserKeep.normalize(raw)
+            if (!p.startsWith("/")) continue
+            if (p.any { it == '*' || it == '?' || it == '[' || it == ']' || it == '\\' }) continue
+            literal.add(p)
+        }
+        // 父条目已经覆盖整棵子树：只留最外层，find 表达式短一点。
+        return literal.filterNot { p -> literal.any { o -> o != p && p.startsWith("$o/") } }
+    }
+
+    /**
+     * [dir] 子树里是否存在白名单条目（字面条目的子树，或 Glob 条目的静态前缀）。
+     *
+     * 命中 ⇒ 这个目录**不能再整体成项**：删除是 `rm -rf <目录>`，会把白名单内容一起带走。
+     * 保守起见整个目录不成项；没被白名单覆盖的部分因此也不列出来。
+     * ponytail: 不做「带排除的整目录删除」（find -prune -delete），需要清父目录时再上。
+     */
+    internal fun keepInside(dir: String, keep: List<String>): Boolean {
+        if (keep.isEmpty()) return false
+        val prefix = "$dir/"
+        return keep.any { raw ->
+            val p = UserKeep.normalize(raw)
+            // Glob 条目取第一个通配符之前的静态前缀：前缀在 dir 之下就保守认为可能命中子树。
+            p.takeWhile { it != '*' && it != '?' && it != '[' }.startsWith(prefix)
+        }
     }
 
     /** 供单测/调用方复用：[rule] 列表 → 编译结果（含 token 门）。 */
@@ -323,8 +371,14 @@ object CleanerScanner {
         "\\( -type d -empty -printf 'E\\t%T@\\t%p\\0' \\) -o -type d -printf 'D\\t%T@\\t%p\\0' " +
             "-o -type f -printf 'F\\t%s\\t%T@\\t%p\\0'"
 
-    private fun startFind(su: String, paths: List<String>): Process {
-        val cmd = "nsenter -t 1 -m -- $FIND ${paths.joinToString(" ")} -xdev $PRINT_EXPR 2>/dev/null"
+    /**
+     * 起一条 find。[prune] 是白名单字面条目：先 `-path … -prune` 掉，整棵子树不输出，
+     * 也就不会把它里面的字节算进上层候选目录（真机实测 2026-12-10：toybox find 支持该表达式）。
+     */
+    private fun startFind(su: String, paths: List<String>, prune: List<String>): Process {
+        val skip = if (prune.isEmpty()) "" else
+            "\\( " + prune.joinToString(" -o ") { "-path " + ShellQuote.q(it) } + " \\) -prune -o "
+        val cmd = "nsenter -t 1 -m -- $FIND ${paths.joinToString(" ")} -xdev $skip$PRINT_EXPR 2>/dev/null"
         val p = ProcessBuilder(su, "-c", cmd).redirectErrorStream(false).start()
         Thread { runCatching { p.errorStream.use { it.readBytes() } } }
             .apply { isDaemon = true; start() }
@@ -365,6 +419,7 @@ object CleanerScanner {
     private fun runFinds(
         su: String,
         shards: List<List<String>>,
+        prune: List<String>,
         onProgress: () -> Unit,
         onRecord: (kind: Char, size: Long, mtimeMs: Long, path: String) -> Boolean,
     ) {
@@ -380,7 +435,7 @@ object CleanerScanner {
         val deadline = System.currentTimeMillis() + TOTAL_TIMEOUT_SECONDS * 1000L
         val procs = ArrayList<Process>(shards.size)
         for (shard in shards) {
-            val p = runCatching { startFind(su, shard) }.getOrNull() ?: break
+            val p = runCatching { startFind(su, shard, prune) }.getOrNull() ?: break
             procs += p
         }
         if (procs.isEmpty()) throw IllegalStateException("su 起不来：请确认 root 已授权后重试")
@@ -529,13 +584,15 @@ object CleanerScanner {
 
     // ── 卸载残骸（L3） ─────────────────────────────────────────────────────
 
-    private fun orphanItems(su: String, dirs: List<String>, items: MutableList<CleanItem>) {
+    private fun orphanItems(su: String, dirs: List<String>, keep: List<String>, items: MutableList<CleanItem>) {
         if (dirs.isEmpty()) return
         val installed = installedPackages(su)
         if (installed.isEmpty()) return
         for (path in dirs) {
             val pkg = path.substringAfterLast('/')
             if (pkg in installed) continue
+            // 白名单与候选目录同一条口径：目录本身被白名单覆盖、或子树里有白名单条目，都不成项。
+            if (UserKeep.isKept(path, keep) || keepInside(path, keep)) continue
             val kb = runCatching {
                 RootShell.exec("nsenter -t 1 -m -- du -sk " + ShellQuote.q(path) + " 2>/dev/null", 30L)
             }.getOrNull()

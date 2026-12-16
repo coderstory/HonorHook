@@ -62,12 +62,21 @@ class CleanerStateRulesTest {
     }
 
     @Test
-    fun `SQLite 只收崩溃残留的 journal 不收活库的 wal 与 shm`() {
-        val j = rule("g.sqlite_journal_residue")
-        assertEquals(Level.L3, j.level)
-        assertEquals("g.sqlite_journal_residue", RuleMatcher.match(file("/data/data/com.x/files/a.db-journal"), unit(), ordered, 0L)?.id)
-        assertNull(RuleMatcher.match(file("/data/data/com.x/files/a.db-wal"), unit(), ordered, 0L))
-        assertNull(RuleMatcher.match(file("/data/data/com.x/files/a.db-shm"), unit(), ordered, 0L))
+    fun `活库的回滚日志不再成项 数据库家族整体受保护`() {
+        // 2026-12-13 事故：`g.sqlite_journal_residue` 把活库的 -journal 当垃圾（清理不强停 App），
+        // 删掉后进程再重启，SQLite 回滚不了 → 库停在半提交状态。规则已删，同时进保护面。
+        assertFalse(ruleSet.rules.any { it.id == "g.sqlite_journal_residue" })
+        for (p in listOf(
+            "/data/data/com.x/files/a.db-journal",
+            "/data/data/com.x/files/a.db",
+            "/data/data/com.x/files/a.db-wal",
+            "/data/data/com.x/files/a.db-shm",
+        )) {
+            assertTrue("应受保护 $p", CleanRules.isProtected(p))
+            assertNull("不应命中规则 $p", RuleMatcher.match(file(p), unit(), ordered, 0L))
+        }
+        // 普通日志仍走 g.log_files，别把整类扩展名一起废掉
+        assertEquals("g.log_files", RuleMatcher.match(file("/data/data/com.x/files/a.log"), unit(), ordered, 0L)?.id)
     }
 
     @Test
@@ -91,8 +100,12 @@ class CleanerStateRulesTest {
     fun `小程序缓存与回收站分级`() {
         assertEquals(Level.L2, rule("g.miniapp_cache").level)
         assertEquals(Level.L3, rule("g.recycle_bin").level)
-        val hit = RuleMatcher.match(dir("/data/data/com.tencent.mm/appbrand/cache/miniapp_cache"), unit(), ordered, 0L)
+        val hit = RuleMatcher.match(dir("/data/data/com.example.app/appbrand/cache/miniapp_cache"), unit(), ordered, 0L)
         assertEquals("g.miniapp_cache", hit?.id)
+        // 2026-12-14 起微信整目录排除：同类目录在 com.tencent.mm 下不再成项
+        assertNull(
+            RuleMatcher.match(dir("/data/data/com.tencent.mm/appbrand/cache/miniapp_cache"), unit(), ordered, 0L),
+        )
     }
 
     @Test
