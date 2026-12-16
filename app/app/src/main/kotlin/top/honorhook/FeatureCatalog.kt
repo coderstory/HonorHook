@@ -85,6 +85,15 @@ object FeatureCatalog {
     const val KEY_TRACK_BLOCK = "tracking.block"
     const val KEY_OTA_BLOCK = "ota.block"
     const val KEY_MARKET_PURIFY = "market.purify"
+    // 合并开关（2026-12-16）：UI 只展示这些粗粒度开关；旧细分 key 保留在目录中并标 hidden，
+    // hook 侧继续读旧 key（RemoteConfig 默认值与挂载点 feature 校验不能丢），切换时 FeatureStore 批量写成员。
+    const val KEY_MARKET_PURIFY_ADS = "market.purify.ads"
+    const val KEY_MARKET_PURIFY_FEEDS = "market.purify.feeds"
+    const val KEY_MARKET_PURIFY_PUSH_WAKE = "market.purify.push_wake"
+    const val KEY_MARKET_PURIFY_MINE = "market.purify.mine"
+    const val KEY_MARKET_PURIFY_NOTIFY_MORE = "market.purify.notify_more"
+    const val KEY_MARKET_PURIFY_PAGES = "market.purify.pages"
+    const val KEY_MARKET_PURIFY_MISC = "market.purify.misc"
     // —— 应用市场净化·细分开关（2026-11-19 自 com.tamer.honormarket 1.4.11 整体移植，
     //    key 命名沿用 market.purify.* 前缀；默认值随 tamer TamerConfig.defaultValueOf：
     //    主开关 market.purify 沿用本仓既有卡，细分卡在其之下叠加）——
@@ -102,6 +111,8 @@ object FeatureCatalog {
     const val KEY_MARKET_PURIFY_TAB_GAME = "market.purify.tab_game"
     const val KEY_MARKET_PURIFY_TAB_QIANGXIAN = "market.purify.tab_qiangxian"
     const val KEY_MARKET_PURIFY_TAB_APPS = "market.purify.tab_apps"
+    /** 合并开关（2026-12-14）：底栏「游戏 / 排行榜」一起隐藏；替代原 game/apps/qiangxian/category 四个开关。 */
+    const val KEY_MARKET_PURIFY_TABS = "market.purify.tabs"
     const val KEY_MARKET_PURIFY_TAB_CATEGORY = "market.purify.tab_category"
     const val KEY_MARKET_PURIFY_TAB_MINE = "market.purify.tab_mine"
     const val KEY_MARKET_PURIFY_HOME_ROLLWORD = "market.purify.home_rollword"
@@ -141,6 +152,18 @@ object FeatureCatalog {
         val defaultEnabled: Boolean = true,
         /** 互斥功能 key：本开关被打开时该 key 强制落盘 false（UI 与 store 单点实现，见 FeatureStore.setEnabled）。 */
         val excludesWith: String? = null,
+        /** 只从功能开关列表隐藏（已并入合并开关的细分 key）；仍保留在目录里供默认值、存储、挂载点校验使用。 */
+        val hidden: Boolean = false,
+        /**
+         * 合并开关的成员 key：非空时该 Feature 只作为 UI 聚合入口，状态 = 所有成员都为开，
+         * 切换时由 FeatureStore 在同一事务里批量写全部成员（hook 侧仍读成员 key）。
+         */
+        val memberKeys: List<String> = emptyList(),
+        /**
+         * 旧版别名 key（如 TABS 取代的 tab_game/tab_category 等）：切换本开关时同步写这些 key，
+         * 用于旧版 hook 兜底读 OR 与升级迁移；它们不是 UI 聚合成员，不参与「全开」判定。
+         */
+        val legacyKeys: List<String> = emptyList(),
     )
 
     /**
@@ -188,6 +211,10 @@ object FeatureCatalog {
             get() = (setOfNotNull(baselineVersion) + extraVersions).sortedWith { a, b ->
                 VersionName.compare(a, b)
             }
+
+        /** UI 展示用：过滤掉并入合并开关的 hidden 细分项，所有 N/M 计数与列表都走这里。 */
+        val visibleFeatures: List<Feature>
+            get() = features.filter { !it.hidden }
     }
 
     val targets: List<Target> = listOf(
@@ -339,54 +366,99 @@ object FeatureCatalog {
             listOf(
                 Feature(KEY_BROWSER_SPLASH, R.string.feature_browser_splash_title, R.string.feature_browser_splash_desc),
             ),
-            baselineVersion = "3.10.1.303",  // MT 管理器读 installed APK 实证 2026-11-26（docs/reverse/browser.md）；kx20 等混淆名与该版绑定
+            baselineVersion = "3.9.1.303",   // MT MCP 实证 2026-12-14（system 版重装，43 dex / 327MB）；3.10.1.303 基线 kx20 → 3.9.1.303 为 ny6，接口签名未变（docs/reverse/browser.md §六）
         ),
         Target(
             "com.hihonor.appmarket", R.string.target_name_appmarket,
             listOf(
                 Feature(KEY_MARKET_PURIFY, R.string.feature_market_purify_title, R.string.feature_market_purify_desc),
-                // tamer 移植细分开关（默认值随 tamer TamerConfig.defaultValueOf，2026-11-19）
-                Feature(KEY_MARKET_PURIFY_SPLASH, R.string.feature_market_purify_splash_title, R.string.feature_market_purify_splash_desc),
-                Feature(KEY_MARKET_PURIFY_OP_DIALOG, R.string.feature_market_purify_op_dialog_title, R.string.feature_market_purify_op_dialog_desc),
-                Feature(KEY_MARKET_PURIFY_OP_FLOAT, R.string.feature_market_purify_op_float_title, R.string.feature_market_purify_op_float_desc),
-                Feature(KEY_MARKET_PURIFY_WIDGET_TIP, R.string.feature_market_purify_widget_tip_title, R.string.feature_market_purify_widget_tip_desc),
-                Feature(KEY_MARKET_PURIFY_PERS_AD, R.string.feature_market_purify_pers_ad_title, R.string.feature_market_purify_pers_ad_desc),
-                Feature(KEY_MARKET_PURIFY_TOOLPAGE_ENTRY, R.string.feature_market_purify_toolpage_entry_title, R.string.feature_market_purify_toolpage_entry_desc),
-                Feature(KEY_MARKET_PURIFY_PUSH, R.string.feature_market_purify_push_title, R.string.feature_market_purify_push_desc),
-                Feature(KEY_MARKET_PURIFY_WAKE, R.string.feature_market_purify_wake_title, R.string.feature_market_purify_wake_desc),
-                Feature(KEY_MARKET_PURIFY_SILENT_UPD, R.string.feature_market_purify_silent_upd_title, R.string.feature_market_purify_silent_upd_desc, defaultEnabled = false),
-                Feature(KEY_MARKET_PURIFY_UPDATE_NOTIFY, R.string.feature_market_purify_update_notify_title, R.string.feature_market_purify_update_notify_desc, defaultEnabled = false),
-                Feature(KEY_MARKET_PURIFY_ALL_NOTIFY, R.string.feature_market_purify_all_notify_title, R.string.feature_market_purify_all_notify_desc, defaultEnabled = false),
-                Feature(KEY_MARKET_PURIFY_TAB_GAME, R.string.feature_market_purify_tab_game_title, R.string.feature_market_purify_tab_game_desc, defaultEnabled = false),
-                Feature(KEY_MARKET_PURIFY_TAB_QIANGXIAN, R.string.feature_market_purify_tab_qiangxian_title, R.string.feature_market_purify_tab_qiangxian_desc, defaultEnabled = false),
-                Feature(KEY_MARKET_PURIFY_TAB_APPS, R.string.feature_market_purify_tab_apps_title, R.string.feature_market_purify_tab_apps_desc, defaultEnabled = false),
-                Feature(KEY_MARKET_PURIFY_TAB_CATEGORY, R.string.feature_market_purify_tab_category_title, R.string.feature_market_purify_tab_category_desc, defaultEnabled = false),
-                Feature(KEY_MARKET_PURIFY_TAB_MINE, R.string.feature_market_purify_tab_mine_title, R.string.feature_market_purify_tab_mine_desc, defaultEnabled = false),
-                Feature(KEY_MARKET_PURIFY_HOME_ROLLWORD, R.string.feature_market_purify_home_rollword_title, R.string.feature_market_purify_home_rollword_desc, defaultEnabled = false),
-                Feature(KEY_MARKET_PURIFY_MINE_SIGNIN, R.string.feature_market_purify_mine_signin_title, R.string.feature_market_purify_mine_signin_desc, defaultEnabled = false),
-                Feature(KEY_MARKET_PURIFY_MINE_SAFETY, R.string.feature_market_purify_mine_safety_title, R.string.feature_market_purify_mine_safety_desc, defaultEnabled = false),
-                Feature(KEY_MARKET_PURIFY_MINE_CLEAN, R.string.feature_market_purify_mine_clean_title, R.string.feature_market_purify_mine_clean_desc, defaultEnabled = false),
-                Feature(KEY_MARKET_PURIFY_MINE_SERVICES, R.string.feature_market_purify_mine_services_title, R.string.feature_market_purify_mine_services_desc, defaultEnabled = false),
-                Feature(KEY_MARKET_PURIFY_MINE_SLIDE, R.string.feature_market_purify_mine_slide_title, R.string.feature_market_purify_mine_slide_desc, defaultEnabled = false),
-                Feature(KEY_MARKET_PURIFY_MINE_FEED, R.string.feature_market_purify_mine_feed_title, R.string.feature_market_purify_mine_feed_desc),
-                Feature(KEY_MARKET_PURIFY_SEARCH_FEED, R.string.feature_market_purify_search_feed_title, R.string.feature_market_purify_search_feed_desc),
-                Feature(KEY_MARKET_PURIFY_UPDATE_FEED, R.string.feature_market_purify_update_feed_title, R.string.feature_market_purify_update_feed_desc),
-                Feature(KEY_MARKET_PURIFY_DETAIL_REC, R.string.feature_market_purify_detail_rec_title, R.string.feature_market_purify_detail_rec_desc),
-                Feature(KEY_MARKET_PURIFY_SEARCH_AD_BOOTH, R.string.feature_market_purify_search_ad_booth_title, R.string.feature_market_purify_search_ad_booth_desc),
-                Feature(KEY_MARKET_PURIFY_SEARCH_MUST, R.string.feature_market_purify_search_must_title, R.string.feature_market_purify_search_must_desc),
-                Feature(KEY_MARKET_PURIFY_QUICK_GAME, R.string.feature_market_purify_quick_game_title, R.string.feature_market_purify_quick_game_desc, defaultEnabled = false),
-                Feature(KEY_MARKET_PURIFY_RANK_PAGE, R.string.feature_market_purify_rank_page_title, R.string.feature_market_purify_rank_page_desc, defaultEnabled = false),
-                Feature(KEY_MARKET_PURIFY_CHILDREN, R.string.feature_market_purify_children_title, R.string.feature_market_purify_children_desc, defaultEnabled = false),
-                Feature(KEY_MARKET_PURIFY_CLEAN, R.string.feature_market_purify_clean_title, R.string.feature_market_purify_clean_desc, defaultEnabled = false),
-                Feature(KEY_MARKET_PURIFY_SAFETY, R.string.feature_market_purify_safety_title, R.string.feature_market_purify_safety_desc, defaultEnabled = false),
-                Feature(KEY_MARKET_PURIFY_APP_MANAGE, R.string.feature_market_purify_app_manage_title, R.string.feature_market_purify_app_manage_desc, defaultEnabled = false),
-                Feature(KEY_MARKET_PURIFY_MSG_CENTER, R.string.feature_market_purify_msg_center_title, R.string.feature_market_purify_msg_center_desc, defaultEnabled = false),
-                Feature(KEY_MARKET_PURIFY_HEALTH_GATE, R.string.feature_market_purify_health_gate_title, R.string.feature_market_purify_health_gate_desc, defaultEnabled = false),
+                // 合并开关（2026-12-16）：UI 只展示这 9 个粗粒度开关（主开关 + 7 个合并 + tabs）。
+                // 被合并的细分 key 在下方 hidden，仍是 hook 读取、RemoteConfig 默认值与挂载点
+                // feature 校验的事实源；FeatureStore 切换合并开关时按 memberKeys 批量写成员，
+                // 所以旧偏好（成员 key 的 prefs 值）原样生效，不需要迁移。
+                Feature(KEY_MARKET_PURIFY_ADS, R.string.feature_market_purify_ads_title, R.string.feature_market_purify_ads_desc,
+                    memberKeys = listOf(
+                        KEY_MARKET_PURIFY_SPLASH, KEY_MARKET_PURIFY_OP_DIALOG, KEY_MARKET_PURIFY_OP_FLOAT,
+                        KEY_MARKET_PURIFY_WIDGET_TIP, KEY_MARKET_PURIFY_PERS_AD, KEY_MARKET_PURIFY_TOOLPAGE_ENTRY,
+                        KEY_MARKET_PURIFY_SEARCH_AD_BOOTH, KEY_MARKET_PURIFY_SEARCH_MUST,
+                    )),
+                Feature(KEY_MARKET_PURIFY_FEEDS, R.string.feature_market_purify_feeds_title, R.string.feature_market_purify_feeds_desc,
+                    memberKeys = listOf(
+                        KEY_MARKET_PURIFY_MINE_FEED, KEY_MARKET_PURIFY_SEARCH_FEED,
+                        KEY_MARKET_PURIFY_UPDATE_FEED, KEY_MARKET_PURIFY_DETAIL_REC,
+                    )),
+                Feature(KEY_MARKET_PURIFY_TABS, R.string.feature_market_purify_tabs_title, R.string.feature_market_purify_tabs_desc,
+                    legacyKeys = listOf(
+                        KEY_MARKET_PURIFY_TAB_GAME, KEY_MARKET_PURIFY_TAB_CATEGORY,
+                        KEY_MARKET_PURIFY_TAB_APPS, KEY_MARKET_PURIFY_TAB_QIANGXIAN,
+                    )),
+                Feature(KEY_MARKET_PURIFY_PUSH_WAKE, R.string.feature_market_purify_push_wake_title, R.string.feature_market_purify_push_wake_desc,
+                    memberKeys = listOf(KEY_MARKET_PURIFY_PUSH, KEY_MARKET_PURIFY_WAKE)),
+                Feature(KEY_MARKET_PURIFY_MINE, R.string.feature_market_purify_mine_title, R.string.feature_market_purify_mine_desc,
+                    defaultEnabled = false,
+                    memberKeys = listOf(
+                        KEY_MARKET_PURIFY_MINE_SIGNIN, KEY_MARKET_PURIFY_MINE_SAFETY, KEY_MARKET_PURIFY_MINE_CLEAN,
+                        KEY_MARKET_PURIFY_MINE_SERVICES, KEY_MARKET_PURIFY_MINE_SLIDE, KEY_MARKET_PURIFY_TAB_MINE,
+                    )),
+                Feature(KEY_MARKET_PURIFY_NOTIFY_MORE, R.string.feature_market_purify_notify_more_title, R.string.feature_market_purify_notify_more_desc,
+                    defaultEnabled = false,
+                    memberKeys = listOf(
+                        KEY_MARKET_PURIFY_SILENT_UPD, KEY_MARKET_PURIFY_UPDATE_NOTIFY, KEY_MARKET_PURIFY_ALL_NOTIFY,
+                    )),
+                Feature(KEY_MARKET_PURIFY_PAGES, R.string.feature_market_purify_pages_title, R.string.feature_market_purify_pages_desc,
+                    defaultEnabled = false,
+                    memberKeys = listOf(
+                        KEY_MARKET_PURIFY_QUICK_GAME, KEY_MARKET_PURIFY_RANK_PAGE, KEY_MARKET_PURIFY_CHILDREN,
+                        KEY_MARKET_PURIFY_CLEAN, KEY_MARKET_PURIFY_SAFETY, KEY_MARKET_PURIFY_APP_MANAGE,
+                        KEY_MARKET_PURIFY_MSG_CENTER,
+                    )),
+                Feature(KEY_MARKET_PURIFY_MISC, R.string.feature_market_purify_misc_title, R.string.feature_market_purify_misc_desc,
+                    defaultEnabled = false,
+                    memberKeys = listOf(KEY_MARKET_PURIFY_HOME_ROLLWORD, KEY_MARKET_PURIFY_HEALTH_GATE)),
+                // —— 以下细项已并入上面的合并开关，UI 隐藏；保留定义供 hook 读取与旧偏好兼容 ——
+                Feature(KEY_MARKET_PURIFY_SPLASH, R.string.feature_market_purify_splash_title, R.string.feature_market_purify_splash_desc, hidden = true),
+                Feature(KEY_MARKET_PURIFY_OP_DIALOG, R.string.feature_market_purify_op_dialog_title, R.string.feature_market_purify_op_dialog_desc, hidden = true),
+                Feature(KEY_MARKET_PURIFY_OP_FLOAT, R.string.feature_market_purify_op_float_title, R.string.feature_market_purify_op_float_desc, hidden = true),
+                Feature(KEY_MARKET_PURIFY_WIDGET_TIP, R.string.feature_market_purify_widget_tip_title, R.string.feature_market_purify_widget_tip_desc, hidden = true),
+                Feature(KEY_MARKET_PURIFY_PERS_AD, R.string.feature_market_purify_pers_ad_title, R.string.feature_market_purify_pers_ad_desc, hidden = true),
+                Feature(KEY_MARKET_PURIFY_TOOLPAGE_ENTRY, R.string.feature_market_purify_toolpage_entry_title, R.string.feature_market_purify_toolpage_entry_desc, hidden = true),
+                Feature(KEY_MARKET_PURIFY_PUSH, R.string.feature_market_purify_push_title, R.string.feature_market_purify_push_desc, hidden = true),
+                Feature(KEY_MARKET_PURIFY_WAKE, R.string.feature_market_purify_wake_title, R.string.feature_market_purify_wake_desc, hidden = true),
+                Feature(KEY_MARKET_PURIFY_SILENT_UPD, R.string.feature_market_purify_silent_upd_title, R.string.feature_market_purify_silent_upd_desc, defaultEnabled = false, hidden = true),
+                Feature(KEY_MARKET_PURIFY_UPDATE_NOTIFY, R.string.feature_market_purify_update_notify_title, R.string.feature_market_purify_update_notify_desc, defaultEnabled = false, hidden = true),
+                Feature(KEY_MARKET_PURIFY_ALL_NOTIFY, R.string.feature_market_purify_all_notify_title, R.string.feature_market_purify_all_notify_desc, defaultEnabled = false, hidden = true),
+                Feature(KEY_MARKET_PURIFY_TAB_MINE, R.string.feature_market_purify_tab_mine_title, R.string.feature_market_purify_tab_mine_desc, defaultEnabled = false, hidden = true),
+                // 旧版底栏四键：UI 已并入 KEY_MARKET_PURIFY_TABS，但旧版本 hook 仍按这些 key 读取；
+                // 必须登记为 hidden 默认关，FeatureStore 切换 TABS 时才会同步写它们（legacyKeys）。
+                Feature(KEY_MARKET_PURIFY_TAB_GAME, R.string.feature_market_purify_tab_game_title, R.string.feature_market_purify_tab_game_desc, defaultEnabled = false, hidden = true),
+                Feature(KEY_MARKET_PURIFY_TAB_QIANGXIAN, R.string.feature_market_purify_tab_qiangxian_title, R.string.feature_market_purify_tab_qiangxian_desc, defaultEnabled = false, hidden = true),
+                Feature(KEY_MARKET_PURIFY_TAB_APPS, R.string.feature_market_purify_tab_apps_title, R.string.feature_market_purify_tab_apps_desc, defaultEnabled = false, hidden = true),
+                Feature(KEY_MARKET_PURIFY_TAB_CATEGORY, R.string.feature_market_purify_tab_category_title, R.string.feature_market_purify_tab_category_desc, defaultEnabled = false, hidden = true),
+                Feature(KEY_MARKET_PURIFY_HOME_ROLLWORD, R.string.feature_market_purify_home_rollword_title, R.string.feature_market_purify_home_rollword_desc, defaultEnabled = false, hidden = true),
+                Feature(KEY_MARKET_PURIFY_MINE_SIGNIN, R.string.feature_market_purify_mine_signin_title, R.string.feature_market_purify_mine_signin_desc, defaultEnabled = false, hidden = true),
+                Feature(KEY_MARKET_PURIFY_MINE_SAFETY, R.string.feature_market_purify_mine_safety_title, R.string.feature_market_purify_mine_safety_desc, defaultEnabled = false, hidden = true),
+                Feature(KEY_MARKET_PURIFY_MINE_CLEAN, R.string.feature_market_purify_mine_clean_title, R.string.feature_market_purify_mine_clean_desc, defaultEnabled = false, hidden = true),
+                Feature(KEY_MARKET_PURIFY_MINE_SERVICES, R.string.feature_market_purify_mine_services_title, R.string.feature_market_purify_mine_services_desc, defaultEnabled = false, hidden = true),
+                Feature(KEY_MARKET_PURIFY_MINE_SLIDE, R.string.feature_market_purify_mine_slide_title, R.string.feature_market_purify_mine_slide_desc, defaultEnabled = false, hidden = true),
+                Feature(KEY_MARKET_PURIFY_MINE_FEED, R.string.feature_market_purify_mine_feed_title, R.string.feature_market_purify_mine_feed_desc, hidden = true),
+                Feature(KEY_MARKET_PURIFY_SEARCH_FEED, R.string.feature_market_purify_search_feed_title, R.string.feature_market_purify_search_feed_desc, hidden = true),
+                Feature(KEY_MARKET_PURIFY_UPDATE_FEED, R.string.feature_market_purify_update_feed_title, R.string.feature_market_purify_update_feed_desc, hidden = true),
+                Feature(KEY_MARKET_PURIFY_DETAIL_REC, R.string.feature_market_purify_detail_rec_title, R.string.feature_market_purify_detail_rec_desc, hidden = true),
+                Feature(KEY_MARKET_PURIFY_SEARCH_AD_BOOTH, R.string.feature_market_purify_search_ad_booth_title, R.string.feature_market_purify_search_ad_booth_desc, hidden = true),
+                Feature(KEY_MARKET_PURIFY_SEARCH_MUST, R.string.feature_market_purify_search_must_title, R.string.feature_market_purify_search_must_desc, hidden = true),
+                Feature(KEY_MARKET_PURIFY_QUICK_GAME, R.string.feature_market_purify_quick_game_title, R.string.feature_market_purify_quick_game_desc, defaultEnabled = false, hidden = true),
+                Feature(KEY_MARKET_PURIFY_RANK_PAGE, R.string.feature_market_purify_rank_page_title, R.string.feature_market_purify_rank_page_desc, defaultEnabled = false, hidden = true),
+                Feature(KEY_MARKET_PURIFY_CHILDREN, R.string.feature_market_purify_children_title, R.string.feature_market_purify_children_desc, defaultEnabled = false, hidden = true),
+                Feature(KEY_MARKET_PURIFY_CLEAN, R.string.feature_market_purify_clean_title, R.string.feature_market_purify_clean_desc, defaultEnabled = false, hidden = true),
+                Feature(KEY_MARKET_PURIFY_SAFETY, R.string.feature_market_purify_safety_title, R.string.feature_market_purify_safety_desc, defaultEnabled = false, hidden = true),
+                Feature(KEY_MARKET_PURIFY_APP_MANAGE, R.string.feature_market_purify_app_manage_title, R.string.feature_market_purify_app_manage_desc, defaultEnabled = false, hidden = true),
+                Feature(KEY_MARKET_PURIFY_MSG_CENTER, R.string.feature_market_purify_msg_center_title, R.string.feature_market_purify_msg_center_desc, defaultEnabled = false, hidden = true),
+                Feature(KEY_MARKET_PURIFY_HEALTH_GATE, R.string.feature_market_purify_health_gate_title, R.string.feature_market_purify_health_gate_desc, defaultEnabled = false, hidden = true),
             ),
             baselineVersion = "16.1.9.302",  // aapt2 实证（2026-10-25 真机拉取，docs/reverse/appmarket.md）
             // 16.1.12.303 = 2026-11-27 OTA 实装；适配前运行期掉 13 点（modlog 2026-11-29，Tamer 家族
             // 10 点原位改坐标 + MARKET_POINTS 3 点 versionTables 精确套，tools/adapt-apks-20261106/out-1203/）。
-            extraVersions = setOf("16.1.10.302", "16.1.11.302", "16.1.12.303"),  // 2026-11-07 实装：7/7 ALIVE（tools/adapt_mt.py，MT MCP 逐点）；10.302 沿用基线套、11.302/12.303 混淆名漂移走 versionTables 精确套
+            extraVersions = setOf("16.1.10.302", "16.1.11.302", "16.1.12.303", "16.1.13.301"),  // 2026-11-07 实装：7/7 ALIVE（tools/adapt_mt.py，MT MCP 逐点）；10.302 沿用基线套、11.302/12.303/13.301 混淆名漂移走 versionTables 精确套（13.301 = 2026-12-14 MT MCP outline：show/showDialog/i）
             versionsSharingBaseline = setOf("16.1.10.302"),
         ),
         Target(
@@ -416,7 +488,7 @@ object FeatureCatalog {
                 ),
             ),
             baselineVersion = "9.50.0",  // dumpsys 实证 2026-10-19（设备已升）；X1/X4 零漂移，X2b/X3/X5 重选点（docs/reverse/xhs.md §八）
-            extraVersions = setOf("9.49.1", "9.51.0", "9.52.1", "9.53.3", "9.54.0"),  // 9.51 = 10-23；9.52.1 = 11-02（XhsPoints 9.52 套）；9.53.3 = 11-07 实装（6 点在位，videoClick/h0/e0 仍无家）；9.54.0 = 11-12 适配（X2c 注解候选制 + 6 点新坐标，装机复采前 X2/X5 判据未达）
+            extraVersions = setOf("9.49.1", "9.51.0", "9.52.1", "9.53.3", "9.54.0", "9.58.1"),  // 9.51 = 10-23；9.52.1 = 11-02（XhsPoints 9.52 套）；9.53.3 = 11-07 实装（6 点在位，videoClick/h0/e0 仍无家）；9.54.0 = 11-12 适配；9.58.1 = 12-14 适配（saveClick/x2b/noteSaveEntry/downloaderEntry/videoStore 5 点新坐标，aigcEditLaunch 锚消失置 null）
         ),
         Target(
             "com.hihonor.photos", R.string.target_name_photos,

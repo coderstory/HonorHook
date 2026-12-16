@@ -33,6 +33,9 @@ object TamerSearchAdHooks : TargetHook {
         )
 
     override fun install(module: XposedModule, param: XposedModuleInterface.PackageLoadedParam) {
+        val gen = TamerVersions.generation(
+            module, param.applicationInfo.sourceDir, packageName, "TamerSearchAdHooks",
+        )
         val boothOn = RemoteConfig.isEnabled(FeatureCatalog.KEY_MARKET_PURIFY_SEARCH_AD_BOOTH)
         val mustOn = RemoteConfig.isEnabled(FeatureCatalog.KEY_MARKET_PURIFY_SEARCH_MUST)
         if (!boothOn && !mustOn) {
@@ -40,14 +43,64 @@ object TamerSearchAdHooks : TargetHook {
             return
         }
         val pending = listOf(
-            // 12.303 漂移（2026-11-30 MT MCP）：E1 被复用为 E1(I)Z，装载入口= G1(List,Z)V public final；
-            // 联搜 n1(List,Z,Z)V → p1(List,Z,Z)V（n1 已删）。
-            task("market-tamer:srad.as.E1", SEARCH_ADAPTER, "G1", 2, "搜索结果装载数据清洗（G1）"),
-            task("market-tamer:srad.as.O0", SEARCH_ADAPTER, "O0", 2, "搜索结果装载数据清洗（O0）"),
-            task("market-tamer:srad.comm.I0", COMM_ASS_ADAPTER, "I0", 1, "联搜装载数据清洗（I0）"),
-            task("market-tamer:srad.comm.N0", COMM_ASS_ADAPTER, "N0", 1, "联搜装载数据清洗（N0）"),
-            task("market-tamer:srad.comm.O0", COMM_ASS_ADAPTER, "O0", 2, "联搜装载数据清洗（O0）"),
-            task("market-tamer:srad.comm.n1", COMM_ASS_ADAPTER, "p1", 3, "联搜装载数据清洗（p1）"),
+            // 16.1.13.301 漂移（2026-12-14 MT MCP outline）：AssSearchResultAdapter 仅剩
+            // L1(List,Z)/T0(List,Z)（G1/O0 两个旧名已消失）；CommAssAdapter 变为
+            // N0(List)/S0(List)/T0(List,Z)/u1(List,Z,Z)（I0/N0/O0/p1 旧名消失）。
+            // 两适配器都只清 args[0] 的 List，无展位页面命中不到目标项 ⇒ 多挂无副作用。
+            task(
+                "market-tamer:srad.as.E1", SEARCH_ADAPTER,
+                when (gen) {
+                    TamerVersions.Generation.OLD_16_1_11 -> "E1"
+                    TamerVersions.Generation.MID_16_1_12 -> "G1"
+                    TamerVersions.Generation.MODERN_16_1_13 -> "L1"
+                },
+                2, "搜索结果装载数据清洗",
+            ),
+            task(
+                "market-tamer:srad.as.O0", SEARCH_ADAPTER,
+                when (gen) {
+                    TamerVersions.Generation.OLD_16_1_11 -> "O0"
+                    TamerVersions.Generation.MID_16_1_12 -> "O0"
+                    TamerVersions.Generation.MODERN_16_1_13 -> "T0"
+                },
+                2, "搜索结果装载数据清洗",
+            ),
+            task(
+                "market-tamer:srad.comm.I0", COMM_ASS_ADAPTER,
+                when (gen) {
+                    TamerVersions.Generation.OLD_16_1_11 -> "I0"
+                    TamerVersions.Generation.MID_16_1_12 -> "I0"
+                    TamerVersions.Generation.MODERN_16_1_13 -> "N0"
+                },
+                1, "联搜装载数据清洗",
+            ),
+            task(
+                "market-tamer:srad.comm.N0", COMM_ASS_ADAPTER,
+                when (gen) {
+                    TamerVersions.Generation.OLD_16_1_11 -> "N0"
+                    TamerVersions.Generation.MID_16_1_12 -> "N0"
+                    TamerVersions.Generation.MODERN_16_1_13 -> "S0"
+                },
+                1, "联搜装载数据清洗",
+            ),
+            task(
+                "market-tamer:srad.comm.O0", COMM_ASS_ADAPTER,
+                when (gen) {
+                    TamerVersions.Generation.OLD_16_1_11 -> "O0"
+                    TamerVersions.Generation.MID_16_1_12 -> "O0"
+                    TamerVersions.Generation.MODERN_16_1_13 -> "T0"
+                },
+                2, "联搜装载数据清洗",
+            ),
+            task(
+                "market-tamer:srad.comm.n1", COMM_ASS_ADAPTER,
+                when (gen) {
+                    TamerVersions.Generation.OLD_16_1_11 -> "n1"
+                    TamerVersions.Generation.MID_16_1_12 -> "p1"
+                    TamerVersions.Generation.MODERN_16_1_13 -> "u1"
+                },
+                3, "联搜装载数据清洗",
+            ),
         )
         val session = MountEngine.open(
             "TamerSearchAdHooks", packageName, param.applicationInfo.sourceDir,

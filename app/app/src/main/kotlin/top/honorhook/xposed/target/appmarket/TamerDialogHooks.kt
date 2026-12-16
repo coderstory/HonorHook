@@ -34,6 +34,9 @@ object TamerDialogHooks : TargetHook {
         )
 
     override fun install(module: XposedModule, param: XposedModuleInterface.PackageLoadedParam) {
+        val gen = TamerVersions.generation(
+            module, param.applicationInfo.sourceDir, packageName, "TamerDialogHooks",
+        )
         val widgetTipOn = RemoteConfig.isEnabled(FeatureCatalog.KEY_MARKET_PURIFY_WIDGET_TIP)
         val persAdOn = RemoteConfig.isEnabled(FeatureCatalog.KEY_MARKET_PURIFY_PERS_AD)
         val pending = mutableListOf<MountEngine.SimpleTask>()
@@ -46,14 +49,18 @@ object TamerDialogHooks : TargetHook {
         } else {
             logDisabled(module, FeatureCatalog.KEY_MARKET_PURIFY_OP_FLOAT, "TamerDialogHooks")
         }
-        // op_dialog 专属点：OperationDialog#l0(View,OperationDialog,View,View)V 静态 4 参（12.303，
-        // 2026-11-30 MT MCP 实证=旧 i0 精确同形；i0 现被复用为 2 参）。渲染入口（12.303=q0）已被主开关
-        // AppMarketHook 占用（挂同方法会 MERGED_CONFLICT），l0 空闲——2026-11-20 开关核对发现
-        // op_dialog 此前零引用（UI 有卡无效果），补上。
+        // op_dialog 专属点：OperationDialog 静态 4 参链。12.303 为 l0（旧 i0 现被复用为 2 参），
+        // 13.301 为 e(View,OperationDialog,View,View)——渲染入口已被主开关 AppMarketHook 占用
+        // （挂同方法会 MERGED_CONFLICT），这条空闲链补上（2026-11-20 核对发现 op_dialog 此前零引用）。
         if (RemoteConfig.isEnabled(FeatureCatalog.KEY_MARKET_PURIFY_OP_DIALOG)) {
             pending += task(
-                "market-tamer:opdialog.i0", "$PKG.operation.ui.OperationDialog", "l0", 4,
-                "运营弹窗展示链 l0→null",
+                "market-tamer:opdialog.i0", "$PKG.operation.ui.OperationDialog",
+                when (gen) {
+                    TamerVersions.Generation.OLD_16_1_11 -> "i0"
+                    TamerVersions.Generation.MID_16_1_12 -> "l0"
+                    TamerVersions.Generation.MODERN_16_1_13 -> "e"
+                }, 4,
+                "运营弹窗展示链（新旧版 4 参入口）→null",
             )
         } else {
             logDisabled(module, FeatureCatalog.KEY_MARKET_PURIFY_OP_DIALOG, "TamerDialogHooks")

@@ -15,9 +15,11 @@ import top.honorhook.xposed.target.appmarket.TamerUtil.className
  * 推送族拦截（tamer 1.4.11 PushBlocker 移植，2026-11-19）。
  *
  * push（默认开）：运营/营销推送短路；type 以 "1" 开头 = 更新提醒族放行（tamer 语义，杀营销留更新）。
- * msg_center（默认关）：站内消息/红点族 MsgGroupViewModel#k/repository.a#y →null（16.1.11.302 上
- * tp5/rk4/v56 已删、MsgGroupViewModel#l 已消失，只留两活点 + Activity 封锁）。
- * update_notify（默认关）：dda#h（原 UpdateNotifyHandler#g）→null。all_notify（默认关）：NotificationControllerImpl#v→null。
+ * msg_center（默认关）：站内消息/红点族 MsgGroupViewModel#l/repository.a#y →null（16.1.13.301 上
+ * MsgGroupViewModel 外层类被 R8 合并为 msgcenterview.c，原 k(int)=unread 红点 setter 变为
+ * l(int)；tp5/rk4/v56 类已删，只留两活点 + Activity 封锁）。
+ * update_notify（默认关）：rbd#i（原 UpdateNotifyHandler，13.301 的 R8 名）→null。
+ * all_notify（默认关）：NotificationControllerImpl#v→null。
  */
 object TamerPushHooks : TargetHook {
 
@@ -34,6 +36,10 @@ object TamerPushHooks : TargetHook {
         )
 
     override fun install(module: XposedModule, param: XposedModuleInterface.PackageLoadedParam) {
+        val gen = TamerVersions.generation(
+            module, param.applicationInfo.sourceDir, packageName, "TamerPushHooks",
+        )
+        val legacy = gen != TamerVersions.Generation.MODERN_16_1_13
         val pending = mutableListOf<MountEngine.SimpleTask>()
 
         if (RemoteConfig.isEnabled(FeatureCatalog.KEY_MARKET_PURIFY_PUSH)) {
@@ -51,9 +57,15 @@ object TamerPushHooks : TargetHook {
 
         if (RemoteConfig.isEnabled(FeatureCatalog.KEY_MARKET_PURIFY_MSG_CENTER)) {
             pending += listOf(
-                // 16.1.11.302：tp5/rk4/v56 类已删（混淆名复用）、MsgGroupViewModel#l 已消失——只留两个活点
-                // + Activity 级封锁（TamerActivityBlocker msg_center 表）。
-                task("market-tamer:msgc.mgvm.k", "$PKG.msgcenterview.MsgGroupViewModel", "k", 1, "消息分组→null"),
+                // 16.1.13.301：MsgGroupViewModel 外层类被 R8 合并为 msgcenterview.c（.source 仍为
+                // "MsgGroupViewModel.kt"）；该类的 k(String) 是 msgGroupId setter、l(int) 才是
+                // unreadRedDotCount setter（旧版 k(int) 的位置），所以挂 l(1)。源码仍是协程请求，
+                // 此处只冻红点计数，不碰 g/h suspend 请求点（返回 null 有容器空指针风险）。
+                task(
+                    "market-tamer:msgc.mgvm.k",
+                    if (legacy) "$PKG.msgcenterview.MsgGroupViewModel" else "$PKG.msgcenterview.c",
+                    if (legacy) "k" else "l", 1, "消息分组→null",
+                ),
                 task("market-tamer:msgc.repo.y", "$PKG.msgcenterview.repository.a", "y", 2, "消息仓库→null", ret = "java.lang.Object"),
             )
         } else {
@@ -61,9 +73,18 @@ object TamerPushHooks : TargetHook {
         }
 
         if (RemoteConfig.isEnabled(FeatureCatalog.KEY_MARKET_PURIFY_UPDATE_NOTIFY)) {
-            // 12.303 漂移：UpdateNotifyHandler = 根包 g4b（.source "UpdateNotifyHandler.kt" smaliq 唯一命中，
-            // 2026-11-30）；11.302 曾为 dda#h——混淆名跨版本会漂，漂了 NOT_RESOLVED 跳过。
-            pending += task("market-tamer:updnotify.h", "g4b", "i", 2, "更新提醒通知 handler→null")
+            // 16.1.13.301 漂移：UpdateNotifyHandler = 根包 rbd（.source "UpdateNotifyHandler.kt" + smaliq
+            // 唯一命中；i(String,String)V 内判 action=="UpdateNotification"）；12.303 曾为 g4b、11.302
+            // 曾为 dda#h——混淆名跨版本会漂，漂了 NOT_RESOLVED 跳过。
+            pending += task(
+                "market-tamer:updnotify.h",
+                when (gen) {
+                    TamerVersions.Generation.OLD_16_1_11 -> "dda"
+                    TamerVersions.Generation.MID_16_1_12 -> "g4b"
+                    TamerVersions.Generation.MODERN_16_1_13 -> "rbd"
+                },
+                "i", 2, "更新提醒通知 handler→null",
+            )
         } else {
             logDisabled(module, FeatureCatalog.KEY_MARKET_PURIFY_UPDATE_NOTIFY, "TamerPushHooks")
         }

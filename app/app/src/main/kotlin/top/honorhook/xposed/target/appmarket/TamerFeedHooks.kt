@@ -30,11 +30,17 @@ object TamerFeedHooks : TargetHook {
     private const val SEARCH_FRAG = "$PKG.search.fragment.SearchActivationFragment"
     private const val SEARCH_ADAPTER = "$PKG.search.adapter.AssSearchActivationAdapter"
     private const val UPDATE_ACT = "$PKG.appupdate.UpdateManagerActivity"
-    private const val UPDATE_DISCOVER = "$PKG.appupdate.adapter.DiscoverMoreAdapter"
+    // 16.1.13.301（2026-12-16 MT MCP resource xref 0x7f0d038c + smaliq）：原
+    // appupdate.adapter.DiscoverMoreAdapter 被 R8 改名/挪到根包 fo4（.source "DiscoverMoreAdapter.kt"，
+    // 构造器吃 UpdateManagerActivity，getItemCount 恒 1）；布局绑定类 ItemDiscoverMoreLayoutBinding
+    // 只是骨架，实际 inflate 走 R.layout。R8 名字跨版本会漂，新版本必须按 source/smali 重定位。
+    private const val UPDATE_DISCOVER = "fo4"
+    private const val OLD_UPDATE_DISCOVER = "$PKG.appupdate.adapter.DiscoverMoreAdapter"
     private const val DETAIL_VM = "$PKG.base.details.recommend.AppDetailRecommendViewModel"
     // 12.303（2026-11-30 MT MCP）：requestMiddle$1$1 从 AppDetailsActivity 搬进
     // com.hihonor.appmarket.app.details.controller.RecommendDataController（类内部类清单已无 requestMiddle）。
     private const val DETAIL_BRIDGE = "$PKG.app.details.controller.RecommendDataController\$requestMiddle\$1\$1"
+    private const val OLD_DETAIL_BRIDGE = "$PKG.app.details.activity.AppDetailsActivity\$requestMiddle\$1\$1"
     private const val BASE_RESP = "$PKG.network.base.BaseResp"
 
     private fun task(id: String, cls: String, method: String, argc: Int, ret: String, desc: String) =
@@ -45,7 +51,15 @@ object TamerFeedHooks : TargetHook {
 
     override fun install(module: XposedModule, param: XposedModuleInterface.PackageLoadedParam) {
         val pending = mutableListOf<MountEngine.SimpleTask>()
+        val gen = TamerVersions.generation(
+            module, param.applicationInfo.sourceDir, packageName, "TamerFeedHooks",
+        )
+        val legacy = gen != TamerVersions.Generation.MODERN_16_1_13
 
+        // 16.1.13.301 漂移（2026-12-14 MT MCP outline，逐类核签名）：
+        //  mine 请求 I→K(wg9,I,String,Z)→kotlinx.coroutines.s；mine 应答 q2→setRecommendResponseData(BaseResp,ZZZ)V
+        //  search 请求 p→q(J,I,I,String,String,Continuation)Object；应答 F1→loadActivationData(BaseResp,List,Z,I,wy3)Object
+        //  search adapter I1→N1(List,Z)V
         if (RemoteConfig.isEnabled(FeatureCatalog.KEY_MARKET_PURIFY_MINE_FEED)) {
             pending += listOf(
                 // 12.303（2026-11-30 MT MCP）：请求源 I(MutableLiveData,I,String,Z) 未漂（锚串
@@ -54,8 +68,19 @@ object TamerFeedHooks : TargetHook {
                 // 16.1.11.302 旧注：MarketManageViewModel#I 由 void 改成返回 kotlinx.coroutines.s（即 Job 形态的
                 // 启动器）——返 null = 根本没起协程，正是「请求源拦掉」的原意；但 returnType 必须写对，
                 // 否则解析阶段就被判 miss（真机 6/9 的三点之一）。
-                task("market-tamer:feed.mine.I", MINE_VM, "I", 4, "kotlinx.coroutines.s", "我的推荐流请求源→null"),
-                task("market-tamer:feed.mine.m2", MINE_FRAG, "q2", 4, "void", "我的推荐流应答汇（args[0]=空 BaseResp）"),
+                task(
+                    "market-tamer:feed.mine.I", MINE_VM, if (legacy) "I" else "K", 4,
+                    "kotlinx.coroutines.s", "我的推荐流请求源→null",
+                ),
+                task(
+                    "market-tamer:feed.mine.m2", MINE_FRAG,
+                    when (gen) {
+                        TamerVersions.Generation.OLD_16_1_11 -> "m2"
+                        TamerVersions.Generation.MID_16_1_12 -> "q2"
+                        TamerVersions.Generation.MODERN_16_1_13 -> "setRecommendResponseData"
+                    },
+                    4, "void", "我的推荐流应答汇（args[0]=空 BaseResp）",
+                ),
             )
         } else {
             logDisabled(module, FeatureCatalog.KEY_MARKET_PURIFY_MINE_FEED, "TamerFeedHooks")
@@ -67,9 +92,33 @@ object TamerFeedHooks : TargetHook {
                 // →q(8 参私有)→SearchRepository.z retrofit Call）；应答处理器同形 v(BaseResp,List,Z,I,wz2)。
                 // Fragment 侧 C1(5) → F1(BaseResp,List,Z,int,wz2)Object（C1 现为 C1()HotSearchInfoBtos）；
                 // adapter G1(2) → I1(List,Z)V（G1 被复用为 G1()V 0 参）。
-                task("market-tamer:feed.src.o", SEARCH_VM, "p", 6, "java.lang.Object", "搜索推荐流请求源→BaseResp(errorCode=-1)"),
-                task("market-tamer:feed.src.C1", SEARCH_FRAG, "F1", 5, "java.lang.Object", "搜索推荐流应答 args[0]=null"),
-                task("market-tamer:feed.src.G1", SEARCH_ADAPTER, "I1", 2, "void", "搜索推荐 adapter 入参→null"),
+                task(
+                    "market-tamer:feed.src.o", SEARCH_VM,
+                    when (gen) {
+                        TamerVersions.Generation.OLD_16_1_11 -> "o"
+                        TamerVersions.Generation.MID_16_1_12 -> "p"
+                        TamerVersions.Generation.MODERN_16_1_13 -> "q"
+                    },
+                    6, "java.lang.Object", "搜索推荐流请求源→BaseResp(errorCode=-1)",
+                ),
+                task(
+                    "market-tamer:feed.src.C1", SEARCH_FRAG,
+                    when (gen) {
+                        TamerVersions.Generation.OLD_16_1_11 -> "C1"
+                        TamerVersions.Generation.MID_16_1_12 -> "F1"
+                        TamerVersions.Generation.MODERN_16_1_13 -> "loadActivationData"
+                    },
+                    5, "java.lang.Object", "搜索推荐流应答 args[0]=null",
+                ),
+                task(
+                    "market-tamer:feed.src.G1", SEARCH_ADAPTER,
+                    when (gen) {
+                        TamerVersions.Generation.OLD_16_1_11 -> "G1"
+                        TamerVersions.Generation.MID_16_1_12 -> "I1"
+                        TamerVersions.Generation.MODERN_16_1_13 -> "N1"
+                    },
+                    2, "void", "搜索推荐 adapter 入参→null",
+                ),
             )
         } else {
             logDisabled(module, FeatureCatalog.KEY_MARKET_PURIFY_SEARCH_FEED, "TamerFeedHooks")
@@ -79,7 +128,11 @@ object TamerFeedHooks : TargetHook {
                 // setRecommendResponseData(3) 旧形已并入 access$ 点（suspend 化），不重复挂。
                 // 16.1.11.302 实测返回 Object（suspend lambda；jadx appupdate/UpdateManagerActivity.java:731）。
                 task("market-tamer:feed.upd.bridge", UPDATE_ACT, "access\$setRecommendResponseData", 4, "java.lang.Object", "更新页推荐 bridge args[1]=null"),
-                task("market-tamer:feed.upd.discover", UPDATE_DISCOVER, "getItemCount", 0, "int", "更新页「发现更多」卡 after→0"),
+                task(
+                    "market-tamer:feed.upd.discover",
+                    if (legacy) OLD_UPDATE_DISCOVER else UPDATE_DISCOVER,
+                    "getItemCount", 0, "int", "更新页「发现更多」卡 after→0",
+                ),
             )
         } else {
             logDisabled(module, FeatureCatalog.KEY_MARKET_PURIFY_UPDATE_FEED, "TamerFeedHooks")
@@ -89,7 +142,11 @@ object TamerFeedHooks : TargetHook {
                 // 16.1.11.302 仅剩 h(11) 重载（h(12) 已消失）。
                 // 16.1.11.302：AppDetailRecommendViewModel#h 由 void 改成返回 kotlinx.coroutines.s。
                 task("market-tamer:feed.det.h", DETAIL_VM, "h", 11, "kotlinx.coroutines.s", "详情页推荐请求（11 参形态）→null+空 Success"),
-                task("market-tamer:feed.det.bridge", DETAIL_BRIDGE, "invokeSuspend", 1, "java.lang.Object", "详情页推荐协程桥→null+空 Success"),
+                task(
+                    "market-tamer:feed.det.bridge",
+                    if (gen == TamerVersions.Generation.OLD_16_1_11) OLD_DETAIL_BRIDGE else DETAIL_BRIDGE,
+                    "invokeSuspend", 1, "java.lang.Object", "详情页推荐协程桥→null+空 Success",
+                ),
             )
         } else {
             logDisabled(module, FeatureCatalog.KEY_MARKET_PURIFY_DETAIL_REC, "TamerFeedHooks")

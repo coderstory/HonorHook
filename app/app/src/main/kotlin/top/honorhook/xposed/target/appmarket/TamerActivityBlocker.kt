@@ -3,7 +3,6 @@ package top.honorhook.xposed.target.appmarket
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface
 import top.honorhook.FeatureCatalog
-import top.honorhook.xposed.core.HostVersion
 import top.honorhook.xposed.core.MountEngine
 import top.honorhook.xposed.core.MountSession
 import top.honorhook.xposed.data.RemoteConfig
@@ -26,20 +25,28 @@ object TamerActivityBlocker : TargetHook {
     private const val ID_ON_CREATE = "market-tamer:activity.onCreate"
     private const val ID_ON_RESUME = "market-tamer:activity.onResume"
 
+    /** 16.1.12.303 及以前：TABS 拆回旧的两个开关（游戏/分类各一组，与 HEAD 同键）；13.301 起合并为 TABS。 */
+    private val LEGACY_TAB_ACTIVITY_KEYS: Map<String, String> = mapOf(
+        "$PKG.launcher.entrance.shortcut.LauncherHotGameActivity" to FeatureCatalog.KEY_MARKET_PURIFY_TAB_GAME,
+        "$PKG.launcher.entrance.shortcut.LauncherQuickGameActivity" to FeatureCatalog.KEY_MARKET_PURIFY_TAB_GAME,
+        "$PKG.main.classification.ClassificationForOverseasActivity" to FeatureCatalog.KEY_MARKET_PURIFY_TAB_CATEGORY,
+        "$PKG.main.classification.ClassificationMoreActivity" to FeatureCatalog.KEY_MARKET_PURIFY_TAB_CATEGORY,
+        "$PKG.main.classification.ThirdCategoryDetailActivity" to FeatureCatalog.KEY_MARKET_PURIFY_TAB_CATEGORY,
+    )
+
     /** tamer BLOCKED_ACTIVITIES 全表（38 项，key→activity 全类名；全未混淆）。 */
     private val BLOCKED_ACTIVITIES: Map<String, List<String>> = mapOf(
-        FeatureCatalog.KEY_MARKET_PURIFY_TAB_GAME to listOf(
+        FeatureCatalog.KEY_MARKET_PURIFY_TABS to listOf(
             // 16.1.11.302：QuickGameDetailActivity 类已删（adapt-report.md §2），只留 2 项
             "$PKG.launcher.entrance.shortcut.LauncherHotGameActivity",
             "$PKG.launcher.entrance.shortcut.LauncherQuickGameActivity",
-        ),
-        FeatureCatalog.KEY_MARKET_PURIFY_QUICK_GAME to listOf(
-            "$PKG.launcher.entrance.quickgame.QuickGameSettingActivity",
-        ),
-        FeatureCatalog.KEY_MARKET_PURIFY_TAB_CATEGORY to listOf(
+            // 原「分类/排行榜」页签关联活动（2026-12-14 合并到同一个开关）
             "$PKG.main.classification.ClassificationForOverseasActivity",
             "$PKG.main.classification.ClassificationMoreActivity",
             "$PKG.main.classification.ThirdCategoryDetailActivity",
+        ),
+        FeatureCatalog.KEY_MARKET_PURIFY_QUICK_GAME to listOf(
+            "$PKG.launcher.entrance.quickgame.QuickGameSettingActivity",
         ),
         FeatureCatalog.KEY_MARKET_PURIFY_TAB_MINE to listOf(
             "$PKG.module.mine.property.PropertyActivity",
@@ -86,9 +93,20 @@ object TamerActivityBlocker : TargetHook {
     )
 
     override fun install(module: XposedModule, param: XposedModuleInterface.PackageLoadedParam) {
+        val legacy = TamerVersions.isLegacy(
+            module, param.applicationInfo.sourceDir, packageName, "TamerActivityBlocker",
+        )
         val enabledTable = HashMap<String, String>()
         BLOCKED_ACTIVITIES.forEach { (key, acts) ->
-            if (RemoteConfig.isEnabled(key)) acts.forEach { enabledTable[it] = key }
+            if (legacy && key == FeatureCatalog.KEY_MARKET_PURIFY_TABS) {
+                // 旧宿主：TABS 尚未合并，按旧的两个开关分别决定游戏/分类活动是否拦。
+                acts.forEach { act ->
+                    val oldKey = LEGACY_TAB_ACTIVITY_KEYS[act] ?: return@forEach
+                    if (RemoteConfig.isEnabled(oldKey)) enabledTable[act] = oldKey
+                }
+            } else if (RemoteConfig.isEnabled(key)) {
+                acts.forEach { enabledTable[it] = key }
+            }
         }
         if (enabledTable.isEmpty()) return // tamer 同语义：空表跳过不挂
 
@@ -112,8 +130,11 @@ object TamerActivityBlocker : TargetHook {
             session.mount(task, module, param.defaultClassLoader) { chain ->
                 chain.proceed()
                 // 探针前移：页签条 ItemView 在 fragment 视图创建期就构造，早于 g 回调；
-                // 借 Activity#onCreate（最早的稳定回调）把 nav 探针挂上，才能截到装配栈
-                runCatching { TamerTabStripper.installNavProbesOnce(module, param.defaultClassLoader) }
+                // 借 Activity#onCreate（最早的稳定回调）把 nav 探针挂上，才能截到装配栈。
+                // 13.301 起页签走 TamerTabStripper 的数据源挂点（$d），旧探针只对旧版有意义。
+                if (legacy) {
+                    runCatching { TamerTabStripper.installNavProbesOnce(module, param.defaultClassLoader) }
+                }
                 val name = TamerUtil.className(chain.thisObject)
                 val key = enabledTable[name]
                 if (key != null) {

@@ -54,15 +54,19 @@ object FeatureStore {
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         FeatureCatalog.targets.forEach { target ->
             target.features.forEach { feature ->
+                // 合并开关没有独立状态（isEnabled 由成员聚合），不往 states 里灌自身镜像。
+                if (feature.memberKeys.isNotEmpty()) return@forEach
                 states[feature.key] =
                     prefs?.getBoolean(feature.key, feature.defaultEnabled) ?: feature.defaultEnabled
             }
         }
     }
 
-    /** 读开关（Compose 可观察；默认随 FeatureCatalog——2026-10-15 产品规则：默认开，四个例外关）。 */
-    fun isEnabled(key: String): Boolean =
-        states[key] ?: featureIndex[key]?.defaultEnabled ?: false
+    /**
+     * 读开关（Compose 可观察；默认随 FeatureCatalog——2026-10-15 产品规则：默认开，四个例外关）。
+     * 合并开关（memberKeys 非空）没有自己的状态，按「成员全开」聚合；成员本身仍是 hook 读取的 key。
+     */
+    fun isEnabled(key: String): Boolean = valueIn(states, key)
 
     /**
      * 单次开关写入的结果。失败两态**分立**（2026-10-26 T4 拍板）——UI 反馈按模式各归其位：
@@ -153,7 +157,8 @@ object FeatureStore {
         when (result) {
             SetEnabledResult.OK -> syncApply(key)
             SetEnabledResult.NOT_CONNECTED -> {
-                pendingKeys += key
+                // 合并开关必须先记成员：hook 侧读的是成员 key，补发只发合并 key 等于没发。
+                pendingKeys += affectedKeysOf(key)
                 featuresExcludingSelf(key, enabled)?.let { pendingKeys += it }
                 Log.w(TAG, "LSPosed 未连接，开关只写入本地，已记待补发: $key")
             }
@@ -221,8 +226,12 @@ object FeatureStore {
         prefs: SharedPreferences?,
         onWriteError: (Throwable) -> Unit = {},
     ): SetEnabledResult {
+        // 合并开关（2026-12-16）：真正写入的是成员 key，单开关在 UI 上聚合展示。
+        // 事务展开到全部成员：本地 states/prefs + 远端 mutations 同批，失败整笔回滚；
+        // 行为与普通 key 一致（普通 key 的 affectedKeys = [key]）。
+        val affectedKeys = affectedKeysOf(key)
         // 旧值先取（回滚依据）；valueIn 与 isEnabled 同语义——镜像缺项回目录默认
-        val old = valueIn(states, key)
+        val oldValues = affectedKeys.associateWith { valueIn(states, it) }
         // 互斥功能（2026-10-14 产品规则：清后台「直杀 / 管家广播」只能开一个）：开 A 强制关 B，关 A 不触发。
         // 互斥对方同样本地 + 远端双写；直接写 states/prefs（不递归调 setEnabled，避免对方再触发互斥成环）。
         // UI 各开关入口都经此处单点生效；对方行读 states（Compose 可观察镜像）→ 自动重组合刷新。
@@ -232,33 +241,60 @@ object FeatureStore {
             null
         }
         val oldExcluded = excluded != null && valueIn(states, excluded)
-        states[key] = enabled
-        prefs?.edit()?.putBoolean(key, enabled)?.apply()
+        val localEditor = prefs?.edit()
+        affectedKeys.forEach { k ->
+            states[k] = enabled
+            localEditor?.putBoolean(k, enabled)
+        }
         if (excluded != null) {
             states[excluded] = false
-            prefs?.edit()?.putBoolean(excluded, false)?.apply()
+            localEditor?.putBoolean(excluded, false)
         }
+        localEditor?.apply()
         if (remoteWrite == null) return SetEnabledResult.NOT_CONNECTED
         val mutations = buildMap {
-            put(key, enabled)
+            affectedKeys.forEach { put(it, enabled) }
             excluded?.let { put(it, false) }
         }
         return runCatching {
             remoteWrite(mutations)
             SetEnabledResult.OK
         }.getOrElse { t ->
-            states[key] = old
-            prefs?.edit()?.putBoolean(key, old)?.apply()
+            val rollbackEditor = prefs?.edit()
+            affectedKeys.forEach { k ->
+                val old = oldValues.getValue(k)
+                states[k] = old
+                rollbackEditor?.putBoolean(k, old)
+            }
             if (excluded != null) {
                 states[excluded] = oldExcluded
-                prefs?.edit()?.putBoolean(excluded, oldExcluded)?.apply()
+                rollbackEditor?.putBoolean(excluded, oldExcluded)
             }
+            rollbackEditor?.apply()
             onWriteError(t)
             SetEnabledResult.WRITE_FAILED
         }
     }
 
-    /** [states] 镜像中 key 的当前值；缺项回目录默认（与 [isEnabled] 同语义，事务内取回滚旧值用）。 */
-    private fun valueIn(states: Map<String, Boolean>, key: String): Boolean =
-        states[key] ?: featureIndex[key]?.defaultEnabled ?: false
+    /**
+     * 合并开关展开成成员 key；带 legacyKeys 的开关（TABS）同时写自身与旧别名 key；
+     * 普通 key 就是它自己。hook 侧永远只读展开后的 key。
+     */
+    private fun affectedKeysOf(key: String): List<String> {
+        val feature = featureIndex[key] ?: return listOf(key)
+        if (feature.memberKeys.isNotEmpty()) return feature.memberKeys
+        if (feature.legacyKeys.isEmpty()) return listOf(key)
+        return listOf(key) + feature.legacyKeys
+    }
+
+    /**
+     * [states] 镜像中 key 的当前值；缺项回目录默认（与 [isEnabled] 同语义，事务内取回滚旧值用）。
+     * 合并开关没有独立状态：所有成员都为开才算开。
+     */
+    private fun valueIn(states: Map<String, Boolean>, key: String): Boolean {
+        val feature = featureIndex[key]
+        val members = feature?.memberKeys.orEmpty()
+        if (members.isNotEmpty()) return members.all { valueIn(states, it) }
+        return states[key] ?: feature?.defaultEnabled ?: false
+    }
 }

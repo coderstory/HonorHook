@@ -2,6 +2,7 @@ package top.honorhook.ui
 
 import android.content.SharedPreferences
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import top.honorhook.FeatureCatalog
@@ -22,7 +23,11 @@ class FeatureStoreRollbackTest {
     /** 记录型 prefs fake（SharedPreferences 与 Editor 二合一）：只实现事务触到的方法，未触到的抛错防静默空转。 */
     private class RecordingPrefs : SharedPreferences, SharedPreferences.Editor {
         val booleans = mutableListOf<Pair<String, Boolean>>()
-        override fun edit(): SharedPreferences.Editor = this
+        var editCalls: Int = 0
+        override fun edit(): SharedPreferences.Editor {
+            editCalls++
+            return this
+        }
         override fun putBoolean(key: String?, value: Boolean): SharedPreferences.Editor {
             booleans += key!! to value
             return this
@@ -140,6 +145,80 @@ class FeatureStoreRollbackTest {
             ),
             sent,
         )
+    }
+
+    @Test
+    fun `merged switch writes every member and rolls back the whole batch`() {
+        val merged = FeatureCatalog.targets.flatMap { it.features }
+            .first { it.key == FeatureCatalog.KEY_MARKET_PURIFY_ADS }
+        val members = merged.memberKeys
+        assertTrue("合并开关必须登记成员 key", members.isNotEmpty())
+
+        // 成功路径：一次切换落到全部成员 key（hook 读的都是成员 key，不能只写合并 key 自身）
+        val states = HashMap<String, Boolean>()
+        members.forEach { states[it] = true }
+        val prefs = RecordingPrefs()
+        var sent: Map<String, Boolean>? = null
+        val ok = FeatureStore.applySwitchWrite(
+            merged.key, false,
+            remoteWrite = { sent = it },
+            states = states, prefs = prefs,
+        )
+        assertEquals(FeatureStore.SetEnabledResult.OK, ok)
+        assertEquals(1, prefs.editCalls)
+        assertEquals(members.toSet(), sent!!.keys)
+        assertEquals(members.map { it to false }.toSet(), prefs.booleans.toSet())
+        members.forEach { assertFalse("成员 $it 应落盘 false", states.getValue(it)) }
+
+        // 失败路径：远端抛异常时整批回滚（成员 mirror/prefs 全部回到旧值）
+        var sentRollback: Map<String, Boolean>? = null
+        val failed = FeatureStore.applySwitchWrite(
+            merged.key, true,
+            remoteWrite = { sentRollback = it; throw RuntimeException("binder died") },
+            states = states, prefs = RecordingPrefs(),
+        )
+        assertEquals(FeatureStore.SetEnabledResult.WRITE_FAILED, failed)
+        assertEquals(members.toSet(), sentRollback!!.keys)
+        members.forEach { assertFalse("成员 $it 回滚后仍应是 false", states.getValue(it)) }
+    }
+
+    @Test
+    fun `legacy switch writes itself and every legacy alias in one transaction`() {
+        val tabs = FeatureCatalog.targets.flatMap { it.features }
+            .first { it.key == FeatureCatalog.KEY_MARKET_PURIFY_TABS }
+        assertTrue("TABS 应登记旧别名为 legacyKeys", tabs.legacyKeys.isNotEmpty())
+        val expected = listOf(tabs.key) + tabs.legacyKeys
+
+        // 成功路径：旧版 hooks 读的旧 tab 键必须和合并开关自身一起落盘，本地只开一个 editor
+        val states = HashMap<String, Boolean>()
+        expected.forEach { states[it] = true }
+        val prefs = RecordingPrefs()
+        var sent: Map<String, Boolean>? = null
+        val ok = FeatureStore.applySwitchWrite(
+            tabs.key, false,
+            remoteWrite = { sent = it },
+            states = states, prefs = prefs,
+        )
+        assertEquals(FeatureStore.SetEnabledResult.OK, ok)
+        assertEquals(expected.toSet(), sent!!.keys)
+        assertEquals(1, prefs.editCalls)
+        assertEquals(expected.map { it to false }.toSet(), prefs.booleans.toSet())
+        expected.forEach { assertEquals("$it 应落盘 false", false, states[it]) }
+
+        // 失败路径：整批回滚，旧别名不能停在半关状态
+        expected.forEach { states[it] = true }
+        val failingPrefs = RecordingPrefs()
+        var sentFail: Map<String, Boolean>? = null
+        val failed = FeatureStore.applySwitchWrite(
+            tabs.key, false,
+            remoteWrite = { sentFail = it; throw RuntimeException("binder died") },
+            states = states, prefs = failingPrefs,
+        )
+        assertEquals(FeatureStore.SetEnabledResult.WRITE_FAILED, failed)
+        assertEquals(expected.toSet(), sentFail!!.keys)
+        assertEquals(2, failingPrefs.editCalls)
+        expected.forEach { assertEquals("$it 回滚后应为 true", true, states[it]) }
+        assertEquals(expected.map { it to true }.toSet(), failingPrefs.booleans.takeLast(expected.size).toSet())
     }
 
     @Test

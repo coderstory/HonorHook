@@ -122,6 +122,22 @@ object AppMarketHook : TargetHook {
                     }
                 })
             }
+            // 16.1.13.301（2026-12-14 MT MCP outline 实证）：
+            //  - 运营弹窗渲染入口：q0(FragmentActivity,OperationVO,Runnable)V → 明确命名 show(...)V（同 3 参）
+            //  - 工具页弹窗：m0()V → showDialog(FragmentActivity,String,String)V（0 参变 3 参）
+            //  - 悬浮推送：i(String,String)V 不变（同 12.303）
+            if (version == "16.1.13.301") {
+                add(HostVersion.Table(setOf(version)) {
+                    MARKET_POINTS.map { p ->
+                        when (p.id) {
+                            "market:dlg.OperationDialog.k0" -> p.copy(methodName = "show")
+                            "market:dlg.ToolPagePop.g0" -> p.copy(methodName = "showDialog", paramCount = 3)
+                            "market:dlg.FloatingPush.h" -> p.copy(methodName = "i")
+                            else -> p
+                        }
+                    }
+                })
+            }
             if (version == "16.1.12.303") {
                 add(HostVersion.Table(setOf(version)) {
                     MARKET_POINTS.map { p ->

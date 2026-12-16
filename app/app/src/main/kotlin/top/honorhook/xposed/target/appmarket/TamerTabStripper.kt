@@ -16,12 +16,18 @@ import java.util.concurrent.atomic.AtomicInteger
 /**
  * 底部页签裁剪（tamer 1.4.11 TabStripper 移植，2026-11-19）。
  *
- * 锚 = `main.frame.fragments.MainFrameFragmentTemp$a`（未混淆，跨版本稳）：
- * - d(≥6)：args[1] 页签 List 与 args[2]/args[3]/args[4](int[])/args[5] 四个平行列表同步裁剪；
- * - g(≥2)：args[1] List 直接删；
- * - i(1)：args[0] Integer ≥ 裁剪后数量时改默认页签下标。
- * 规则（TabRules）：game=pageType 6 或 name "游戏"；apps=7 或 "应用"；qiangxian=name 含 "抢鲜"。
- * 命中至少一条规则才挂载（全关时零任务）。
+ * 16.1.13.301（2026-12-16 补证）：MainFrameFragmentTemp$a 已成空壳；真正装配底栏菜单的是
+ * MainFrameFragmentTemp.renderFrameData(pageList, firstPageIds, bottomSelectorDrawables,
+ * animResources, pageFragments)，它在 pageList 上逐个 c.A(drawable, pageName) 添加入口。
+ * 13.301 改挂回调类 MainFrameFragmentTemp$d#j(List) 与 #d(6)（p29.a.onRenderStart/onRenderEnd）：
+ * j 在写 pageInfoList 前过滤，d 在 renderFrameData 前同步裁剪 pageList/drawables/animResources/
+ * pageFragments（firstPageIds 不是平行数组，不动），保证菜单与 switchFragment 索引一致。
+ * 注意 MainFrameViewModel#D(List) 只是 loadNavItemIcons 图标预加载，不是页定义过滤；MenuItem.isVisible
+ * 对这种自绘底栏无效（BottomNavigationItemView 不读 isVisible）。
+ * ≤16.1.12.303 仍走旧的 $a.g 数据源 + BO/T0/d 直挂。旧路径：d(≥6) 平行数组同步裁剪；g(≥2) List 直接删。
+ * 规则：新版（≥16.1.13.301）只看合并开关 `KEY_MARKET_PURIFY_TABS`，游戏=pageType 6 / name 或 text "游戏"，
+ * 排行榜=pageType 8 / name 或 text "排行榜"；旧版保留 HEAD 的三键规则（tab_game/tab_apps/tab_qiangxian）。
+ * 版本读不到时按旧版挂（TamerVersions.isLegacy），不盲挂新的 R8 名。
  */
 object TamerTabStripper : TargetHook {
 
@@ -35,42 +41,83 @@ object TamerTabStripper : TargetHook {
     private fun ruleOn(key: String) = RemoteConfig.isEnabled(key)
 
     /** 页签命中规则即删（规则读远端开关，每次现取——本地 prefs 读廉价，且 BO getter 是高频口）。 */
-    private fun isBlockedPage(page: Any?): Boolean = runCatching {
-        val blkGame = ruleOn(FeatureCatalog.KEY_MARKET_PURIFY_TAB_GAME)
-        val blkApps = ruleOn(FeatureCatalog.KEY_MARKET_PURIFY_TAB_APPS)
-        val blkQiangxian = ruleOn(FeatureCatalog.KEY_MARKET_PURIFY_TAB_QIANGXIAN)
+    private fun isBlockedPage(page: Any?, legacy: Boolean): Boolean = runCatching {
         val type = (callMethod(page, "getPageType") ?: readField(page, "pageType")) as? Int
         val name = (callMethod(page, "getPageName") ?: readField(page, "pageName"))?.toString()
         // T0 路的元素是 BottomNavItemVO（jadx 实证：yu1.l(List<BottomNavItemVO>)，无 pageName，
         // 只有 text/pageType/index/showBig）；22:53 会话实证 VO 上 methods 里查不到 getText
         // （R8 改写），必须字段直读 text——text 即页签标题
         val text = (callMethod(page, "getText") ?: readField(page, "text"))?.toString()
-        (blkGame && (type == 6 || name == "游戏" || text == "游戏")) ||
-            (blkApps && (type == 7 || name == "应用" || text == "应用")) ||
-            (blkQiangxian && (name?.contains("抢鲜") == true || text?.contains("抢鲜") == true))
+        if (legacy) {
+            (ruleOn(FeatureCatalog.KEY_MARKET_PURIFY_TAB_GAME) && (type == 6 || name == "游戏" || text == "游戏")) ||
+                (ruleOn(FeatureCatalog.KEY_MARKET_PURIFY_TAB_APPS) && (type == 7 || name == "应用" || text == "应用")) ||
+                (ruleOn(FeatureCatalog.KEY_MARKET_PURIFY_TAB_QIANGXIAN) &&
+                    (name?.contains("抢鲜") == true || text?.contains("抢鲜") == true))
+        } else {
+            ruleOn(FeatureCatalog.KEY_MARKET_PURIFY_TABS) &&
+                (type == 6 || type == 8 || name == "游戏" || text == "游戏" ||
+                    name == "排行榜" || text == "排行榜")
+        }
     }.getOrDefault(false)
 
     override fun install(module: XposedModule, param: XposedModuleInterface.PackageLoadedParam) {
-        val blkGame = ruleOn(FeatureCatalog.KEY_MARKET_PURIFY_TAB_GAME)
-        val blkApps = ruleOn(FeatureCatalog.KEY_MARKET_PURIFY_TAB_APPS)
-        val blkQiangxian = ruleOn(FeatureCatalog.KEY_MARKET_PURIFY_TAB_QIANGXIAN)
-        if (!blkGame && !blkApps && !blkQiangxian) {
-            logDisabled(module, FeatureCatalog.KEY_MARKET_PURIFY_TAB_GAME, "TamerTabStripper")
+        val legacy = TamerVersions.isLegacy(
+            module, param.applicationInfo.sourceDir, packageName, "TamerTabStripper",
+        )
+        // 旧版沿用 HEAD 的三键规则（tab_game/tab_apps/tab_qiangxian）；新版只认合并后的 TABS。
+        val blkTabs = if (legacy) {
+            ruleOn(FeatureCatalog.KEY_MARKET_PURIFY_TAB_GAME) ||
+                ruleOn(FeatureCatalog.KEY_MARKET_PURIFY_TAB_APPS) ||
+                ruleOn(FeatureCatalog.KEY_MARKET_PURIFY_TAB_QIANGXIAN)
+        } else {
+            ruleOn(FeatureCatalog.KEY_MARKET_PURIFY_TABS)
+        }
+        if (!blkTabs) {
+            logDisabled(
+                module,
+                if (legacy) FeatureCatalog.KEY_MARKET_PURIFY_TAB_GAME else FeatureCatalog.KEY_MARKET_PURIFY_TABS,
+                "TamerTabStripper",
+            )
             return
         }
 
         // 2026-11-19 页签收敛复盘（docs/retro-2026-11-19-tamer-tab.md）：16.1.11 的页签渲染有
-        // 两条独立链——①$a.d 四平行列表装配路 ②T0 LiveData 路，都终结于逐项添加 sink（A/K）。
+        // 两条独立链——①$a.d 四平行列表装配路 ②T0 LiveData 路，都终结于逐项添加入口（A/K）。
+        // 旧版曾挂 A/K sink 做标题兜底；2026-12-16 实证自绘底栏不读 MenuItem.isVisible，sink 已移除。
         // pending 表曾挂 d/i/vmB/vmF/j 五点：挂载报 OK 但回调零执行（MountEngine 对 $a 类方法的
         // 派发坑，tab.d/tab.t0 双实证），且 BO getter 证实 vm 路不在渲染链上。收敛后只保留：
-        // g（tamer 原点，仍会触发，顺带绑定 BO）、直挂 t0direct/ddirect（数据层）、sinkA/sinkK
-        // （渲染出口兜底，内容锚点按标题拦，跨版本最稳）。
-        val pending = listOf(
-            MountEngine.SimpleTask(
-                id = "market-tamer:tab.g", className = ANCHOR, methodName = "g", paramCount = 2,
-                returnType = "void", description = "底部页签 List 直接删（MainFrameFragmentTemp\$a#g）",
-            ),
-        )
+        // g（tamer 原点，仍会触发，顺带绑定 BO）、直挂 t0direct/ddirect（数据层），供旧版使用。
+        // 版本分发：13.301 起底栏由 MainFrameFragmentTemp$d 回调在 renderFrameData 前装配，
+        // 旧版才用 $a.g；TamerVersions 读不到版本时按旧版挂（不盲挂新 R8 名）。
+        val pending = if (!legacy) {
+            listOf(
+                MountEngine.SimpleTask(
+                    id = "market-tamer:tab.j",
+                    className = "com.hihonor.appmarket.main.frame.fragments.MainFrameFragmentTemp\$d",
+                    methodName = "j", paramCount = 1, returnType = "void",
+                    description = "13.301 页列表过滤（MainFrameFragmentTemp\$d#j(List)）",
+                ),
+                MountEngine.SimpleTask(
+                    id = "market-tamer:tab.d6",
+                    className = "com.hihonor.appmarket.main.frame.fragments.MainFrameFragmentTemp\$d",
+                    methodName = "d", paramCount = 6, returnType = "void",
+                    description = "13.301 页签数据对齐过滤（MainFrameFragmentTemp\$d#d）",
+                ),
+                MountEngine.SimpleTask(
+                    id = "market-tamer:tab.c",
+                    className = "com.hihonor.appmarket.main.frame.fragments.MainFrameFragmentTemp\$d",
+                    methodName = "c", paramCount = 3, returnType = "void",
+                    description = "13.301 动态替换页过滤（MainFrameFragmentTemp\$d#c）",
+                ),
+            )
+        } else {
+            listOf(
+                MountEngine.SimpleTask(
+                    id = "market-tamer:tab.g", className = ANCHOR, methodName = "g", paramCount = 2,
+                    returnType = "void", description = "底部页签 List 直接删（MainFrameFragmentTemp\$a#g）",
+                ),
+            )
+        }
         val session = MountEngine.open(
             "TamerTabStripper", packageName, param.applicationInfo.sourceDir,
             FeatureCatalog.baselineVersionOf(packageName), RemoteConfig,
@@ -79,6 +126,64 @@ object TamerTabStripper : TargetHook {
             session.mount(t, module, param.defaultClassLoader) { chain ->
                 runCatching {
                     when (t.id) {
+                        "market-tamer:tab.j" -> {
+                            val args = chain.args?.toTypedArray() ?: return@runCatching chain.proceed()
+                            val pages = args.getOrNull(0) as? List<*> ?: return@runCatching chain.proceed()
+                            val keep = filterPages(pages, legacy)
+                            if (keep == null) {
+                                chain.proceed()
+                            } else {
+                                val removed = pages.size - keep.size
+                                keptCount.set(keep.size)
+                                module.log(android.util.Log.INFO, MountEngine.TAG,
+                                    "market-tamer j 页列表过滤 $removed 项（余 ${keep.size}）")
+                                session.judge(module, t, "market-tamer", "j 页列表删 $removed 项")
+                                chain.proceedWith(chain.thisObject, arrayOf(keep))
+                            }
+                        }
+                        "market-tamer:tab.d6" -> {
+                            val args = chain.args?.toTypedArray() ?: return@runCatching chain.proceed()
+                            val pages = args.getOrNull(1) as? List<*> ?: return@runCatching chain.proceed()
+                            val drawables = args.getOrNull(3) as? List<*>
+                            val anims = args.getOrNull(4) as? IntArray
+                            val fragments = args.getOrNull(5) as? List<*>
+                            if (drawables == null || anims == null || fragments == null ||
+                                drawables.size != pages.size || anims.size != pages.size ||
+                                fragments.size != pages.size
+                            ) {
+                                module.log(android.util.Log.WARN, MountEngine.TAG,
+                                    "market-tamer d6 平行数组长度不齐，跳过裁剪: pages=${pages.size} " +
+                                        "drawables=${drawables?.size} anim=${anims?.size} frag=${fragments?.size}")
+                                chain.proceed()
+                            } else {
+                                val drop = pages.map { isBlockedPage(it, legacy) }
+                                val removed = drop.count { it }
+                                if (removed == 0 || removed == pages.size) {
+                                    chain.proceed()
+                                } else {
+                                    val keep = pages.indices.filter { !drop[it] }
+                                    args[1] = keep.map { pages[it] }
+                                    args[3] = keep.map { drawables[it] }
+                                    args[4] = IntArray(keep.size) { k -> anims[keep[k]] }
+                                    args[5] = keep.map { fragments[it] }
+                                    keptCount.set(keep.size)
+                                    module.log(android.util.Log.INFO, MountEngine.TAG,
+                                        "market-tamer d6 页签 ${pages.size}→${keep.size}")
+                                    session.judge(module, t, "market-tamer", "d6 页签删 $removed 项")
+                                    chain.proceedWith(chain.thisObject, args)
+                                }
+                            }
+                        }
+                        "market-tamer:tab.c" -> {
+                            val page = chain.args?.getOrNull(2)
+                            if (page != null && isBlockedPage(page, legacy)) {
+                                module.log(android.util.Log.INFO, MountEngine.TAG,
+                                    "market-tamer c 跳过被禁动态替换页")
+                                null
+                            } else {
+                                chain.proceed()
+                            }
+                        }
                         "market-tamer:tab.g" -> {
                             val args = chain.args?.toTypedArray() ?: return@runCatching chain.proceed()
                             // tamer bindFrameBoHooks：页签 UI 读的是 frameData BO（ui4）的 List getter，
@@ -89,7 +194,7 @@ object TamerTabStripper : TargetHook {
                             var removed = 0
                             while (it.hasNext()) {
                                 val p = it.next()
-                                if (isBlockedPage(p)) {
+                                if (isBlockedPage(p, legacy)) {
                                     it.remove()
                                     removed++
                                 }
@@ -144,7 +249,7 @@ object TamerTabStripper : TargetHook {
                             runCatching {
                                 val list = chain.args?.getOrNull(0) as? List<*>
                                     ?: return@intercept chain.proceed()
-                                val filtered = filterPages(list)
+                                val filtered = filterPages(list, true)
                                 if (filtered != null) {
                                     keptCount.set(filtered.size)
                                     module.log(android.util.Log.INFO, MountEngine.TAG,
@@ -163,7 +268,7 @@ object TamerTabStripper : TargetHook {
                                 val result = chain.proceed()
                                 val list = result as? List<*>
                                     ?: return@intercept result
-                                val filtered = filterPages(list)
+                                val filtered = filterPages(list, true)
                                 if (filtered != null) {
                                     keptCount.set(filtered.size)
                                     module.log(android.util.Log.INFO, MountEngine.TAG,
@@ -184,9 +289,10 @@ object TamerTabStripper : TargetHook {
     private var navProbeBound = false
     private val navProbeLock = Any()
 
-    // T0 直挂：可见页签条数据源 T0→yu1.l/n→AgHwBottomNav.K（15:24 agkprobe 栈实证），
-    // 运行期才知道方法所以绕开 MountEngine pending 表直挂；必须在 Activity#onCreate 期注册
-    // （LiveData 首帧早于 g 回调）。MountEngine 表里的 tab.t0 留作二次过滤备份。
+    // T0 直挂：旧版（≤16.1.12.303）可见页签条数据源 T0→yu1.l/n→AgHwBottomNav.K；
+    // 13.301 已改走 MainFrameFragmentTemp$d，这里只保留旧版路径。
+
+
     fun installNavProbesOnce(module: XposedModule, loader: ClassLoader) {
         if (navProbeBound) return
         synchronized(navProbeLock) {
@@ -206,7 +312,7 @@ object TamerTabStripper : TargetHook {
                                 runCatching {
                                     val pages = args?.getOrNull(1) as? List<Any?>
                                     if (pages != null) {
-                                        val kept = pages.filter { !isBlockedPage(it) }
+                                        val kept = pages.filter { !isBlockedPage(it, true) }
                                         val removed = pages.size - kept.size
                                         if (removed > 0) {
                                             keptCount.set(kept.size)
@@ -240,7 +346,7 @@ object TamerTabStripper : TargetHook {
                                 runCatching {
                                     val pages = args.getOrNull(1) as? List<Any?>
                                     if (pages != null && pages.size > 1) {
-                                        val drop = pages.map { isBlockedPage(it) || opaqueName(it?.toString()) }
+                                        val drop = pages.map { isBlockedPage(it, true) || opaqueName(it?.toString(), true) }
                                         val removed = drop.count { it }
                                         if (removed > 0 && removed < pages.size) {
                                             val keep = pages.indices.filter { !drop[it] }
@@ -264,53 +370,6 @@ object TamerTabStripper : TargetHook {
                     }
             }.onFailure {
                 module.log(android.util.Log.WARN, MountEngine.TAG, "market-tamer ddirect reg fail: ${it.message}")
-            }
-            // 兜底收口：不管哪条链装配，最终逐项添加只有两个 sink——
-            // HwBottomNavigationView.A(Drawable,String)（$a.d→E1 路）和
-            // AgHwBottomNavigationView.K(String,Drawable,IZ)（T0→yu1.l/n 路，23:20 栈实证）。
-            // 按标题直接拦，任何漏网的装配路径都到不了 UI
-            fun titleBlocked(title: String?): Boolean = title != null && opaqueName(title)
-            runCatching {
-                val navCls2 = loader.loadClass(
-                    "com.hihonor.uikit.hwbottomnavigationview.widget.HwBottomNavigationView")
-                navCls2.declaredMethods.filter {
-                    it.name == "A" && it.parameterTypes.size == 2 &&
-                        it.parameterTypes[0] == android.graphics.drawable.Drawable::class.java
-                }.forEach { m ->
-                    module.hook(m)
-                        .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
-                        .setId("market-tamer:tab.sinkA")
-                        .intercept { chain ->
-                            val title = chain.args?.getOrNull(1) as? String
-                            if (titleBlocked(title)) {
-                                module.log(android.util.Log.INFO, MountEngine.TAG,
-                                    "market-tamer sinkA 拦截页签: $title")
-                                return@intercept null
-                            }
-                            chain.proceed()
-                        }
-                }
-                runCatching {
-                    loader.loadClass("com.hihonor.appmarket.widgets.AgHwBottomNavigationView")
-                }.getOrNull()?.declaredMethods?.filter {
-                    it.name == "K" && it.parameterTypes.size == 4 &&
-                        it.parameterTypes[0] == String::class.java
-                }?.forEach { m ->
-                    module.hook(m)
-                        .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
-                        .setId("market-tamer:tab.sinkK")
-                        .intercept { chain ->
-                            val title = chain.args?.getOrNull(0) as? String
-                            if (titleBlocked(title)) {
-                                module.log(android.util.Log.INFO, MountEngine.TAG,
-                                    "market-tamer sinkK 拦截页签: $title")
-                                return@intercept null
-                            }
-                            chain.proceed()
-                        }
-                }
-            }.onFailure {
-                module.log(android.util.Log.WARN, MountEngine.TAG, "market-tamer sink reg fail: ${it.message}")
             }
             // 市场进程冷启动会把 Settings.System 的 accelerometer_rotation 写成 1
             // （23:22 实测：值 0 → 冷启动 → 12s 后变 1），全局自动旋转被它打开——
@@ -349,21 +408,24 @@ object TamerTabStripper : TargetHook {
     }
 
     /** 过滤页签列表；无需删或删空时返 null（放行原值，防宿主假定至少一页）。 */
-    private fun filterPages(list: List<*>): MutableList<Any?>? {
+    private fun filterPages(list: List<*>, legacy: Boolean): MutableList<Any?>? {
         if (list.isEmpty()) return null
         val out = ArrayList<Any?>(list.size)
         var removed = 0
-        for (p in list) if (!isBlockedPage(p)) out.add(p) else removed++
+        for (p in list) if (!isBlockedPage(p, legacy)) out.add(p) else removed++
         return if (removed > 0 && out.isNotEmpty()) out else null
     }
 
     /** 元素 toString（标题串等非 BO 元素）按页签名匹配——d 路平行列表装的是标题/Fragment */
-    private fun opaqueName(s: String?): Boolean {
+    private fun opaqueName(s: String?, legacy: Boolean): Boolean {
         if (s == null) return false
-        val blkG = RemoteConfig.isEnabled(FeatureCatalog.KEY_MARKET_PURIFY_TAB_GAME)
-        val blkA = RemoteConfig.isEnabled(FeatureCatalog.KEY_MARKET_PURIFY_TAB_APPS)
-        val blkQ = RemoteConfig.isEnabled(FeatureCatalog.KEY_MARKET_PURIFY_TAB_QIANGXIAN)
-        return (blkG && s.contains("游戏")) || (blkA && s.contains("应用")) ||
-            (blkQ && s.contains("抢鲜"))
+        return if (legacy) {
+            (RemoteConfig.isEnabled(FeatureCatalog.KEY_MARKET_PURIFY_TAB_GAME) && s.contains("游戏")) ||
+                (RemoteConfig.isEnabled(FeatureCatalog.KEY_MARKET_PURIFY_TAB_APPS) && s.contains("应用")) ||
+                (RemoteConfig.isEnabled(FeatureCatalog.KEY_MARKET_PURIFY_TAB_QIANGXIAN) && s.contains("抢鲜"))
+        } else {
+            RemoteConfig.isEnabled(FeatureCatalog.KEY_MARKET_PURIFY_TABS) &&
+                (s.contains("游戏") || s.contains("排行榜"))
+        }
     }
 }

@@ -168,3 +168,56 @@ scratch/tamer/out/sources/com/tamer/honormarket/）的全部 hook 与开关已�
 最终七层拦截（TamerTabStripper）：g/vmB/vmF/j/BO getter（数据源）+ t0direct + ddirect（两链直挂）+ sinkA/sinkK（A/K 出口按标题拦，兜一切漏网）。真机实证页签 5→3。
 
 **市场进程冷启动会把 Settings.System accelerometer_rotation 写成 1**（实测值 0 → 冷启动 → 1）——rotblock 直挂 Settings$System.putInt 族拦 ACCELEROMETER_ROTATION 非 0 写入。
+
+## 16.1.13.301 适配（2026-12-14，MT MCP 逐类 outline + 真机判据）
+
+### 已修（真机复判 22:58，主进程）
+| hook | 修前 | 修后 | 新坐标 |
+|---|---|---|---|
+| `AppMarketHook` | 4/7 | **7/7** | 运营弹窗 `show(FragmentActivity,OperationVO,Runnable)`；工具页 `showDialog(FragmentActivity,String,String)`（0→3 参）；悬浮推送 `i(String,String)`；走新增 `versionTables["16.1.13.301"]` |
+| `TamerDialogHooks` | 4/5 | **5/5** | 运营弹窗展示链 `OperationDialog.e(View,OperationDialog,View,View)V`（原 l0，静态同形） |
+| `TamerSearchAdHooks` | 1/6 | **6/6** | `AssSearchResultAdapter` → `L1(List,Z)` / `T0(List,Z)`；`CommAssAdapter` → `N0(List)` / `S0(List)` / `T0(List,Z)` / `u1(List,Z,Z)` |
+| `TamerFeedHooks` | 3/9 | **8/9** | mine 请求 `K(wg9,I,String,Z)→kotlinx.coroutines.s`、mine 应答 `setRecommendResponseData(BaseResp,ZZZ)V`；search 请求 `q(J,I,I,String,String,Continuation)Object`、应答 `loadActivationData(BaseResp,List,Z,I,wy3)Object`、adapter `N1(List,Z)V` |
+
+### 当时判缺、后证伪（2026-12-16 收尾；旧结论：外层类被 R8 删了/合并了）
+上面 5 点并非「类定义消失」：四组外层类都在，只是被 R8 改名/挪到别的包（`.source` 仍保留原文件名），
+页签则换了数据源。按 `.source` / 资源 xref / 字段类型反查得到最终坐标：
+
+| 组 | 12.303 旧坐标 | 13.301 新坐标（证据） |
+|---|---|---|
+| 底部页签 | `MainFrameFragmentTemp$a#g(2)` / `$a.d(6)` | `$a` 确为空壳；13.301 由 `$d#j(List)`（onRenderStart，写 pageInfoList 前）、`$d#d(6)`（onRenderEnd→renderFrameData，页列表与 drawables/animResources/pageFragments 平行裁剪）和 `$d#c(3)`（动态替换页跳过被禁页）收口；≥16.1.13.301 挂这三处，旧版仍挂 `$a.g`。`MainFrameViewModel#D(List)` 只是 `loadNavItemIcons`，不是页定义过滤 |
+| 「我的」适配器 | `mine.adapter.MarketManageTopAdapter`（init/cloud p0/bind） | R8 改名 `mine.adapter.a`（`.source "MarketManageTopAdapter.kt"`、`extends RecyclerView.Adapter<ru8>`）：`<init>(MarketManageFragment,MarketManageFragment,ZZLrz0;)V`（装配 `tu8` 常用服务卡，含骨架）、云控 `u0(Ltu8;)V`、bind `onBindViewHolder(ru8,int)V`；模型列表字段 `f`→`g`（`f` 现为 `rz0`）、服务卡模型 `qo6`→`tu8`。bind 只藏可点击行（`hideRowOf`），不藏整卡 |
+| 消息分组 | `MsgGroupViewModel#k(int)`、`msgcenterview.repository.a#y(2)` | 外层并入 `msgcenterview.c`（`.source "MsgGroupViewModel.kt"`）：`l(int)`=updateUnreadRedDotCount（旧 `k(int)` 的位置，体内 tag 仍 "MsgGroupViewModel"）、`k(String)`=updateMsgGroupId、`g/h` 是 suspend 请求；挂 `c#l(1)V`，`repository.a#y(2)` 仍活（`y(List,Continuation)Object`） |
+| 更新页「发现更多」 | `appupdate.adapter.DiscoverMoreAdapter#getItemCount()` | 根包 `fo4`（`.source "DiscoverMoreAdapter.kt"`、`extends RecyclerView.Adapter<go4>`、构造吃 `UpdateManagerActivity`、`getItemCount()` 恒 1）。证据：`layout/item_discover_more_layout`=`0x7f0d038c` 的 dex xref → `fo4.onCreateViewHolder`；`ItemDiscoverMoreLayoutBinding` 是死类（实际 `R.layout` inflate） |
+| 更新提醒通知 | `g4b#i(String,String)V` | 根包 `rbd`（`.source "UpdateNotifyHandler.kt"`、implements `oa7`、`a()` 返回 `"14_13"`）；`i(String,String)V` 判 action == `"UpdateNotification"` 后解析 `BaseNotifyVO` 建 `NotificationInfo` |
+
+- 13.301 的 `MainFrameFragmentTemp` 也没有 `T0`，旧 raw `$a.d`/`T0` 在 13.301 会 miss（保留给旧版）；
+  `MainFrameFragmentTemp$a` 确为空壳，不能再按它挂页签。
+- 页签自绘控件不读 `MenuItem.isVisible`，也没有 `getMenu()`（`AgHwBottomNavigationView` 继承
+  `com.hihonor.uikit.phone.hwbottomnavigationview.widget.HwBottomNavigationView`，菜单在父类
+  `protected e:Landroid/view/Menu` 字段）。13.301 改数据源：`$d#j/#d/#c` 同步裁剪页列表及平行数组，
+  底栏菜单由 `MainFrameFragmentTemp.renderFrameData` 逐页 `Binding.c.A(drawable, pageName)` 添加，
+  删除被禁页即不再有对应菜单项；不再使用 isVisible/getMenu sink。
+- 取证姿势：`mt_apk_resource_xref`（`locator:"resource:0x…"`, `scopes:["dex"]`）按布局找 adapter；
+  `names "Xxx"` 找内部类/字段类型反推外层；`strings "原名.kt"` + `smaliq` 复核 `.source`；
+  `mt_apk_dex_list_classes` 必带 `cursor`。MT MCP 0.2.0 `mt_apk_dex_read_pseudocode` 的 `style`
+  只接受 `readable`/`instruction`；`mt_apk_read_text` 的 `limit` ≤2000、`maxChars` ≤131072。
+
+### 审计修复：Tamer 版本分发与 Mine payload 重绑（2026-12-16，m02157）
+
+- 新增 `TamerVersions.generation` 三档版本分发：`HostVersion.resolveHostVersion` 取不到版本时按
+  16.1.12.303（MID）坐标挂并 WARN；`≤16.1.11.302` 为 OLD（11.302 坐标），`16.1.12.303` 为 MID（HEAD 基线），
+  `≥16.1.13.301` 为 MODERN。Feed/Push/Dialog/SearchAd 三档映射（OLD / MID / MODERN）：
+  Feed `I/m2/o/C1/G1` / `I/q2/p/F1/I1` / `K/setRecommendResponseData/q/loadActivationData/N1`，
+  DiscoverMore 类 OLD/MID `appupdate.adapter.DiscoverMoreAdapter` / MODERN 根包 `fo4`，
+  详情桥类 OLD `AppDetailsActivity$requestMiddle$1$1` / MID+MODERN `RecommendDataController$requestMiddle$1$1`；
+  Push update_notify 类 `dda` / `g4b` / `rbd`（msg_center 旧 `MsgGroupViewModel#k(1)` / 新 `msgcenterview.c#l(1)`）；
+  Dialog opdialog `OperationDialog#i0(4)` / `#l0(4)` / `#e(4)`；
+  SearchAd as `E1/O0` / `G1/O0` / `L1/T0`，comm `I0/N0/O0/n1` / `I0/N0/O0/p1` / `N0/S0/T0/u1`。
+  TabStripper 旧版（OLD/MID）gate/规则只读 `TAB_GAME/TAB_APPS/TAB_QIANGXIAN`，新版只读 `TABS`（type 6 游戏 +
+  type 8 排行榜），旧锚 `$a.g`，新版 `$d#j(1)/d(6)/c(3)`；ActivityBlocker 的旧版游戏/分类活动按
+  `TAB_GAME`/`TAB_CATEGORY` 分别拦（并只在旧版装历史 nav 探针），新版统一走 `TABS`；Mine 旧版（OLD/MID）
+  `MarketManageTopAdapter/p0/f/qo6` + 整卡隐藏，新版 `mine.adapter.a/u0/g/tu8` + 行级隐藏。
+- 13.301 Mine adapter 另有 3 参 `onBindViewHolder(holder,int,List)` payload 重载；只挂 2 参会漏掉 payload 重绑，表现为
+  「清理加速卡片先显示后隐藏」，故新版本额外挂 `market-tamer:mine.bind3`（旧版不挂），新版预期 `TamerMineSectionBlocker 9/9`
+  （旧版仍 8/8）。新版 sweep 恢复 signin/slide/loading/services 整卡、仅安全检测/清理加速行级隐藏。

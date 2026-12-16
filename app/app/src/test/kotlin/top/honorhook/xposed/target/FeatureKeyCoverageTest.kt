@@ -1,5 +1,6 @@
 package top.honorhook.xposed.target
 
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import top.honorhook.FeatureCatalog
@@ -163,6 +164,51 @@ class FeatureKeyCoverageTest {
                 "本文件的 key 断言会随之空转，必须先修发现再谈覆盖",
             missing.isEmpty(),
         )
+    }
+
+    @Test
+    fun `every merged feature member is a registered hidden leaf`() {
+        val all = FeatureCatalog.targets.flatMap { it.features }
+        val byKey = all.associateBy { it.key }
+        val merged = all.filter { it.memberKeys.isNotEmpty() }
+        assertTrue("appmarket 合并开关未装配任何成员", merged.isNotEmpty())
+        val claimed = mutableSetOf<String>()
+        merged.forEach { feature ->
+            assertTrue("合并开关 ${feature.key} 不应被隐藏", !feature.hidden)
+            feature.memberKeys.forEach { memberKey ->
+                val member = byKey[memberKey]
+                assertTrue(
+                    "合并开关 ${feature.key} 的成员 $memberKey 未登记在目录（RemoteConfig 会静默关）",
+                    member != null,
+                )
+                assertTrue("成员 $memberKey 应 hidden=true（只能通过合并开关操作）", member!!.hidden)
+                assertTrue("成员 $memberKey 不应再是合并开关（禁止嵌套）", member.memberKeys.isEmpty())
+                assertTrue("成员 $memberKey 被多个合并开关认领", claimed.add(memberKey))
+            }
+        }
+    }
+
+    @Test
+    fun `every legacy feature key is a registered hidden default-off leaf`() {
+        val all = FeatureCatalog.targets.flatMap { it.features }
+        val byKey = all.associateBy { it.key }
+        val withLegacy = all.filter { it.legacyKeys.isNotEmpty() }
+        assertTrue("没有任何开关声明 legacyKeys（TABS 旧别名未装配）", withLegacy.isNotEmpty())
+        val claimed = mutableSetOf<String>()
+        withLegacy.forEach { feature ->
+            assertTrue("携带旧别名的开关 ${feature.key} 不应被隐藏", !feature.hidden)
+            feature.legacyKeys.forEach { legacyKey ->
+                val legacy = byKey[legacyKey]
+                assertTrue(
+                    "开关 ${feature.key} 的旧别名 $legacyKey 未登记在目录",
+                    legacy != null,
+                )
+                assertTrue("旧别名 $legacyKey 应 hidden=true（仅内部兼容，不给 UI 再列一行）", legacy!!.hidden)
+                assertFalse("旧别名 $legacyKey 应保持默认关（旧版语义）", legacy.defaultEnabled)
+                assertTrue("旧别名 $legacyKey 不应再是合并开关（禁止嵌套）", legacy.memberKeys.isEmpty())
+                assertTrue("旧别名 $legacyKey 被多个开关认领", claimed.add(legacyKey))
+            }
+        }
     }
 
     @Test

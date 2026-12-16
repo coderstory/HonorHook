@@ -216,7 +216,7 @@ private fun TargetListScreen(
                     }
                     val third = targets.filterNot { it in system }
                     val disabledCount = targets.sumOf { t ->
-                        t.features.count { !FeatureStore.isEnabled(it.key) }
+                        t.visibleFeatures.count { !FeatureStore.isEnabled(it.key) }
                     }
                     // 总览胶囊（设计稿分组双列方案）
                     item {
@@ -435,8 +435,10 @@ private fun FeatureGridCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val enabledCount = target.features.count { FeatureStore.isEnabled(it.key) }
-    val all = target.features.size
+    // 被合并开关吸收的旧细分 key（hidden）只留在目录里给 hook 读，不再计入 UI 的 N/M。
+    val visibleFeatures = target.visibleFeatures
+    val enabledCount = visibleFeatures.count { FeatureStore.isEnabled(it.key) }
+    val all = visibleFeatures.size
     Card(
         onClick = onClick,
         showIndication = true,
@@ -597,7 +599,7 @@ private fun AppHeaderCard(
                     }
                 }
                 Text(
-                    text = "已启用 $enabledCount/${target.features.size} 项功能",
+                    text = "已启用 $enabledCount/${target.visibleFeatures.size} 项功能",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
                     color = if (enabledCount > 0) activeFg else colorScheme.onSurfaceVariantSummary,
@@ -649,7 +651,9 @@ private fun FeatureListScreen(
             "${info.versionName} ($code)"
         }
     }
-    val enabledCount = target.features.count { FeatureStore.isEnabled(it.key) }
+    // 只统计 UI 可见开关（合并开关 + 主开关 + tabs）；hidden 的旧细分 key 不计入 N/M。
+    val visibleFeatures = remember(target) { target.visibleFeatures }
+    val enabledCount = visibleFeatures.count { FeatureStore.isEnabled(it.key) }
 
     // 宿主版本适配校验：baselineVersion 非 null = 按宿主版本卡；装机 versionName 不在受支持集合内时
     // 头部卡加红 tag 并在「已适配」行内透出当前版本（versionName 拿不到时不误报）。
@@ -723,87 +727,103 @@ private fun FeatureListScreen(
                 )
             }
 
-            items(count = target.features.size) { index ->
-                val feature = target.features[index]
-                // 直接读 FeatureStore 的可观察镜像：开关一变，本项、顶部「已启用 N/M」
-                // 与一级列表的计数标签同时重组（原先用 item 局部 remember，只有本项会刷新）。
-                val enabled = FeatureStore.isEnabled(feature.key)
-                // 硬门：5G 制式标画在 U6 自绘的双排容器里，双排信号关时 hook 侧 install 早退、
-                // 容器根本不存在 ⇒ 子开关无从生效。Miuix SwitchPreference 有原生 enabled 参数
-                // （AAR javap 实证：第 13 位 `enabled: Boolean`，透传给 Switch 的 toggleable），
-                // 直接用——置灰 + 不响应点击，无需自造拒绝落盘。
-                // 显示态一并按「有效态」（双排 AND 制式标）呈现：双排关时显示为关，避免「灰着的开」
-                // 误导（重开双排后回到落盘值，不是被清掉）。
-                val gatedOff = feature.key == FeatureCatalog.KEY_SYSTEMUI_DUAL_SIGNAL_LABEL &&
-                    !FeatureStore.isEnabled(FeatureCatalog.KEY_SYSTEMUI_DUAL_SIGNAL)
-                val effectiveOn = enabled && !gatedOff
-                // 整个 Row 统一带上/下边距，保证左侧色条与卡片同步留白
-                Row(
-                    modifier = Modifier
-                        .padding(bottom = 8.dp)
-                        // 色条与卡片同挂一个入场层（挂在 Card 上会让色条单独先出现）
-                        .cardEntrance(
-                            index,
-                            key = "feat.detail.${target.packageName}.$index",
-                            edge = EntranceEdge.Bottom,
-                        ),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    // 左侧 6dp 彩色条：色相由 feature.key 哈希决定，稳定不跳变。
-                    // 开启时满色 + 100% 不透明；关闭时淡化到 45% + 半透明，
-                    // 避免用「变灰」表达关闭（灰色在深色模式下几乎看不见）。
-                    val accent = rememberAccentColor(feature.key)
-                    Box(
-                        modifier = Modifier
-                            .padding(start = 12.dp)
-                            .width(6.dp)
-                            .height(36.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(
-                                if (effectiveOn) accent else accent.copy(alpha = 0.45f)
-                            )
-                    )
-                    Card(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(start = 6.dp, end = 12.dp),
-                    ) {
-                        // 不加图标：每个开关都重复同一个目标应用图标反而是噪声，
-                        // 左侧色条（开=primary / 关=primaryContainer）已经能表达状态。
-                        Column {
-                            SwitchPreference(
-                                title = stringResource(feature.titleRes),
-                                // 用户要求：二级菜单每个选项都带功能说明
-                                summary = stringResource(feature.descRes),
-                                checked = effectiveOn,
-                                onCheckedChange = { checked ->
-                                    when (FeatureStore.setEnabled(feature.key, checked)) {
-                                        // 开关弹回由 FeatureStore 回滚 states 完成；标注只指向「那一次操作」
-                                        SetEnabledResult.WRITE_FAILED -> failedPushes[feature.key] = true
-                                        // OK：重试成功清标注；NOT_CONNECTED：banner 接管叙述，行内不标
-                                        else -> failedPushes.remove(feature.key)
-                                    }
-                                },
-                                enabled = !gatedOff,
-                                // 卡片内边距：原来只设了 horizontal，内容贴着上下边缘很挤
-                                insideMargin = PaddingValues(
-                                    start = 9.dp,
-                                    end = 9.dp,
-                                    top = 14.dp,
-                                    bottom = 14.dp,
-                                ),
-                            )
-                            // 行内失败标注（T4）：只在 WRITE_FAILED 后出现，不挡操作——开关仍可再拨
-                            if (failedPushes[feature.key] == true) {
-                                Text(
-                                    text = "未生效：下发失败",
-                                    fontSize = 11.sp,
-                                    color = VersionTagRed,
-                                    modifier = Modifier.padding(start = 9.dp, end = 9.dp, bottom = 10.dp),
-                                )
-                            }
+            items(count = visibleFeatures.size, key = { visibleFeatures[it].key }) { index ->
+                val feature = visibleFeatures[index]
+                FeatureRow(
+                    feature = feature,
+                    packageName = target.packageName,
+                    order = index,
+                    failedPushes = failedPushes,
+                )
+            }
+        }
+    }
+}
+
+/** 单个功能开关行。 */
+@Composable
+private fun FeatureRow(
+    feature: FeatureCatalog.Feature,
+    packageName: String,
+    order: Int,
+    failedPushes: MutableMap<String, Boolean>,
+) {
+    // 直接读 FeatureStore 的可观察镜像：开关一变，本项、顶部「已启用 N/M」
+    // 与一级列表的计数标签同时重组（原先用 item 局部 remember，只有本项会刷新）。
+    val enabled = FeatureStore.isEnabled(feature.key)
+    // 硬门：5G 制式标画在 U6 自绘的双排容器里，双排信号关时 hook 侧 install 早退、
+    // 容器根本不存在 ⇒ 子开关无从生效。Miuix SwitchPreference 有原生 enabled 参数
+    // （AAR javap 实证：第 13 位 `enabled: Boolean`，透传给 Switch 的 toggleable），
+    // 直接用——置灰 + 不响应点击，无需自造拒绝落盘。
+    // 显示态一并按「有效态」（双排 AND 制式标）呈现：双排关时显示为关，避免「灰着的开」
+    // 误导（重开双排后回到落盘值，不是被清掉）。
+    val gatedOff = feature.key == FeatureCatalog.KEY_SYSTEMUI_DUAL_SIGNAL_LABEL &&
+        !FeatureStore.isEnabled(FeatureCatalog.KEY_SYSTEMUI_DUAL_SIGNAL)
+    val effectiveOn = enabled && !gatedOff
+    // 整个 Row 统一带上/下边距，保证左侧色条与卡片同步留白
+    Row(
+        modifier = Modifier
+            .padding(bottom = 8.dp)
+            // 色条与卡片同挂一个入场层（挂在 Card 上会让色条单独先出现）
+            .cardEntrance(
+                order,
+                key = "feat.detail.$packageName.${feature.key}",
+                edge = EntranceEdge.Bottom,
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // 左侧 6dp 彩色条：色相由 feature.key 哈希决定，稳定不跳变。
+        // 开启时满色 + 100% 不透明；关闭时淡化到 45% + 半透明，
+        // 避免用「变灰」表达关闭（灰色在深色模式下几乎看不见）。
+        val accent = rememberAccentColor(feature.key)
+        Box(
+            modifier = Modifier
+                .padding(start = 12.dp)
+                .width(6.dp)
+                .height(36.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(
+                    if (effectiveOn) accent else accent.copy(alpha = 0.45f)
+                )
+        )
+        Card(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 6.dp, end = 12.dp),
+        ) {
+            // 不加图标：每个开关都重复同一个目标应用图标反而是噪声，
+            // 左侧色条（开=primary / 关=primaryContainer）已经能表达状态。
+            Column {
+                SwitchPreference(
+                    title = stringResource(feature.titleRes),
+                    // 用户要求：二级菜单每个选项都带功能说明
+                    summary = stringResource(feature.descRes),
+                    checked = effectiveOn,
+                    onCheckedChange = { checked ->
+                        when (FeatureStore.setEnabled(feature.key, checked)) {
+                            // 开关弹回由 FeatureStore 回滚 states 完成；标注只指向「那一次操作」
+                            SetEnabledResult.WRITE_FAILED -> failedPushes[feature.key] = true
+                            // OK：重试成功清标注；NOT_CONNECTED：banner 接管叙述，行内不标
+                            else -> failedPushes.remove(feature.key)
                         }
-                    }
+                    },
+                    enabled = !gatedOff,
+                    // 卡片内边距：原来只设了 horizontal，内容贴着上下边缘很挤
+                    insideMargin = PaddingValues(
+                        start = 9.dp,
+                        end = 9.dp,
+                        top = 14.dp,
+                        bottom = 14.dp,
+                    ),
+                )
+                // 行内失败标注（T4）：只在 WRITE_FAILED 后出现，不挡操作——开关仍可再拨
+                if (failedPushes[feature.key] == true) {
+                    Text(
+                        text = "未生效：下发失败",
+                        fontSize = 11.sp,
+                        color = VersionTagRed,
+                        modifier = Modifier.padding(start = 9.dp, end = 9.dp, bottom = 10.dp),
+                    )
                 }
             }
         }

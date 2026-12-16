@@ -141,6 +141,20 @@
     <string name="target_name_appmarket">应用市场</string>
     <string name="feature_market_purify_title">拦弹窗、推送与后台自检</string>
     <string name="feature_market_purify_desc">应用市场不再弹运营弹窗和悬浮推送，不再发更新提醒通知、不再显示假未读红点，也不再定时唤醒自己做后台静默检查；手动检查更新和搜索不受影响</string>
+    <string name="feature_market_purify_ads_title">广告与推广拦截</string>
+    <string name="feature_market_purify_ads_desc">合并拦截开屏广告、运营弹窗、悬浮推送、桌面小部件推广、个性化广告弹窗、工具页推广入口，并移除搜索广告展位与「装机必备」</string>
+    <string name="feature_market_purify_feeds_title">推荐流净化</string>
+    <string name="feature_market_purify_feeds_desc">合并过滤我的页、搜索页、更新页、详情页的推荐信息流与「发现更多」</string>
+    <string name="feature_market_purify_push_wake_title">推送与自启拦截</string>
+    <string name="feature_market_purify_push_wake_desc">合并拦截运营/营销推送，并阻止插电、联网、开机广播关联唤醒（更新提醒类通知见「更多通知」）</string>
+    <string name="feature_market_purify_mine_title">我的页净化</string>
+    <string name="feature_market_purify_mine_desc">合并隐藏我的页签到、安全检测、清理加速、服务推荐、滑动引导，并移除底部「我的」页签（默认关）</string>
+    <string name="feature_market_purify_notify_more_title">更多通知拦截</string>
+    <string name="feature_market_purify_notify_more_desc">合并拦截静默更新任务、更新提醒通知与其他全部通知（默认关，影响较大）</string>
+    <string name="feature_market_purify_pages_title">页面入口净化</string>
+    <string name="feature_market_purify_pages_desc">合并关闭小游戏、排行榜运营页、儿童专区、清理加速、安全检测、应用管理、消息中心（默认关）</string>
+    <string name="feature_market_purify_misc_title">其他净化</string>
+    <string name="feature_market_purify_misc_desc">合并处理首页滚动词与健康传感器监听拦截（默认关）</string>
     <!-- 应用市场净化·细分开关（tamer 1.4.11 移植，默认值随 tamer） -->
     <string name="feature_market_purify_splash_title">拦开屏广告</string>
     <string name="feature_market_purify_splash_desc">拦截市场启动时的开屏广告加载与展示（缓存与网络两路）</string>
@@ -164,6 +178,8 @@
     <string name="feature_market_purify_update_notify_desc">不再发「有新版本可更新」的常驻提醒通知（默认关）</string>
     <string name="feature_market_purify_all_notify_title">拦全部通知</string>
     <string name="feature_market_purify_all_notify_desc">市场所有通知渠道全部静音（默认关，影响较大）</string>
+    <string name="feature_market_purify_tabs_title">净化底栏页签</string>
+    <string name="feature_market_purify_tabs_desc">隐藏底部「游戏」「排行榜」页签并拦截其关联页面（默认开；替代原来的 4 个分项开关）</string>
     <string name="feature_market_purify_tab_game_title">去游戏页签</string>
     <string name="feature_market_purify_tab_game_desc">底部导航移除游戏页签（默认关）</string>
     <string name="feature_market_purify_tab_qiangxian_title">去抢鲜页签</string>
