@@ -352,7 +352,7 @@ object FeatureCatalog {
                 Feature(KEY_JD_SPLASH, R.string.feature_jd_splash_title, R.string.feature_jd_splash_desc),
             ),
             baselineVersion = "16.1.0",  // dumpsys 实证 2026-10-12（dex 级锚点核对见 docs/reverse/jd.md §二·2）
-            extraVersions = setOf("16.1.50", "16.2.0", "16.2.27", "16.2.50"),  // 16.1.50 = 2026-10-23 升级版；单点开屏跳过跨版本成立，installed 1/1×6 进程（2026-10-27 真机判据）；16.2.0 = 2026-11-25 复核，未登记时已 installed 1/1×6 进程（零漂移，纯登记）；16.2.27 = 2026-12-09 MT MCP ALIVE：JDHomeManager#a(BaseActivity,int)void 逐点命中（证据 tools/mt-adapt-com.jingdong.app.mall.txt）；16.2.50 = 2026-12-16 实装：真机 LSPosed 日志 JdHook installed 1/1×多进程（宿主 16.2.50 基线与 16.1.0 不一致仍命中，零漂移，纯登记）
+            extraVersions = setOf("16.1.50", "16.2.0", "16.2.27", "16.2.50", "16.2.85"),  // 16.1.50 = 2026-10-23 升级版；单点开屏跳过跨版本成立，installed 1/1×6 进程（2026-10-27 真机判据）；16.2.0 = 2026-11-25 复核，未登记时已 installed 1/1×6 进程（零漂移，纯登记）；16.2.27 = 2026-12-09 MT MCP ALIVE：JDHomeManager#a(BaseActivity,int)void 逐点命中（证据 tools/mt-adapt-com.jingdong.app.mall.txt）；16.2.50 = 2026-12-16 实装：真机 LSPosed 日志 JdHook installed 1/1×多进程（宿主 16.2.50 基线与 16.1.0 不一致仍命中，零漂移，纯登记）；16.2.85 = 2026-12-21 实装：MT MCP outline 零漂移（JDHomeManager 类在，a(Lcom/jingdong/common/BaseActivity;I)V 签名原样，instructionCount 6 一致），纯登记（#34）
         ),
         Target(
             "com.aimazhishi.mfa.authenticator", R.string.target_name_mfa,
@@ -496,7 +496,7 @@ object FeatureCatalog {
                 Feature(KEY_PHOTOS_AI, R.string.feature_photos_ai_title, R.string.feature_photos_ai_desc),
             ),
             baselineVersion = "153.0.0.582",  // dumpsys 实证 2026-11-10；无挂载点（能力注入型），版本只作记录
-            extraVersions = setOf("153.0.0.646"),  // 2026-12-09 MT MCP ALIVE：无挂载点，核的是 visionkit 反射面 27/27 全中（ImageEnhancer/ImageExtender/VisionImage/Builder/Result 全链）；证据 tools/mt-adapt-com.hihonor.photos.txt
+            extraVersions = setOf("153.0.0.646", "153.0.0.722"),  // 2026-12-09 MT MCP ALIVE：无挂载点，核的是 visionkit 反射面 27/27 全中（ImageEnhancer/ImageExtender/VisionImage/Builder/Result 全链）；证据 tools/mt-adapt-com.hihonor.photos.txt；153.0.0.722 = 2026-12-21 实装：MT MCP 复核反射面 27/27 全中零漂移（同类目 12.09 口径逐点），纯登记（#34）
         ),
         // 壁纸两宿主：功能入口已归并到「系统桌面」卡（见 launcher Target），此处留壳供
         // scope 页与 baselineVersionOf 查表——hidden 且 features 为空，UI 不出卡。
