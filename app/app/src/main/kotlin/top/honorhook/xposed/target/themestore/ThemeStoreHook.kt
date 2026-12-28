@@ -40,6 +40,7 @@ object ThemeStoreHook : TargetHook {
     private val versionTables: List<HostVersion.Table<HookPoint>> = buildList {
         FeatureCatalog.extraVersionsOf(packageName).forEach { version ->
             when (version) {
+                "20.1.74.301" -> add(HostVersion.Table(setOf(version)) { THEME_POINTS_20_1_74_301 })
                 "20.1.72.301" -> add(HostVersion.Table(setOf(version)) { THEME_POINTS_20_1_72_301 })
                 "20.1.71.301" -> add(HostVersion.Table(setOf(version)) { THEME_POINTS_20_1_71_301 })
                 "20.1.69.311" -> add(HostVersion.Table(setOf(version)) { THEME_POINTS_20_1_69_311 })
@@ -90,6 +91,7 @@ object ThemeStoreHook : TargetHook {
             // 同样在 ThemeCheckTool 本体（k26，唯一持有者）⇒ 对这些版本显式
             // 指定，其余版本保持旧的 gl5（不能拿 DECRYPT_PREPARE 行的类名顶替：老表的 e26 只挂 getDecryptTheme）。
             decryptToolClass = when (pick.matchedVersion) {
+                "20.1.74.301" -> THEME_DECRYPT_TOOL_74_301
                 "20.1.72.301" -> THEME_DECRYPT_TOOL_72_301
                 "20.1.71.301" -> THEME_DECRYPT_TOOL_71_301
                 "20.1.67.303" -> THEME_DECRYPT_TOOL_67_303

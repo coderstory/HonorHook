@@ -227,7 +227,7 @@ object FeatureCatalog {
                 Feature(KEY_THEME_AD_OFF, R.string.feature_theme_ad_off_title, R.string.feature_theme_ad_off_desc),
             ),
             baselineVersion = "20.1.63.305",   // aapt2 实证（原 ThemeStoreHook 私有常量上提）
-            extraVersions = setOf("20.1.65.302", "20.1.67.302", "20.1.67.303", "20.1.69.311", "20.1.71.301", "20.1.72.301"),   // 65.302 = 10-23（3 混淆类改名）；67.302 = 11-02（f71→wb1）；67.303 = 11-07 实装（4 混淆类改名，ThemeStoreMap_20_1_67_303）；69.311 = 11-24 OTA 实装（4 混淆类改名，ThemeStoreMap_20_1_69_311；盲挂判据 installed 51/54）；71.301 = 12-04 实装（4 混淆类改名，ThemeStoreMap_20_1_71_301；盲挂判据 installed 52/55）；72.301 = 12-09 实装（4 混淆类改名 zh5→ii5 / k73→a83 / ma1→ta1 / y16→k26，旧名被无关类复用，ThemeStoreMap_20_1_72_301；63.305 表 55 点替换后 MT MCP 逐点核 55/55 ALIVE，见 docs/reverse/theme-store.md 2026-12-09 节）
+            extraVersions = setOf("20.1.65.302", "20.1.67.302", "20.1.67.303", "20.1.69.311", "20.1.71.301", "20.1.72.301", "20.1.74.301"),   // 65.302 = 10-23（3 混淆类改名）；67.302 = 11-02（f71→wb1）；67.303 = 11-07 实装（4 混淆类改名，ThemeStoreMap_20_1_67_303）；69.311 = 11-24 OTA 实装（4 混淆类改名，ThemeStoreMap_20_1_69_311；盲挂判据 installed 51/54）；71.301 = 12-04 实装（4 混淆类改名，ThemeStoreMap_20_1_71_301；盲挂判据 installed 52/55）；72.301 = 12-09 实装（4 混淆类改名 zh5→ii5 / k73→a83 / ma1→ta1 / y16→k26，旧名被无关类复用，ThemeStoreMap_20_1_72_301；63.305 表 55 点替换后 MT MCP 逐点核 55/55 ALIVE，见 docs/reverse/theme-store.md 2026-12-09 节）；74.301 = 2026-12-28 实装：四类再改名 ii5→mj5 / a83→f93 / ta1→db1 / k26→j36（dex_names/串锚/outline 三重实证，ThemeStoreMap_20_1_74_301；shouldBlockDetailAd 假阴性已澄清——outline 漏列+smali 截断，dex_names 直查两处都在；#36）
         ),
         Target(
             "com.android.packageinstaller", R.string.target_name_installer,
@@ -324,7 +324,7 @@ object FeatureCatalog {
                 Feature(KEY_MMS_AD_OFF, R.string.feature_mms_ad_off_title, R.string.feature_mms_ad_off_desc),
             ),
             baselineVersion = "19.0.9.306",  // dumpsys 实证 2026-10-19（设备 AAK-AN00；原 MmsHook 私有常量上提）；304→306 挂载点零漂移，adapt 双侧核对（宿主+插件 10.0.41.308）
-            extraVersions = setOf("19.0.10.310", "19.0.10.320"),  // 310 = 2026-11-07 实装：宿主侧 2 点 ALIVE；320 = 2026-12-09 实装：宿主侧 2/2 ALIVE（4 个 com.ted.sms.* 点 base.apk 无类属既有设计，随插件加载）
+            extraVersions = setOf("19.0.10.310", "19.0.10.320", "19.0.12.320"),  // 310 = 2026-11-07 实装：宿主侧 2 点 ALIVE；320 = 2026-12-09 实装：宿主侧 2/2 ALIVE（4 个 com.ted.sms.* 点 base.apk 无类属既有设计，随插件加载）；12.320 = 2026-12-28 实装：MT MCP 复核 2/2 ALIVE（插件 4 点 base.apk 无类同既有设计），零漂移纯登记（#36）
         ),
         Target(
             "com.sohu.inputmethod.sogou.honor", R.string.target_name_ime,
@@ -343,7 +343,7 @@ object FeatureCatalog {
                 Feature(KEY_TRACK_BLOCK, R.string.feature_tracking_block_title, R.string.feature_tracking_block_desc),
             ),
             baselineVersion = "18.1.6.312",  // dumpsys 实证 2026-10-19（设备 AAK-AN00）；Tracking Ex 点在本版 SDK 无实现类属预期（a.d() return null），判据仍看 installed N/M
-            extraVersions = setOf("18.1.7.314", "18.1.7.321", "18.1.7.324", "18.1.8.318"),  // 314：2026-11-07 实装：5/6 ALIVE，Ex.Builder 已删（HonorTrackingHook 运行时探测回落 getInstanceEx，设计内）；321：2026-11-17 实装，真机判据 Ads installed 2/2 + Tracking 3/3 全绿（选点零漂移，纯版本登记）；324：2026-11-27 OTA 实装，2026-11-30 复判 Ads 2/2 + Tracking 3/3 全绿（零漂移，纯登记）；318 = 2026-12-16 实装：真机 LSPosed 日志 Ads 2/2 + Tracking 3/3（零漂移，纯登记；这俩 hook 不传 expectedHostVersion，无版本 WARN）
+            extraVersions = setOf("18.1.7.314", "18.1.7.321", "18.1.7.324", "18.1.8.318", "18.1.9.307"),  // 314：2026-11-07 实装：5/6 ALIVE，Ex.Builder 已删（HonorTrackingHook 运行时探测回落 getInstanceEx，设计内）；321：2026-11-17 实装，真机判据 Ads installed 2/2 + Tracking 3/3 全绿（选点零漂移，纯版本登记）；324：2026-11-27 OTA 实装，2026-11-30 复判 Ads 2/2 + Tracking 3/3 全绿（零漂移，纯登记）；318 = 2026-12-16 实装：真机 LSPosed 日志 Ads 2/2 + Tracking 3/3（零漂移，纯登记；这俩 hook 不传 expectedHostVersion，无版本 WARN）；9.307 = 2026-12-28 实装：MT MCP 复核 5/6 ALIVE（Ex.Builder 既有 miss，ads/tracking 通用点全活），零漂移纯登记（#36）
             iconKey = "shield",
         ),
         Target(
