@@ -1,0 +1,9 @@
+{
+ "backend": "local",
+ "generated": "2026-12-28 18:07:08 +0800",
+ "needs": [
+  {"id": 1, "pool": "need", "iteration": "历史存量", "expired": false, "status": "进行中"},
+  {"id": 2, "pool": "need", "iteration": "历史存量", "expired": false, "status": "在池"},
+  {"id": 3, "pool": "need", "iteration": "历史存量", "expired": false, "status": "在池"}
+ ]
+}
