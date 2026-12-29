@@ -153,7 +153,13 @@ def verify(apk, mp, outline_cache, smali_cache=None):
     data = outline_cache[mp.cls]
     if '__err__' in data:
         return 'CLASS_MISSING', f'类不存在或读取失败: {data["__err__"]}'
-    got = [m for m in data.get('methods', []) if m['name'] == mp.method]
+    # MT MCP 2.x outline 只给 sig（"a(L...;I)V"），0.2.0 曾给 name——两种格式都认
+    def _name(m):
+        if 'name' in m:
+            return m['name']
+        sig = m.get('sig', '')
+        return sig.split('(', 1)[0] if '(' in sig else ''
+    got = [m for m in data.get('methods', []) if _name(m) == mp.method]
     counts = sorted({mtmcp.param_count(m['sig']) for m in got})
     if mp.param_count in counts:
         return 'ALIVE', 'ok'
