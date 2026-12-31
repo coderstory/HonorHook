@@ -1,9 +1,10 @@
 {
  "backend": "local",
- "generated": "2026-12-29 11:58:00 +0800",
+ "generated": "2026-12-31 15:29:22 +0800",
  "needs": [
   {"id": 1, "pool": "need", "iteration": "历史存量", "expired": false, "status": "进行中"},
   {"id": 2, "pool": "need", "iteration": "历史存量", "expired": false, "status": "在池"},
-  {"id": 3, "pool": "need", "iteration": "历史存量", "expired": false, "status": "待验收"}
+  {"id": 3, "pool": "need", "iteration": "历史存量", "expired": false, "status": "待验收"},
+  {"id": 4, "pool": "need", "iteration": "历史存量", "expired": false, "status": "在池"}
  ]
 }

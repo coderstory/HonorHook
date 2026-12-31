@@ -1,9 +1,9 @@
 {
   "kind": "need",
-  "id": 3,
+  "id": 4,
   "level": "",
-  "title": "适配主题商店 20.1.74.301、荣耀信息 19.0.12.320、荣耀天气 18.1.9.307（GitHub #36）",
-  "note": "主题商店四类改名 mj5/f93/db1/j36，其余零漂移；mms/天气纯登记；MT MCP 证据见 tools/mt-adapt-*.txt",
-  "since": "2026-12-28T18:07:08+08:00",
+  "title": "视频编辑 VIP 导出解锁：新目标 com.hihonor.videoeditor（VipStateManager.isALLPurchasedVipMaterial 恒真）",
+  "note": "拦截链已解构（smali 实证）：EditorManager.clickAction→isALLPurchasedVipMaterial false→showVipJumpDialog；hook 该方法恒真放行导出，类未混淆；云合成服务端校验风险待真机实测",
+  "since": "2026-12-31T15:29:22+08:00",
   "by": "user"
 }
