@@ -251,4 +251,8 @@
     <string name="target_name_photos">图库</string>
     <string name="feature_photos_ai_title">AI 超清 / AI 扩图后台直调</string>
     <string name="feature_photos_ai_desc">在图库进程内直接调用系统视觉引擎的 AI 超清和 AI 扩图能力：外部发一条任务广播传入图片路径即可后台出图（扩图可选四边扩展比例），不打开编辑器、不模拟点击；与编辑器手点功能共用同一套引擎与权益配额</string>
+
+    <string name="target_name_videoeditor">视频编辑</string>
+    <string name="feature_videoeditor_vip_title">VIP 特效导出解锁</string>
+    <string name="feature_videoeditor_vip_desc">视频编辑器导出时不再因「使用了 VIP 素材」弹出开通会员弹窗，直接放行导出；导出按钮上的会员角标同步消失。仅解除本机导出门控，云端合成的模板服务端权益校验不受影响</string>
 </resources>

@@ -71,6 +71,9 @@ object FeatureCatalog {
     /** 荣耀图库 AI 能力执行器（2026-11-10）：AI 超清 / AI 扩图后台直调（visionkit 进程内调用）。 */
     const val KEY_PHOTOS_AI = "photos.ai_capability"
 
+    /** 视频编辑器 VIP 导出解锁（2026-12-31，#37）：小影 QuVideo SDK 导出门控恒放行。 */
+    const val KEY_VIDEOEDITOR_VIP_UNLOCK = "videoeditor.vip_export_unlock"
+
     const val KEY_WALLPAPER_TRANSCODE_QUALITY = "wallpaper.transcode_quality"
     const val KEY_WALLPAPER_TIMELINE_UNLIMITED = "wallpaper.timeline_unlimited"
     const val KEY_WALLPAPER_LOOP = "wallpaper.loop"
@@ -497,6 +500,14 @@ object FeatureCatalog {
             ),
             baselineVersion = "153.0.0.582",  // dumpsys 实证 2026-11-10；无挂载点（能力注入型），版本只作记录
             extraVersions = setOf("153.0.0.646", "153.0.0.722"),  // 2026-12-09 MT MCP ALIVE：无挂载点，核的是 visionkit 反射面 27/27 全中（ImageEnhancer/ImageExtender/VisionImage/Builder/Result 全链）；证据 tools/mt-adapt-com.hihonor.photos.txt；153.0.0.722 = 2026-12-21 实装：MT MCP 复核反射面 27/27 全中零漂移（同类目 12.09 口径逐点），纯登记（#34）
+        ),
+        Target(
+            "com.hihonor.videoeditor", R.string.target_name_videoeditor,
+            listOf(
+                Feature(KEY_VIDEOEDITOR_VIP_UNLOCK, R.string.feature_videoeditor_vip_title, R.string.feature_videoeditor_vip_desc),
+            ),
+            baselineVersion = "153.0.0.253",  // MT MCP 实证 2026-12-31（installed-app 查询；#37）；类未混淆直连挂载，无精确版本表
+            iconKey = "shield",
         ),
         // 壁纸两宿主：功能入口已归并到「系统桌面」卡（见 launcher Target），此处留壳供
         // scope 页与 baselineVersionOf 查表——hidden 且 features 为空，UI 不出卡。
