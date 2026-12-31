@@ -355,7 +355,7 @@ object FeatureCatalog {
                 Feature(KEY_JD_SPLASH, R.string.feature_jd_splash_title, R.string.feature_jd_splash_desc),
             ),
             baselineVersion = "16.1.0",  // dumpsys 实证 2026-10-12（dex 级锚点核对见 docs/reverse/jd.md §二·2）
-            extraVersions = setOf("16.1.50", "16.2.0", "16.2.27", "16.2.50", "16.2.85"),  // 16.1.50 = 2026-10-23 升级版；单点开屏跳过跨版本成立，installed 1/1×6 进程（2026-10-27 真机判据）；16.2.0 = 2026-11-25 复核，未登记时已 installed 1/1×6 进程（零漂移，纯登记）；16.2.27 = 2026-12-09 MT MCP ALIVE：JDHomeManager#a(BaseActivity,int)void 逐点命中（证据 tools/mt-adapt-com.jingdong.app.mall.txt）；16.2.50 = 2026-12-16 实装：真机 LSPosed 日志 JdHook installed 1/1×多进程（宿主 16.2.50 基线与 16.1.0 不一致仍命中，零漂移，纯登记）；16.2.85 = 2026-12-21 实装：MT MCP outline 零漂移（JDHomeManager 类在，a(Lcom/jingdong/common/BaseActivity;I)V 签名原样，instructionCount 6 一致），纯登记（#34）
+            extraVersions = setOf("16.1.50", "16.2.0", "16.2.27", "16.2.50", "16.2.85", "16.3.0"),  // 16.1.50 = 2026-10-23 升级版；单点开屏跳过跨版本成立，installed 1/1×6 进程（2026-10-27 真机判据）；16.2.0 = 2026-11-25 复核，未登记时已 installed 1/1×6 进程（零漂移，纯登记）；16.2.27 = 2026-12-09 MT MCP ALIVE：JDHomeManager#a(BaseActivity,int)void 逐点命中（证据 tools/mt-adapt-com.jingdong.app.mall.txt）；16.2.50 = 2026-12-16 实装：真机 LSPosed 日志 JdHook installed 1/1×多进程（宿主 16.2.50 基线与 16.1.0 不一致仍命中，零漂移，纯登记）；16.2.85 = 2026-12-21 实装：MT MCP outline 零漂移（JDHomeManager 类在，a(Lcom/jingdong/common/BaseActivity;I)V 签名原样，instructionCount 6 一致），纯登记（#34）；16.3.0 = 2026-12-31 实装：MT MCP 三锚全中（a(BaseActivity,I)V 签名原样 + addSplashFragment 串锚 + SplashFragment 类）零漂移，纯登记（#38）；方法体 6→14 条系新增 anyfix patch 分发 + FireEye 检查，消费链 l.b→n.b 改名但仍在同一方法内，短路语义不变（n.b smali 实证含完整 SplashFragment 挂载链）
         ),
         Target(
             "com.aimazhishi.mfa.authenticator", R.string.target_name_mfa,
